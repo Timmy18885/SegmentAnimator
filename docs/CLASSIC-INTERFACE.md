@@ -16,7 +16,8 @@ pointer interface, this file is right.
   a figure is selected, its commands follow the tools (`.rail-figure`: flip, order, duplicate, delete).
 - A panel group's header ends with its window buttons (`src/shell/island-tools.mjs`): float or dock back, pin and
   fold. A pinned window stays in front and can't be moved or resized (`pinFloat`). A folded one is its panels' icons.
-- The panels' column takes the whole height and the timeline sits under the stage (`bottomSpan: 'stage'`).
+- The panels' column takes the whole height, with Properties and Effects over the Library, and the timeline sits under
+  the stage (`dock-workspaces.mjs`). A saved arrangement from before keeps its own.
 - Windows live inside the main window. Separate system windows are not built yet.
 
 ## Timeline
@@ -29,6 +30,8 @@ pointer interface, this file is right.
 - `src/timeline-size-controls.mjs`: **Layer height** and **Frame width** are icons that open a slider, like a volume
   button. The wheel over them works too, and a double-click resets. The height is the `timelineRowHeight` setting,
   `ROW_RANGE` (24 to 84px, 40 by default).
+- `src/layer-thumbnails.mjs` draws the picture beside a layer's name: its front figure on the frame, or its drawing.
+  One is drawn at a time, a moment after an edit, by the preview worker the Library uses.
 - Bars are square and tinted with the layer's colour, a muted slate until one is chosen.
 - `src/timeline-marks.mjs` paints the **easing curve** between two poses of a selected or hovered span (one click
   opens the easing editor) and the strip of **fixed onion frames** on a layer.
@@ -55,7 +58,7 @@ F1. Saved default keys migrate; custom keys stay.
 
 ## Tests
 
-`tests/timeline-marks.test.mjs`, `tests/dock-model.test.mjs`, `tests/layout-solver.test.mjs`,
+`tests/timeline-marks.test.mjs`, `tests/layer-thumbnails.test.mjs`, `tests/dock-model.test.mjs`, `tests/layout-solver.test.mjs`,
 `tests/onion-skins.test.mjs`, `tests/onion-controller.test.mjs`, `tests/hotkeys.test.mjs` and
 `tests/shell-contract.test.mjs` cover this. The browser and desktop checks (`*.browser.mjs`, `*.desktop.mjs`, not part
 of `npm test`) were written for StykAnimate's interface: those that press Simple or Advanced, the range markers or the

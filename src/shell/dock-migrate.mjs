@@ -14,7 +14,7 @@
  * no panel is lost.
  */
 import {PANEL_CATALOG} from './panel-registry.mjs';
-import {migrateLayout} from './layout-schema.mjs';
+import {defaultArrangement, migrateLayout, sameArrangement} from './layout-schema.mjs';
 import {STAGE, repairLayout} from './dock-model.mjs';
 import {DEFAULT_PRESETS, MAX_SAVED_LAYOUTS, MODES, PRESETS, cleanLayoutName, defaultLayout, presetLayout, readState} from './dock-workspaces.mjs';
 
@@ -113,7 +113,9 @@ export function importV2(raw, {catalog = PANEL_CATALOG, now = Date.now(), legacy
   for (const mode of MODES) {
     const entry = v2.modes?.[mode];
     if (!entry) continue;
-    const layout = arrangementToLayout(entry, sizes, mode, {catalog});
+    // Someone who never moved or resized anything gets today's default; the rest keep what they had.
+    const untouched = !Object.keys(sizes).length && sameArrangement(entry, defaultArrangement(mode));
+    const layout = untouched ? defaultLayout(mode, {catalog}) : arrangementToLayout(entry, sizes, mode, {catalog});
     const focus = entry.focus ? arrangementToLayout(entry.focus, sizes, mode, {catalog}) : null;
     let preset = typeof entry.preset === 'string' ? entry.preset : DEFAULT_PRESETS[mode];
     if (!preset.startsWith('user:') && !V2_PRESETS.has(preset)) preset = DEFAULT_PRESETS[mode];

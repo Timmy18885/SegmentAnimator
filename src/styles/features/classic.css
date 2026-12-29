@@ -60,6 +60,9 @@
   .tl-size-body > output { font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
   :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { content: ""; position: absolute; inset: 1px auto 2px 0; inline-size: 4px; background: var(--layer-color); }
   :where(:root:not([data-input="touch"])) .sheet-layer-name > .sheet-layer-dot { display: none; }
+  /* The layer's picture stands on the stage's paper in both themes. */
+  .sheet-layer-name > .sheet-layer-thumb { flex: none; block-size: calc(100% - 4px); max-block-size: 44px; inline-size: auto; aspect-ratio: 3 / 2; margin-inline-start: 3px; background: #d9dbde; /* artwork: paper */ }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-name { block-size: 100%; }
 
   /* ---- The tool bar: docked along the edge of the canvas it was dropped on ---- */
   :where(:root:not([data-input="touch"])) .shell-rail {

@@ -22,6 +22,7 @@ import {attachTimelineHotkeys} from './timeline-hotkeys.mjs';
 import {pasteSheetClipboard} from './shared-clipboard.mjs';
 import {sheetKeyAt} from './layer-sheet.mjs';
 import {drawingMetadata} from './drawing-model.mjs';
+import {LayerThumbnails} from './layer-thumbnails.mjs';
 import {icon} from './icons.mjs';
 import {showTimelineMenu, timelineLayerMenuGroups} from './timeline-menu.mjs';
 import {AudioTimeline} from './audio-timeline.mjs';
@@ -106,7 +107,8 @@ export class Timeline{
     this._on(this.divider,'keydown',event=>{if(!["ArrowLeft","ArrowRight","Home"].includes(event.key))return;event.preventDefault();event.stopPropagation();this.labelWidth=event.key==='Home'?220:clamp(this.labelWidth+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?40:10),140,420);this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();});
     this._on(this.divider,'dblclick',()=>{this.labelWidth=220;this.root.style.setProperty('--sheet-label','220px');this.resize();});
     this._on(this.divider,'lostpointercapture',()=>{this._columnDrag=null;});
-    this._on(editor,'change' ,event=>{const d=event.detail??{};if(d.kind==='document'){this.cameraMotionsCollapsed=false;this.collapsedFolders=new Set();this.layerQuery='';this.focusedLayerIds=null;this.layerSearch.value='';}
+    this.thumbnails=new LayerThumbnails(editor,()=>{if(!this.disposed)this.update();});this.thumbnails.invalidate();
+    this._on(editor,'change' ,event=>{const d=event.detail??{};this.thumbnails.invalidate();if(d.kind==='document'){this.cameraMotionsCollapsed=false;this.collapsedFolders=new Set();this.layerQuery='';this.focusedLayerIds=null;this.layerSearch.value='';}
       if(d.kind==='vfx-channels'&&this.gesture?.kind.startsWith('vfx'))this._cancelGesture();
       if(d.kind==='vfx-selection'||d.kind==='vfx-target'||d.kind==='selection'&&editor._vfxTimelineVisible||d.kind==='document'||d.structural||d.layers||d.timing||d.layerSheet)this._reindex();
       else if(this.motionState!==editor.report._styk.cameraMotion)this._refreshMotionRows();
@@ -495,7 +497,7 @@ export class Timeline{
    */
   _paintLabels(first,last,sy){
     const layout=this.layout,pinned=layout.pinned?layout.system:0;
-    const signature=[pinned,layout.header,layout.row,this.editor.layerViewKey,this.editor.activeLayerId,this.editor._selectedCameraMotion,this.editor._selectedVfxClip,vfxChannelRevision(this.editor),this.layerDrag?.active?`${this.layerDrag.id}/${this.layerDrag.inside}`:'',...this.ids].join(':');
+    const pictures=!this._touch()&&layout.row>=32;const signature=[pinned,layout.header,layout.row,pictures?this.thumbnails.version:'',this.editor.layerViewKey,this.editor.activeLayerId,this.editor._selectedCameraMotion,this.editor._selectedVfxClip,vfxChannelRevision(this.editor),this.layerDrag?.active?`${this.layerDrag.id}/${this.layerDrag.inside}`:'',...this.ids].join(':');
     if(signature!==this.labelSignature){this.labelSignature=signature;this.labelStamp=(this.labelStamp??0)+1;this.labelWindow=null;}
     const view=`${first}:${last}:${sy}`;if(view===this.labelWindow)return;this.labelWindow=view;
     const rows=[];for(let index=0;index<pinned;index++)rows.push(index);for(let index=Math.max(first,pinned);index<last;index++)rows.push(index);
@@ -531,7 +533,8 @@ export class Timeline{
       // One marker per row: Camera's and Scene's type glyph, a motion or effect lane's glyph, a layer's colour dot (a
       // drawing layer adds a muted brush after its name).
       const visualKind=layer.drawing?'drawing':layer.kind;if(node._kind!==visualKind){const lead=layer.kind==='vfx'?vfxIcon('effects'):['camera','scene','motion','folder'].includes(layer.kind)?icon(layer.kind==='motion'?'activity':layer.kind):'<span class="ui-dot sheet-layer-dot" aria-hidden="true"></span>';
-        localizedMarkup(node._name, `${lead}<span class="sheet-layer-text"></span>${layer.drawing?icon('brush','sheet-layer-kind'):''}`);node._text=node._name.querySelector('.sheet-layer-text');node._dot=node._name.querySelector('.sheet-layer-dot');node._kind=visualKind;node._dotColor=null;}
+        localizedMarkup(node._name, `${lead}${layer.kind==='layer'?'<canvas class="sheet-layer-thumb" width="96" height="64" aria-hidden="true"></canvas>':''}<span class="sheet-layer-text"></span>${layer.drawing?icon('brush','sheet-layer-kind'):''}`);node._text=node._name.querySelector('.sheet-layer-text');node._dot=node._name.querySelector('.sheet-layer-dot');node._thumb=node._name.querySelector('.sheet-layer-thumb');node._kind=visualKind;node._dotColor=null;}
+      if(node._thumb){setHidden(node._thumb,!pictures);if(pictures)this.thumbnails.paint(node._thumb,layer.id);}
       const dotColor=LAYER_COLORS[layer.color]??'var(--sheet-layer)';if(node._dot&&node._dotColor!==dotColor){node._dotColor=dotColor;node._dot.style.setProperty('--dot',dotColor);}
       setStyle(node,'--folder-indent',layer.folderId?'16px':'0px');setHidden(node._lock,layer.kind==='motion'||layer.kind.startsWith('vfx')||layer.kind==='folder');setHidden(node._eye,layer.kind.startsWith('vfx')||layer.kind==='folder');setProp(node._lock,'disabled',Boolean(layer.focusLocked));setHidden(node._more,!['layer','folder'].includes(layer.kind)||this._touch());
       const clip=layer.kind==='vfx'&&layer.clips.find(c=>c.id===this.editor._selectedVfxClip);setHidden(node._channels,!clip||!Object.values(clip.keys).some(keys=>keys.length));if(clip){const label=vfxChannelLabel(this.editor,clip);const caption=vfxChannelMessage(this.editor,clip);localizedText(node._channels.lastChild,caption.messageKey,caption.messageParams);localizedAttribute(node._channels, "title", "layerTimeline.visibleEffectKeys2", {label: caption});}
@@ -835,7 +838,7 @@ export class Timeline{
        locked&&{disabled:this.ids.some(id=>editor.isLayerFocusLocked(id)),label:interfaceText("layerTimeline.unlockLayers"), labelKey: "layerTimeline.unlockLayers",symbol:'unlock',action:()=>{for(const id of this.ids)editor.setLayerLocked(id,false);}}],
     ]);
   }
-  destroy(){this._offOnion?.();this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.root.remove();}
+  destroy(){this._offOnion?.();this.thumbnails.destroy();this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.root.remove();}
 }
 
 Object.assign(Timeline.prototype,cameraMotionTimelineMethods,timelineOrganizationMethods,timelineTouchMethods);

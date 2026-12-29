@@ -32,12 +32,77 @@ const escapeHTML = (value) =>
   );
 const abortError = () => messageError(new DOMException('', "AbortError"), "errors.assetLibrary.previewCancelled", {});
 
+/**
+ * A square picture of one figure, `size` pixels a side: {canvas}, or {reason} (an assetLibrary message) for a figure
+ * that is too complex to draw small, a drawing (its pixels are the editor's) and an empty one.
+ */
+export async function figurePicture(figure, {size, margin = 4, signal}) {
+  const segments = figure.segments || [],
+    polys = figure.polyfills || [];
+  let complexity =
+    segments.length > MAX_SEGMENTS ||
+    polys.length > MAX_POLYGONS ||
+    (figure.text_assets?.length || 0) > 32;
+  let paths = 0,
+    vertices = 0;
+  if (!complexity) {
+    for (const polygon of polys) {
+      vertices += polygon.segment_ids?.length || 0;
+      if (vertices > 4096) {
+        complexity = true;
+        break;
+      }
+    }
+    outer: for (const asset of figure.text_assets || []) {
+      if ((asset.placements?.length || 0) > 512) {
+        complexity = true;
+        break;
+      }
+      for (const glyph of asset.glyphs || []) {
+        paths += glyph.svg_path?.length || 0;
+        if (paths > MAX_PATH_CHARS) {
+          complexity = true;
+          break outer;
+        }
+      }
+    }
+  }
+  const nested=movieclipAssetFigures(figure);
+  if(nested.reduce((n,f)=>n+(f.segments?.length??0),0)>MAX_SEGMENTS)complexity=true;
+  const imageAssets = nested.flatMap(f=>f.image_assets??[]);
+  const imagePixels = asset => (asset.width || asset.pixel_width || 0) * (asset.height || asset.pixel_height || 0);
+  if (
+    imageAssets.length > 8 ||
+    imageAssets.some((asset) => imagePixels(asset) > MAX_IMAGE_PIXELS) ||
+    imageAssets.reduce((sum, asset) => sum + imagePixels(asset), 0) > MAX_TOTAL_IMAGE_PIXELS
+  )
+    complexity = true;
+  if (complexity) return {reason: "assetLibrary.complexFigureAddToCanvasToView"};
+  // A drawing's pixels live in the editor's tile stores, which the document of one figure does not carry.
+  if (nested.some(f => drawingMetadata(f)?.version === 2)) return {reason: "assetLibrary.previewUnavailable"};
+  const report = emptyDocument();
+  report.figure_types = [figure];
+  report.keyframes = [createFrame([createObject(figure, 1, 0, 0)])];
+  const picture = await engineDocumentPicture(report, { width: size, height: size, placement: placement.fit(margin), background: 0, signal });
+  if (!picture) return {reason: "assetLibrary.previewUnavailable"};
+  if (signal?.aborted || !picture.artwork) {
+    picture.bitmap.close();
+    if (signal?.aborted) throw abortError();
+    return {reason: "assetLibrary.emptyFigure"};
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  canvas.getContext("2d").drawImage(picture.bitmap, 0, 0);
+  picture.bitmap.close();
+  return {canvas};
+}
+
 /** A bounded, idle-rendered figure library. Ordinary pose/selection updates are O(visible rows).
  * Each figure's thumbnail is drawn by the engine (engine-pictures.mjs) from a document of that one figure. */
 export class AssetLibrary {
   constructor(
     container,
-    { onAdd, onError = () => {}, maxPreviews = 64, rowHeight = ROW_HEIGHT, onRender = null } = {},
+    { onAdd, onError = () => {}, maxPreviews = 64, rowHeight = ROW_HEIGHT, pictureSize = THUMB_SIZE, onRender = null } = {},
   ) {
     if (!container) throw messageError(new TypeError(''), "errors.assetLibrary.assetlibraryRequiresAContainer", {});
     this.container = container;
@@ -45,6 +110,7 @@ export class AssetLibrary {
     this.onError = onError;
     this.rowHeight = rowHeight;
     this.onRender = onRender;
+    this.pictureSize = pictureSize;
     this.maxPreviews = Math.max(8, Math.min(128, maxPreviews));
     this.figures = null;
     this.records = [];
@@ -468,78 +534,10 @@ export class AssetLibrary {
   }
 
   async makePreview(figure, generation) {
-    const segments = figure.segments || [],
-      polys = figure.polyfills || [];
-    let complexity =
-      segments.length > MAX_SEGMENTS ||
-      polys.length > MAX_POLYGONS ||
-      (figure.text_assets?.length || 0) > 32;
-    let paths = 0,
-      vertices = 0;
-    if (!complexity) {
-      for (const polygon of polys) {
-        vertices += polygon.segment_ids?.length || 0;
-        if (vertices > 4096) {
-          complexity = true;
-          break;
-        }
-      }
-      outer: for (const asset of figure.text_assets || []) {
-        if ((asset.placements?.length || 0) > 512) {
-          complexity = true;
-          break;
-        }
-        for (const glyph of asset.glyphs || []) {
-          paths += glyph.svg_path?.length || 0;
-          if (paths > MAX_PATH_CHARS) {
-            complexity = true;
-            break outer;
-          }
-        }
-      }
-    }
-    const nested=movieclipAssetFigures(figure);
-    if(nested.reduce((n,f)=>n+(f.segments?.length??0),0)>MAX_SEGMENTS)complexity=true;
-    const imageAssets = nested.flatMap(f=>f.image_assets??[]);
-    const imagePixels = asset => (asset.width || asset.pixel_width || 0) * (asset.height || asset.pixel_height || 0);
-    if (
-      imageAssets.length > 8 ||
-      imageAssets.some((asset) => imagePixels(asset) > MAX_IMAGE_PIXELS) ||
-      imageAssets.reduce((sum, asset) => sum + imagePixels(asset), 0) > MAX_TOTAL_IMAGE_PIXELS
-    )
-      complexity = true;
-    if (complexity)
-      return {
-        element: this.fallback(
-          figure,
-          interfaceText("assetLibrary.complexFigureAddToCanvasToView"),
-        ),
-        bytes: 0,
-        fallback: true,
-      };
-    // A drawing's pixels live in the editor's tile stores, which the document of one figure does not carry.
-    if (nested.some(f => drawingMetadata(f)?.version === 2))
-      return { element: this.fallback(figure, interfaceText("assetLibrary.previewUnavailable")), bytes: 0, fallback: true };
-    const report = emptyDocument();
-    report.figure_types = [figure];
-    report.keyframes = [createFrame([createObject(figure, 1, 0, 0)])];
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1),
-      size = Math.ceil(THUMB_SIZE * ratio);
-    const picture = await engineDocumentPicture(report, { width: size, height: size, placement: placement.fit(4 * ratio), background: 0, signal: this.pictures.signal });
-    if (generation !== this.generation || !this.visible || this.disposed) {
-      picture?.bitmap.close();
-      throw abortError();
-    }
-    if (!picture)
-      return { element: this.fallback(figure, interfaceText("assetLibrary.previewUnavailable")), bytes: 0, fallback: true };
-    if (!picture.artwork) {
-      picture.bitmap.close();
-      return { element: this.fallback(figure, interfaceText("assetLibrary.emptyFigure")), bytes: 0, fallback: true };
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    canvas.getContext("2d").drawImage(picture.bitmap, 0, 0);
-    picture.bitmap.close();
+    const ratio = Math.min(2, globalThis.devicePixelRatio || 1), size = Math.ceil(this.pictureSize * ratio);
+    const {canvas, reason} = await figurePicture(figure, {size, margin: 4 * ratio, signal: this.pictures.signal});
+    if (generation !== this.generation || !this.visible || this.disposed) throw abortError();
+    if (!canvas) return { element: this.fallback(figure, interfaceText(reason)), bytes: 0, fallback: true };
     return { element: canvas, bytes: size * size * 4, fallback: false };
   }
 

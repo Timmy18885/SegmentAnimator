@@ -46,6 +46,9 @@ const extras = (source, known) => Object.fromEntries(Object.entries(source).filt
 // Built-in presets
 
 const inspector = (extra = {}) => ({type: 'group', id: 'g2', tabs: ['properties', 'vfx', 'library'], active: 'properties', ...extra});
+/** Animate's and Draw's column: the properties and effects over the library, each its own window. */
+const column = () => ({type: 'split', axis: 'column', children: [
+  {...inspector(), tabs: ['properties', 'vfx'], flex: 1}, {type: 'group', id: 'g4', tabs: ['library'], active: 'library', flex: 1}]});
 const timeline = (extra = {}) => ({type: 'group', id: 'g3', tabs: ['timeline'], active: 'timeline', ...extra});
 const structure = () => ({type: 'group', id: 'g1', tabs: ['structure'], active: 'structure', collapsed: true});
 const stage = () => ({type: STAGE, flex: 1});
@@ -60,7 +63,7 @@ const beside = (...children) => ({type: 'split', axis: 'row', children});
  */
 export const PRESETS = Object.freeze([
   {id: 'animate', titleKey: 'shell.preset.animate', modes: ['animate'],
-    layout: {root: beside({...over(stage(), timeline()), flex: 1}, inspector()), floats: [], closed: [], tools: 'left'}},
+    layout: {root: beside({...over(stage(), timeline()), flex: 1}, column()), floats: [], closed: [], tools: 'left'}},
   {id: 'timing', titleKey: 'shell.preset.timing', modes: ['animate'], shares: {g3: 0.4},
     layout: {root: over(beside(stage(), {...inspector(), tabs: ['properties'], active: 'properties'},
       {type: 'group', id: 'g4', tabs: ['vfx', 'library'], active: 'vfx', collapsed: true}), timeline()), floats: [], closed: [], tools: 'left'}},
@@ -68,7 +71,7 @@ export const PRESETS = Object.freeze([
   {id: 'review', titleKey: 'shell.preset.review', modes: ['animate'],
     layout: {root: over(stage(), timeline({collapsed: true})), floats: [], closed: [{id: 'properties'}, {id: 'vfx'}, {id: 'library'}], tools: 'left'}},
   {id: 'draw', titleKey: 'shell.preset.draw', modes: ['draw'],
-    layout: {root: beside({...over(stage(), timeline()), flex: 1}, inspector()), floats: [], closed: [], tools: 'left'}},
+    layout: {root: beside({...over(stage(), timeline()), flex: 1}, column()), floats: [], closed: [], tools: 'left'}},
   {id: 'build', titleKey: 'shell.preset.build', modes: ['rig'],
     layout: {root: beside(structure(), stage(), inspector()), floats: [], closed: [{id: 'timeline'}], tools: 'left'}},
   {id: 'build-timeline', titleKey: 'shell.preset.buildTimeline', modes: ['rig'],

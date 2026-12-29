@@ -9,7 +9,7 @@ import {icon} from './icons.mjs';
 import {appendLocalized, connectTranslations, localizedAttribute, localizedMarkup, localizedText, messageAttributes, messageHTML} from './localization-bindings.mjs';
 import {setAttr} from './ui/dom-write.mjs';
 
-const PREVIEW = {width: 256, height: 128};
+const PREVIEW = {width: 512, height: 256};
 /** The commands along the bottom; each is the app's own ([data-action]). */
 const NEW = Object.freeze([['add-figure', 'person', 'app.stickFigure'], ['add-text', 'text', 'app.text'], ['import-sprite', 'image', 'app.image'],
   ['import', 'import', 'app.importFigures'], ['movieclip-new', 'frame', 'app.movieclip']]);
@@ -83,7 +83,7 @@ export function installProjectLibrary(library, {onAdd, onError, view}) {
     if (row && row.querySelector('.styk-asset-preview canvas')) showRow(row);
   }
 
-  const assets = new AssetLibrary(folder.querySelector('.library-project-list'), {onAdd, onError, rowHeight: 30, maxPreviews: 48, onRender: showSelected});
+  const assets = new AssetLibrary(folder.querySelector('.library-project-list'), {onAdd, onError, rowHeight: 30, pictureSize: 128, maxPreviews: 48, onRender: showSelected});
   for (const type of ['pointerover', 'focusin']) {
     folder.addEventListener(type, event => showRow(event.target));
     library.grid.addEventListener(type, event => showCard(library.cardFrom(event.target)));

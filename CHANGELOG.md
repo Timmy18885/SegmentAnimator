@@ -8,6 +8,7 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Added
 
+- A small picture of each layer beside its name on the timeline.
 - Layer height and frame width controls on the timeline, each an icon that opens a slider.
 - Onion skin can keep fixed frames: click one on a layer's strip, or right-click the ruler.
 - The Library shows a preview on top, a list, and a folder with everything already in the project.

@@ -50,7 +50,10 @@ test('each workspace\'s default layout lands on today\'s rectangles in every win
           const inspector = now.groups.find(group => group.tabs.includes('properties'));
           assert.equal(rect(now.stage), rect(today.stage), `stage ${where}`);
           assert.equal(rect(timeline?.rect), rect(today.regions.bottom.rect), `timeline ${where}`);
-          assert.equal(inspector?.state === 'docked' ? rect(inspector.rect) : inspector?.state ?? 'sheet',
+          // Animate and Draw keep the Library under the inspector, in the one column.
+          const library = now.groups.find(group => group.tabs.includes('library')) ?? inspector;
+          const column = inspector?.state === 'docked' && library.state === 'docked' ? {...inspector.rect, height: library.rect.y + library.rect.height - inspector.rect.y} : inspector?.rect;
+          assert.equal(inspector?.state === 'docked' ? rect(column) : inspector?.state ?? 'sheet',
             today.regions.right.state === 'docked' ? rect(today.regions.right.rect) : today.regions.right.state, `inspector ${where}`);
           assert.equal(rect(now.rail.rect), rect(today.rail.rect), `rail ${where}`);
           assert.deepEqual(now.timelineRows, today.timelineRows, `timeline rows ${where}`);
@@ -196,7 +199,7 @@ test('moves preview what they do: a panel beside the stage, as a tab, split, at 
   const floated = movePanel(base, 'vfx', {kind: 'float', rect: {x: 100, y: 100, w: 300, h: 400}}, options);
   assert.equal(findPanel(floated, 'vfx').where, 'float');
   const back = dockFloat(floated, floated.floats[0].id, {mode, fallback: base});
-  assert.deepEqual(findPanel(back, 'vfx').group.tabs, ['properties', 'vfx', 'library'], 'a float docks back where it came from');
+  assert.deepEqual(findPanel(back, 'vfx').group.tabs, ['properties', 'vfx'], 'a float docks back where it came from');
   // A lone tab dropped on itself changes nothing.
   const alone = findPanel(left, 'vfx').group.id;
   assert.equal(movePanel(left, 'vfx', {kind: 'split', target: alone, side: 'top'}, options), left);
@@ -207,7 +210,7 @@ test('closed panels come back where they were, and Reset always restores the wor
   const closed = closePanel(defaultLayout(mode), 'vfx', options);
   assert.equal(findPanel(closed, 'vfx').where, 'closed');
   const open = reopenPanel(closed, 'vfx', options);
-  assert.deepEqual(findPanel(open, 'vfx').group.tabs, ['properties', 'vfx', 'library']);
+  assert.deepEqual(findPanel(open, 'vfx').group.tabs, ['properties', 'vfx']);
   let state = defaultState();
   state = setLayout(state, mode, closePanel(closePanel(closePanel(state.workspaces[mode].layout, 'properties', options), 'vfx', options), 'library', options));
   assert.equal(isModified(state, mode), true);
@@ -305,7 +308,7 @@ test('dividers: a fixed side takes the size, two flexible sides share by weight,
   const divider = solved.dividers.find(item => item.axis === 'row');
   assert.equal(divider.now, 320);
   assert.equal(divider.min, 256);
-  assert.equal(divider.max, 420);
+  assert.equal(divider.max, 460, 'as wide as the column\'s panels allow');
 });
 
 test('a pinned float stays in front and keeps its place until it is let go', () => {

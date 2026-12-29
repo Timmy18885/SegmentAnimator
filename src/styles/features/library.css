@@ -222,11 +222,11 @@
   :where(:root[data-input="touch"]) :is(.library-preview, .library-project, .library-new, .library-view) { display: none; }
   .library-tools:has(> .library-view) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   .library-preview {
-    position: relative; flex: none; display: grid; place-items: center; margin: var(--space-1) var(--island-pad); block-size: 128px;
+    position: relative; flex: 0 1 148px; display: grid; place-items: center; min-block-size: 64px; margin: var(--space-1) var(--island-pad); padding-block-end: 20px;
     border: 1px solid var(--line-2); background-color: var(--library-matte, #858b94); /* artwork: the preview's matte */
   }
   .library-preview:where([data-empty]) { background: var(--surface-sunken); }
-  .library-preview > canvas { max-inline-size: 100%; block-size: 100%; }
+  .library-preview > canvas { min-block-size: 0; min-inline-size: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
   .library-preview > .library-preview-name {
     position: absolute; inset: auto 0 0; padding: 2px var(--space-2); overflow: hidden; background: var(--surface); font: var(--type-small); color: var(--text-2);
     text-overflow: ellipsis; white-space: nowrap;
@@ -247,7 +247,10 @@
   .library-project-list .styk-asset-preview > canvas { inline-size: 26px; block-size: 26px; }
   .library-project-list .styk-asset-info { display: flex; flex-direction: row; flex: 1; align-items: center; gap: var(--space-2); }
   .library-project-list .styk-asset-detail { margin-inline-start: auto; }
-  .library-new { display: flex; gap: var(--space-1); padding-block: var(--space-1); }
+  .library-new { display: flex; gap: 2px; }
+  :where(:root:not([data-input="touch"])) .library-foot { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding-block: var(--space-1); }
+  :where(:root:not([data-input="touch"])) .library-foot > .library-message { grid-column: 1 / -1; order: -1; }
+  :where(:root:not([data-input="touch"])) .library-content { min-block-size: 62px; }
 
   :where(#user-library[data-view="list"]) .library-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   :where(#user-library[data-view="list"]) .library-card { grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; block-size: 30px; gap: var(--space-2); border-radius: 0; contain-intrinsic-size: auto 30px; }

@@ -153,7 +153,7 @@ export function solveDock(layout, env = {}) {
     }
     const min = Math.max(...parts.map(part => part.min));
     const pref = node.size ?? Math.max(...parts.map(part => part.pref));
-    const max = parts.some(part => part.flex || part.max === Infinity) ? Infinity : Math.max(...parts.map(part => part.max));
+    const max = parts.some(part => part.max === Infinity) ? Infinity : Math.max(...parts.map(part => part.max));
     return {min, pref: clamp(pref, min, max), max, flex: node.flex};
   }
 

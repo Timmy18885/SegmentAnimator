@@ -329,6 +329,7 @@ src/keyframe-easing.mjs	engine	styk-eval	partial	Rust: easing curves (linear, ea
 src/layer-folders.mjs	engine	styk-eval	js	
 src/layer-parallax.mjs	engine	styk-eval::parallax	partial	Rust: per-slot offsets against camera travel (styk_eval::parallax); validation still JS
 src/layer-sheet.mjs	engine	styk-eval	partial	Rust: sampling and editing the sheet (styk_eval, styk-edit sheet.rs); the JavaScript keeps sheetKeyAt, sheetKeyTimes and the validation open, save and paste run
+src/layer-thumbnails.mjs	ui	-	stays	
 src/layer-timeline.mjs	ui	-	stays	
 src/layers.mjs	engine	styk-eval	partial	Rust: layer order and membership (applyLayerOrder); layer commands and validation still JS
 src/library-drag.mjs	ui	-	stays	
