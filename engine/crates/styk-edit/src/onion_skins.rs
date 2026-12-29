@@ -2,7 +2,8 @@
 //! of them, and how.
 //!
 //! Which poses is the editor's settings applied to the document: the frames either side of the playhead (a pose of the
-//! timeline's rows, or every tick), or on a layer sheet the neighbouring keys of each layer by itself. Each is the document
+//! timeline's rows, or every tick), or on a layer sheet the neighbouring keys of each layer by itself; and the frames the
+//! user fixed (`onionFixed`), which stay whatever the playhead does. Each is the document
 //! evaluated at its tick, so a ghost shows the committed pose, never the draft of a gesture in progress. Which figures of it
 //! are drawn is the scope (the selected ones, which the request names, with the figures joined to them), the figures the interface hides and the layers
 //! that are hidden, or of another kind than the layer the ghost samples. Opacity and tint are the settings'.
@@ -59,6 +60,8 @@ pub(crate) struct Settings {
     step: f64,
     range_before: Option<f64>,
     range_after: Option<f64>,
+    /// The ticks of the fixed frames (`onionFixed`).
+    fixed: Vec<f64>,
     selected_only: bool,
     joined: bool,
     opacity: f64,
@@ -90,6 +93,7 @@ impl Settings {
             step: count("onionStep").unwrap_or(1.0).max(1.0),
             range_before: num(request, "onionRangeBefore").filter(|value| !value.is_nan()),
             range_after: num(request, "onionRangeAfter").filter(|value| !value.is_nan()),
+            fixed: request.get("onionFixed").and_then(Value::numbers).unwrap_or_default().into_iter().filter(|tick| tick.is_finite() && *tick >= 0.0).map(f64::floor).collect(),
             selected_only: request.get("onionScope").and_then(Value::as_str) == Some("selected"),
             joined: flag("onionJoined"),
             opacity: num(request, "onionOpacity").unwrap_or(0.14),
@@ -110,6 +114,8 @@ pub(crate) struct Candidate {
     pub(crate) distance: f64,
     pub(crate) direction: i32,
     pub(crate) layer: Option<String>,
+    /// A fixed frame: every layer of it is drawn, the drawing ones included.
+    pub(crate) fixed: bool,
 }
 
 /// `sheetKeyAt(track, tick)`'s index: the last key at or before `tick`, -1 before the first.
@@ -183,7 +189,7 @@ impl Editor {
                         continue;
                     }
                     distance += 1.0;
-                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()) });
+                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false });
                 }
             }
         }
@@ -222,7 +228,7 @@ impl Editor {
                         continue;
                     }
                     distance += 1.0;
-                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()) });
+                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false });
                 }
             }
         }
@@ -268,11 +274,19 @@ impl Editor {
                 if settings.frames && (tick < 0.0 || tick >= total) {
                     continue;
                 }
-                out.push(Candidate { tick, distance, direction, layer: None });
+                out.push(Candidate { tick, distance, direction, layer: None, fixed: false });
             }
             distance -= 1.0;
         }
         out
+    }
+
+    /// The fixed frames: each one once, at full strength, but for the frame on show.
+    fn fixed_candidates(&self, settings: &Settings, total: f64) -> Vec<Candidate> {
+        let mut ticks: Vec<f64> = settings.fixed.iter().copied().filter(|tick| *tick < total && *tick != self.tick.floor()).collect();
+        ticks.sort_by(f64::total_cmp);
+        ticks.dedup();
+        ticks.into_iter().map(|tick| Candidate { tick, distance: 1.0, direction: if tick < self.tick { -1 } else { 1 }, layer: None, fixed: true }).collect()
     }
 
     /// The pose of the document at `tick`, from the ones already evaluated.
@@ -328,6 +342,7 @@ impl Editor {
         let independent = sheet && !settings.frames;
         let mut candidates = if independent { self.layer_candidates(&settings) } else { self.row_candidates(&settings, &timeline, total) };
         candidates.extend(self.drawing_candidates(&settings));
+        candidates.extend(self.fixed_candidates(&settings, total));
         // Far to near; the farthest are dropped past the limit.
         candidates.sort_by(|a, b| b.distance.total_cmp(&a.distance));
         if candidates.len() > MAX_GHOSTS {
@@ -378,7 +393,7 @@ impl Editor {
                     included.as_ref().is_some_and(|included| !included.contains(&own))
                         || settings.hidden.contains(&own)
                         || invisible.contains(&layer)
-                        || (!settings.frames && match &candidate.layer { Some(wanted) => layer != *wanted, None => drawing.contains(&layer) })
+                        || (!settings.frames && !candidate.fixed && match &candidate.layer { Some(wanted) => layer != *wanted, None => drawing.contains(&layer) })
                 })
                 .map(|(slot, _)| slot as u32)
                 .collect();
