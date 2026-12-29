@@ -6,13 +6,12 @@
 //
 // Checks: the window and renderer start, the bridge is present and Node is not
 // exposed, the codec answers (and, packaged, is the frozen build with its native
-// scanner), video export offers what the platform's encoder supports, updates and
-// statistics are in their expected state (a source run collects and keeps its session
-// on disk, uploading nothing; a packaged run is forced off, so it never reaches the
-// network), and there were no page errors. On Linux
+// scanner), video export offers what the platform's encoder supports, updates are in
+// their expected state, statistics are off without any setting (this app names no
+// service for them) and there were no page errors. On Linux
 // without a display, run it under xvfb-run; without a GPU it reports WebGL2
 // instead of WebGPU, and both are accepted.
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,9 +19,9 @@ import { _electron as electron } from '../tests/support/playwright.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packaged = process.argv.includes('--packaged');
-const unpacked = process.platform === 'win32' ? ['win-unpacked', 'StykAnimate.exe']
-  : process.platform === 'darwin' ? [process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'StykAnimate.app', 'Contents', 'MacOS', 'StykAnimate']
-  : [process.arch === 'arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked', 'stykanimate'];
+const unpacked = process.platform === 'win32' ? ['win-unpacked', 'SegmentAnimator.exe']
+  : process.platform === 'darwin' ? [process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'SegmentAnimator.app', 'Contents', 'MacOS', 'SegmentAnimator']
+  : [process.arch === 'arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked', 'segmentanimator'];
 const executablePath = packaged ? process.env.STYK_PACKAGED_EXECUTABLE || path.join(appRoot, 'release', ...unpacked) : undefined;
 
 const profile = await mkdtemp(path.join(os.tmpdir(), 'styk-boot-'));
@@ -30,7 +29,7 @@ const failures = [];
 const expect = (name, condition, detail = '') => { if (!condition) failures.push(`${name}${detail ? ` (${detail})` : ''}`); console.log(`${condition ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`); };
 let app;
 try {
-  app = await electron.launch({ executablePath, args: packaged ? [] : [appRoot], cwd: appRoot, timeout: 60000, env: { ...process.env, STYK_USER_DATA_DIR: profile, ...(packaged ? { STYK_NO_STATS: '1' } : {}) } });
+  app = await electron.launch({ executablePath, args: packaged ? [] : [appRoot], cwd: appRoot, timeout: 60000, env: { ...process.env, STYK_USER_DATA_DIR: profile } });
   const page = await app.firstWindow({ timeout: 60000 });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -47,7 +46,7 @@ try {
     stats: await window.stykDesktop.getStatsState(),
     title: document.title,
   }));
-  expect('The window opens on the editor', /StykAnimate/.test(facts.title), facts.title);
+  expect('The window opens on the editor', /SegmentAnimator/.test(facts.title), facts.title);
   expect('The desktop bridge is present and Node is not exposed to the page', facts.desktop && !facts.nodeExposed);
   expect('The bridge reports this platform', facts.platform === process.platform, facts.platform);
   expect('The renderer started', ['WebGPU', 'WebGL2'].includes(facts.renderer), facts.renderer);
@@ -62,21 +61,11 @@ try {
   if (packaged && process.platform === 'linux' && executablePath?.endsWith('.AppImage')) {
     expect('The Linux AppImage enables updates', facts.updates !== 'unavailable', facts.updates);
   }
-  if (packaged) expect('Statistics are forced off in a packaged smoke run', facts.stats.forcedOff === true && facts.stats.enabled === false && facts.stats.uploads === false);
-  else {
-    expect('A source run collects statistics and uploads nothing', facts.stats.enabled === true && facts.stats.uploads === false, JSON.stringify(facts.stats));
-    // The page hands its summary over (at most once a minute, so the check asks now); the desktop process keeps it with the session.
-    await page.evaluate(() => window.styk.stats.flush());
-    const waiting = await page.waitForFunction(async () => (await window.stykDesktop.previewStats()).waiting.find(report => report.kind === 'session') ?? null, undefined, { timeout: 10000 }).then(handle => handle.jsonValue()).catch(() => null);
-    expect('The running session reaches the desktop process and passes its checks', waiting?.kind === 'session' && /^[a-f0-9]{32}$/.test(waiting.sid), waiting ? `${waiting.minutes} min, ${waiting.smooth?.length ?? 0} cells` : 'none');
-    // The desktop process writes it a moment later (an atomic replace of the file).
-    let onDisk = {};
-    for (let tries = 0; tries < 50 && !onDisk.running?.summary; tries++) {
-      onDisk = JSON.parse(await readFile(path.join(profile, 'stats-session.json'), 'utf8').catch(() => '{}'));
-      if (!onDisk.running?.summary) await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    expect('The session is kept on disk for an unknown ending', Boolean(onDisk.running?.summary), Object.keys(onDisk).join(', '));
-  }
+  // desktop/service-config.json names no statistics service: a packaged and a source run both collect, keep and send nothing.
+  expect('Statistics are off without any setting', facts.stats.forcedOff === true && facts.stats.enabled === false && facts.stats.uploads === false, JSON.stringify(facts.stats));
+  await page.evaluate(() => window.styk.stats?.flush?.());
+  const kept = (await readdir(profile)).filter((name) => /^stats-/.test(name));
+  expect('Nothing is kept on disk for statistics', kept.length === 0, kept.join(', '));
   if (packaged && process.platform === 'win32') {
     // A navigation cancels the old renderer's exports. It must not close
     // the codec service for the first editor or its replacement.

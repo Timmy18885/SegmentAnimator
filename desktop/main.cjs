@@ -69,14 +69,14 @@ let updates;
 let startupShown = false;
 // What the main process sends to the page on its own waits here until the page's listeners are on (desktop/page-pushes.cjs).
 const pushes = new PagePushes((channel, args) => { if (window && !window.isDestroyed()) window.webContents.send(channel, ...args); });
-let pendingProtocol = process.argv.find(value => /^stykanimate:\/\//i.test(value));
-// A public library link (stykanimate://library/<id>) waits here until the
+let pendingProtocol = process.argv.find(value => /^segmentanimator:\/\//i.test(value));
+// A public library link (segmentanimator://library/<id>) waits here until the
 // workspace takes it, so a link that starts the app is not lost during startup.
 let publicLibraryLink = null;
 function handleProtocol(value) {
   try {
     const url = new URL(value);
-    if (url.protocol !== 'stykanimate:' || url.username || url.password || url.search || url.hash || url.port) return false;
+    if (url.protocol !== 'segmentanimator:' || url.username || url.password || url.search || url.hash || url.port) return false;
     const root = ['', '/'].includes(url.pathname), asset = /^\/([^/]+)\/?$/.exec(url.pathname)?.[1];
     if (!(root && ['open', 'privacy', 'library'].includes(url.hostname)) && !(url.hostname === 'library' && isPublicId(asset))) return false;
     if (!window) { pendingProtocol = value; return true; }
@@ -114,7 +114,7 @@ let developerTools = null;
 // The profiling command attaches to the page through the inspector protocol, on the port it names.
 if (developer && /^\d+$/.test(process.env.STYK_REMOTE_DEBUGGING_PORT ?? '')) app.commandLine.appendSwitch('remote-debugging-port', process.env.STYK_REMOTE_DEBUGGING_PORT);
 
-app.setName('StykAnimate');
+app.setName('SegmentAnimator');
 const profileDirectory = process.env.STYK_USER_DATA_DIR || (!app.isPackaged ? path.join(APP_ROOT, '.desktop-data') : null);
 if (profileDirectory) {
   mkdirSync(profileDirectory, { recursive: true });
@@ -144,7 +144,7 @@ else {
   app.on('second-instance', (_event, argv) => {
     // Each ordinary launch owns its project. Protocol links still target the
     // primary workspace without opening an extra editor.
-    for (const value of argv.filter(arg => /^stykanimate:\/\//i.test(arg))) handleProtocol(value);
+    for (const value of argv.filter(arg => /^segmentanimator:\/\//i.test(arg))) handleProtocol(value);
   });
   app.on('open-url', (event, url) => { event.preventDefault(); handleProtocol(url); });
   app.on('open-file', (event, file) => { event.preventDefault(); queueOpenFile(file); });
@@ -746,7 +746,7 @@ function registerIpc() {
       unsavedName: String(state?.unsavedName || name).slice(0, 180) };
     stats?.noteUnsaved(dirty);
     // The title names the project in front; its dot is that project's own.
-    window.setTitle(`${(state?.activeDirty ?? dirty) ? '• ' : ''}${name} — StykAnimate`);
+    window.setTitle(`${(state?.activeDirty ?? dirty) ? '• ' : ''}${name} — SegmentAnimator`);
     window.setDocumentEdited(dirty);
   });
 }
@@ -770,7 +770,7 @@ async function createWindow(storageCleared = Promise.resolve()) {
     width: 1560, height: 1000, minWidth: 1000, minHeight: 680,
     ...(backgroundWindow ? { x: -20000, y: -20000, skipTaskbar: true } : {}),
     backgroundColor: '#0a0b0f', show: false,
-    title: 'StykAnimate',
+    title: 'SegmentAnimator',
     icon: path.join(__dirname, 'assets', 'stykanimate.png'),
     frame: process.platform === 'darwin',
     ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 16 } } : {}),
@@ -893,7 +893,7 @@ async function start() {
   useLocale(saved.locale);
   const availability = updateAvailabilityDetails({ packaged: app.isPackaged, platform: process.platform,
     appImage: process.env.APPIMAGE,
-    portable: Boolean(process.env.PORTABLE_EXECUTABLE_DIR), installed: existsSync(path.join(path.dirname(process.execPath), 'Uninstall StykAnimate.exe')) });
+    portable: Boolean(process.env.PORTABLE_EXECUTABLE_DIR), installed: existsSync(path.join(path.dirname(process.execPath), 'Uninstall SegmentAnimator.exe')) });
   const unavailable = availability.message;
   const updater = unavailable ? null : process.platform === 'linux'
     ? new (require('./appimage-updater.cjs').LinuxAppImageUpdater)()
@@ -903,13 +903,15 @@ async function start() {
     currentVersion: app.getVersion(), unavailable, unavailableMessageKey: availability.messageKey,
     onState: value => { if (value.status === 'error') quitting = false; if (window && !window.isDestroyed()) window.webContents.send('styk:update-state-changed', value); },
   });
-  if (app.isPackaged) app.setAsDefaultProtocolClient('stykanimate');
-  // Statistics (desktop/stats.cjs): a development run uploads only to a local site that STYK_SITE_URL names.
+  if (app.isPackaged) app.setAsDefaultProtocolClient('segmentanimator');
+  // Statistics (desktop/stats.cjs): SegmentAnimator has no intake of its own (statsUrl in service-config.json is empty), so
+  // they are off for everyone. A development run uploads only to a local site that STYK_SITE_URL names.
   const localSite = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/?$/.test(process.env.STYK_SITE_URL ?? '') ? process.env.STYK_SITE_URL : '';
+  const statsSite = app.isPackaged ? serviceConfig.statsUrl : localSite;
   statsReady = new StatsService({ directory: app.getPath('userData'), instanceDirectory,
     schemaPath: path.join(app.isPackaged ? path.join(process.resourcesPath, 'web') : APP_ROOT, 'src', 'stats', 'schema.mjs'), version: app.getVersion(),
     channel: !app.isPackaged ? 'development' : buildChannel.internal === true ? 'internal' : serviceConfig.channel,
-    siteUrl: app.isPackaged ? serviceConfig.siteUrl : localSite,
+    siteUrl: statsSite, unavailable: !statsSite,
     machine: machineFacts({ totalmem: os.totalmem(), cores: os.availableParallelism() }),
     onState: value => { if (window && !window.isDestroyed()) window.webContents.send('styk:stats-state-changed', value); },
   }).init().then(service => { stats = service; return service; }).catch(() => { /* Statistics never keep the app from starting. */ });
@@ -917,7 +919,7 @@ async function start() {
   void Promise.all([app.getGPUInfo('basic'), statsReady]).then(([gpuInfo, service]) => {
     if (service) service.machine = machineFacts({ gpuInfo, totalmem: os.totalmem(), cores: os.availableParallelism() });
   }).catch(() => {});
-  library = new LibraryStore(process.env.STYK_LIBRARY_DIR || path.join(app.getPath('documents'), 'StykAnimate', 'library'));
+  library = new LibraryStore(process.env.STYK_LIBRARY_DIR || path.join(app.getPath('documents'), 'SegmentAnimator', 'library'));
   // A temporarily unavailable Documents volume should not prevent animation work.
   void library.init().catch(error => console.warn('Library initialization:', error.message));
   // The packaged app ships its scripts bundled (scripts/build-app.mjs); from source the page loads the modules, unless

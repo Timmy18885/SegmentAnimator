@@ -12,9 +12,11 @@ function updateAvailabilityDetails({ packaged, platform, portable, installed, ap
     catch { return {message: 'Move the AppImage to a writable folder, such as Applications in your home folder, and reopen it to enable automatic updates.', messageKey: 'desktop.updates.writableAppImageRequired'}; }
   }
   if (platform !== 'win32') return {message: 'Automatic updates require the Windows installer or Linux AppImage.', messageKey: 'desktop.updates.supportedInstallerRequired'};
-  if (portable || !installed) return {message: 'Install StykAnimate using the Windows Setup installer to enable automatic updates.', messageKey: 'desktop.updates.windowsSetupRequired'};
+  if (portable || !installed) return {message: 'Install SegmentAnimator using the Windows Setup installer to enable automatic updates.', messageKey: 'desktop.updates.windowsSetupRequired'};
   return {message: ''};
 }
+/** The feed answered and holds no release yet (a repository before its first one, or a tag whose release is still being built). */
+const nothingPublished = error => /No published versions on GitHub/.test(error?.message ?? '');
 function updateAvailability(options) { return updateAvailabilityDetails(options).message; }
 
 class UpdateService {
@@ -45,6 +47,8 @@ class UpdateService {
     Object.assign(this.state, next); this.onState(this.snapshot());
   }
   fail(error) {
+    // Without a release there is nothing newer than this copy: that is not a failure to show people at every start.
+    if (nothingPublished(error)) { this.set({ status: 'current', version: null, message: '' }); return; }
     console.warn('Update failed:', error?.message || error);
     this.set({ status: 'error', message: 'The update could not be completed. Check your connection and try again.', messageKey: 'desktop.updates.retryConnection' });
   }

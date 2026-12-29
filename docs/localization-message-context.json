@@ -4620,7 +4620,7 @@
     "locations": [
       "index.html:211"
     ],
-    "context": "<div id=\"canvas-empty\" hidden data-i18n=\"chrome.dropAStykAnimatePivotOrStickNodesFileHere\">Drop a StykAnimate, Pivot or Stick Nodes file here</div>"
+    "context": "<div id=\"canvas-empty\" hidden data-i18n=\"chrome.dropAStykAnimatePivotOrStickNodesFileHere\">Drop a SegmentAnimator, Pivot or Stick Nodes file here</div>"
   },
   "chrome.duplicateBranch": {
     "locations": [
@@ -8662,25 +8662,19 @@
   },
   "desktop.releaseHistory.errors.invalidReleaseHistory": {
     "locations": [
-      "desktop/release-history.cjs:30"
+      "desktop/release-history.cjs:31"
     ],
-    "context": "if (!Array.isArray(value.releases)) throw messageError(new Error(''), 'desktop.releaseHistory.errors.invalidReleaseHistory', {});"
-  },
-  "desktop.releaseHistory.errors.noReleaseHistoryAvailable": {
-    "locations": [
-      "desktop/release-history.cjs:37"
-    ],
-    "context": "if (!releases.length) throw messageError(new Error(''), 'desktop.releaseHistory.errors.noReleaseHistoryAvailable', {});"
+    "context": "if (!Array.isArray(value)) throw messageError(new Error(''), 'desktop.releaseHistory.errors.invalidReleaseHistory', {});"
   },
   "desktop.releaseHistory.errors.releaseHistoryIsTooLarge": {
     "locations": [
-      "desktop/release-history.cjs:24"
+      "desktop/release-history.cjs:25"
     ],
     "context": "if (bytes > LIMIT) throw messageError(new Error(''), 'desktop.releaseHistory.errors.releaseHistoryIsTooLarge', {});"
   },
   "desktop.releaseHistory.errors.releaseHistoryUnavailable": {
     "locations": [
-      "desktop/release-history.cjs:16"
+      "desktop/release-history.cjs:17"
     ],
     "context": "if (!response.ok || !response.body || Number(response.headers.get('content-length')) > LIMIT) throw messageError(new Error(''), 'desktop.releaseHistory.errors.r"
   },
@@ -8851,7 +8845,7 @@
   },
   "desktop.updates.errors.updateCheckDidNotRun": {
     "locations": [
-      "desktop/updates.cjs:59"
+      "desktop/updates.cjs:63"
     ],
     "context": "else if (!result && this.state.status === 'checking') throw messageError(new Error(''), 'desktop.updates.errors.updateCheckDidNotRun', {});"
   },
@@ -8863,7 +8857,7 @@
   },
   "desktop.updates.retryConnection": {
     "locations": [
-      "desktop/updates.cjs:49"
+      "desktop/updates.cjs:53"
     ],
     "context": "this.set({ status: 'error', message: 'The update could not be completed. Check your connection and try again.', messageKey: 'desktop.updates.retryConnection' })"
   },
@@ -8877,7 +8871,7 @@
     "locations": [
       "desktop/updates.cjs:15"
     ],
-    "context": "if (portable || !installed) return {message: 'Install StykAnimate using the Windows Setup installer to enable automatic updates.', messageKey: 'desktop.updates."
+    "context": "if (portable || !installed) return {message: 'Install SegmentAnimator using the Windows Setup installer to enable automatic updates.', messageKey: 'desktop.upda"
   },
   "desktop.updates.writableAppImageRequired": {
     "locations": [
@@ -31818,7 +31812,7 @@
     "locations": [
       "src/update-ui.mjs:62"
     ],
-    "context": "ready: messageTuple([`StykAnimate ${version} is ready`, interfaceText(\"updateUi.restartToInstallTheUpdateYouCanSave\")], {0:{key:\"updateUi.versionReady\",params:{"
+    "context": "ready: messageTuple([`SegmentAnimator ${version} is ready`, interfaceText(\"updateUi.restartToInstallTheUpdateYouCanSave\")], {0:{key:\"updateUi.versionReady\",para"
   },
   "updateUi.restartToUpdate": {
     "locations": [
@@ -31854,13 +31848,13 @@
     "locations": [
       "src/update-ui.mjs:62"
     ],
-    "context": "ready: messageTuple([`StykAnimate ${version} is ready`, interfaceText(\"updateUi.restartToInstallTheUpdateYouCanSave\")], {0:{key:\"updateUi.versionReady\",params:{"
+    "context": "ready: messageTuple([`SegmentAnimator ${version} is ready`, interfaceText(\"updateUi.restartToInstallTheUpdateYouCanSave\")], {0:{key:\"updateUi.versionReady\",para"
   },
   "updateUi.youReUpToDate": {
     "locations": [
       "src/update-ui.mjs:64"
     ],
-    "context": "current: messageTuple([interfaceText(\"updateUi.youReUpToDate\"), `StykAnimate ${currentVersion}`], {0: {key: \"updateUi.youReUpToDate\", params: {}}}),"
+    "context": "current: messageTuple([interfaceText(\"updateUi.youReUpToDate\"), `SegmentAnimator ${currentVersion}`], {0: {key: \"updateUi.youReUpToDate\", params: {}}}),"
   },
   "userLibrary.actionsFor": {
     "locations": [

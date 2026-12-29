@@ -9,7 +9,7 @@ const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), '
 const output = path.join(root, 'artifacts', 'updates');
 await mkdir(output, { recursive: true });
 const application = await electron.launch({
-  executablePath: process.env.STYK_PACKAGED_EXECUTABLE || path.join(root, 'release', version, 'win-unpacked', 'StykAnimate.exe'),
+  executablePath: process.env.STYK_PACKAGED_EXECUTABLE || path.join(root, 'release', version, 'win-unpacked', 'SegmentAnimator.exe'),
   args: [], cwd: root, timeout: 45000,
   env: { ...process.env, STYK_USER_DATA_DIR: path.join(output, `github-profile-${Date.now()}`) },
 });
@@ -32,7 +32,7 @@ try {
     if (downloaded.status !== 'ready') throw new Error(downloaded.message || `Unexpected update state: ${downloaded.status}`);
     autoUpdater.currentVersion = realVersion;
     const current = await autoUpdater.checkForUpdates();
-    return { publicRepository: 'filippocalippo/styk-animate-releases', downloadedVersion: downloaded.version,
+    return { publicRepository: 'Timmy18885/SegmentAnimator', downloadedVersion: downloaded.version,
       downloadVerifiedByElectronUpdater: true, observedProgress: states.some(state => state.status === 'downloading' && state.transferred > 0),
       installedVersion: realVersion.version, currentVersionCheck: current?.updateInfo?.version,
       installerLaunched: false };

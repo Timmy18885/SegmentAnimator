@@ -207,7 +207,7 @@ export default Object.freeze({
   "commands.drawingFlipView": "Flip view",
   "commands.libraryOpen": "Insert library item",
   "commands.libraryRename": "Rename library item",
-  "commands.about": "About StykAnimate",
+  "commands.about": "About SegmentAnimator",
   "commands.releaseNotes": "What’s new",
   "commands.checkUpdates": "Check for updates…",
   "commands.restartUpdate": "Restart to update",

@@ -120,7 +120,7 @@ export class UserLibrary {
     window.addEventListener('focus', () => { if (this.visible && this.source === 'mine' && !this.busy && !this.grid.querySelector('input')) this.run(() => this.refresh()); });
     editor.addEventListener('change', event => this.editorChanged(event));
     this.syncSelection();
-    // stykanimate://library/<id> from the website: the main process keeps the link until it is taken.
+    // segmentanimator://library/<id> from the website: the main process keeps the link until it is taken.
     if (desktop?.takePublicLibraryLink) {
       const take = () => this.run(async () => { const id = await desktop.takePublicLibraryLink(); if (id !== null && id !== undefined) await this.openPublic(id); });
       desktop.onPublicLibraryLink?.(take); take();
@@ -304,7 +304,7 @@ export class UserLibrary {
     }
     if (this.source === 'public') this.render();
   }
-  /** A stykanimate://library link: the Library opens on the public asset, selected and ready to insert. */
+  /** A segmentanimator://library link: the Library opens on the public asset, selected and ready to insert. */
   async openPublic(id) {
     this.showView('library');
     await this.setSource('public');

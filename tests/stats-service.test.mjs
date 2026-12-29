@@ -102,6 +102,21 @@ test('STYK_NO_STATS forces statistics off and writes nothing', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('an app that names no statistics service collects, keeps and sends nothing', async () => {
+  const config = require('../desktop/service-config.json'), main = await readFile('desktop/main.cjs', 'utf8');
+  assert.equal(config.statsUrl, '');
+  assert.match(main, /const statsSite = app\.isPackaged \? serviceConfig\.statsUrl : localSite;/);
+  assert.match(main, /siteUrl: statsSite, unavailable: !statsSite,/);
+  const dir = await folder(), { calls, fetch } = intake();
+  const stats = await service(dir, { siteUrl: config.statsUrl, unavailable: !config.statsUrl, fetch, disk: true });
+  assert.deepEqual(stats.getState(), { enabled: false, counting: false, forcedOff: true, noticeSeen: false, uploads: false });
+  assert.equal(stats.recordSession(summary()), false);
+  assert.equal(stats.recordReport(fileReport()), false);
+  await stats.setEnabled(true); await stats.upload(); await stats.close();
+  assert.deepEqual(await readdir(dir), []);
+  assert.equal(calls.length, 0);
+});
+
 test('turning statistics off deletes what was waiting; turning them on starts a new session', async () => {
   const dir = await folder(), stats = await service(dir, { disk: true }), changes = [];
   stats.onState = state => changes.push(state.enabled);

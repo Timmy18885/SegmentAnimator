@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What the main process sends to the page on its own (the file the app was launched with, a `stykanimate://` link's menu action, the
+ * What the main process sends to the page on its own (the file the app was launched with, a `segmentanimator://` link's menu action, the
  * menu's own actions) goes to listeners the page registers while it starts. A message sent before they exist is dropped, and the page's
  * load event does not wait for them: a module that waits (src/app.mjs waits for the engine) has run no further when the page has loaded.
  * So the page says when its listeners are on (`styk:page-listening`), and everything sent until then is kept, in order. A page that loads

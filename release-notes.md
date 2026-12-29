@@ -1,4 +1,4 @@
-# StykAnimate 1.3.2
+# SegmentAnimator 1.3.2
 
 Shared course projects and smoother editing
 

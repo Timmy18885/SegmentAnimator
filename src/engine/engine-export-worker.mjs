@@ -189,7 +189,7 @@ async function svg(message, pose, last, started) {
   await discardAhead();
   if (pose) renderer.prepare_pose(JSON.stringify(pose, (key, value) => STRIP.has(key) ? undefined : value));
   else for (let seen = Atomics.load(progress, 0); !renderer.prepare(message.tick, last); seen = Atomics.load(progress, 0)) { await whenProgress(seen); check(); }
-  const text = renderer.svg(`StykAnimate frame ${(message.tick ?? 0) + 1}`);
+  const text = renderer.svg(`SegmentAnimator frame ${(message.tick ?? 0) + 1}`);
   renderer.check();
   return {svg: new Blob([text], {type: 'image/svg+xml'}),
     stats: {...JSON.parse(renderer.stats()), workerMs: performance.now() - started, smoothing: options.smoothing, renderWidth: options.width, renderHeight: options.height, renderer: 'engine'}};

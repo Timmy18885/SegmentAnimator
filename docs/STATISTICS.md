@@ -1,5 +1,12 @@
 # Statistics
 
+> **SegmentAnimator sends no statistics.** This fork has no service that would receive them: `statsUrl` in
+> `desktop/service-config.json` is empty, so the desktop process starts with statistics forced off (`unavailable` in
+> `desktop/stats.cjs`). Nothing is counted, written to disk or sent, Home shows no first-start line, and the switch in
+> Preferences, Privacy is off and disabled. A development run with `STYK_SITE_URL` on a local site still exercises the whole
+> path. What follows is StykAnimate's contract, which applies again only if `statsUrl` names an intake of this project's own;
+> never point it at StykAnimate's.
+
 StykAnimate sends anonymous statistics about how it runs: whether work is safe, whether the editor stays
 responsive, whether old files open, and whether it crashes. They exist to answer those four questions for
 every release, and to tell the people and agents who work on the app what to fix first.
@@ -75,7 +82,7 @@ Statistics are on unless a person turns them off.
   website's privacy page (`openServicePage('privacy')`; the main process opens only its own fixed pages). Forced
   off, the switch is off and disabled with a line that says so; in a development run that uploads nothing, a
   line says reports are collected but not uploaded. The Help menu's item, the `privacy` command and a
-  `stykanimate://privacy` link open Preferences at this section (`openPrivacy`). The browser build has no
+  `segmentanimator://privacy` link open Preferences at this section (`openPrivacy`). The browser build has no
   desktop bridge and shows neither the line nor the section.
 - **Off means off:** no counting on the frame path, no queue on disk, no upload, and what was waiting is
   deleted. The environment variable `STYK_NO_STATS=1` forces off and hides the line and the switch's effect.

@@ -5,7 +5,7 @@
  * and shows none of this.
  *
  * Every way to the section goes through openPrivacy: the Help menu's item, the `privacy` command and a
- * stykanimate://privacy link.
+ * segmentanimator://privacy link.
  */
 import {icon} from './icons.mjs';
 import {escapeHTML} from './inspector-kit.mjs';

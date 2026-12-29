@@ -14,7 +14,7 @@ const optionIndex = process.argv.indexOf('--port');
 const port = Number(optionIndex >= 0 ? process.argv[optionIndex + 1] : process.env.STYK_PORT || 47831);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Use a port between 1 and 65535.');
 const host = await startDesktopHost({ appRoot, port });
-console.log(`StykAnimate is ready at ${host.origin}`);
+console.log(`SegmentAnimator is ready at ${host.origin}`);
 let stopped = false;
 function stop() { if (stopped) return; stopped = true; void host.stop().finally(() => process.exit(0)); }
 process.on('SIGINT', stop);

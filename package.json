@@ -1,21 +1,21 @@
 {
-  "name": "stykanimate-webapp",
-  "productName": "StykAnimate",
+  "name": "segmentanimator",
+  "productName": "SegmentAnimator",
   "version": "1.3.2",
   "description": "A WebGPU desktop workspace for Pivot animation and stick figures.",
   "license": "GPL-3.0-or-later",
-  "homepage": "https://stykanimate.com",
+  "homepage": "https://github.com/Timmy18885/SegmentAnimator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/filippocalippo/StykAnimate-App.git"
+    "url": "https://github.com/Timmy18885/SegmentAnimator.git"
   },
   "bugs": {
-    "url": "https://github.com/filippocalippo/StykAnimate-App/issues"
+    "url": "https://github.com/Timmy18885/SegmentAnimator/issues"
   },
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
-  "desktopName": "stykanimate.desktop",
+  "desktopName": "segmentanimator.desktop",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --styk-developer",
@@ -114,17 +114,17 @@
   },
   "build": {
     "beforePack": "scripts/before-pack.cjs",
-    "appId": "app.stykanimate.desktop",
+    "appId": "io.github.timmy18885.segmentanimator",
     "protocols": [
       {
-        "name": "StykAnimate",
+        "name": "SegmentAnimator",
         "schemes": [
-          "stykanimate"
+          "segmentanimator"
         ]
       }
     ],
-    "productName": "StykAnimate",
-    "artifactName": "StykAnimate-${version}-${os}-${arch}.${ext}",
+    "productName": "SegmentAnimator",
+    "artifactName": "SegmentAnimator-${version}-${os}-${arch}.${ext}",
     "toolsets": {
       "appimage": "1.0.3"
     },
@@ -200,19 +200,19 @@
       {
         "ext": "stykmov",
         "mimeType": "application/vnd.stykanimate.movieclip",
-        "name": "StykAnimate movieclip",
+        "name": "SegmentAnimator movieclip",
         "role": "Editor"
       },
       {
         "ext": "stkz",
         "mimeType": "application/vnd.stykanimate.figure",
-        "name": "StykAnimate figure",
+        "name": "SegmentAnimator figure",
         "role": "Editor"
       },
       {
         "ext": "styk",
         "mimeType": "application/vnd.stykanimate.project",
-        "name": "StykAnimate project",
+        "name": "SegmentAnimator project",
         "role": "Editor"
       }
     ],
@@ -240,13 +240,13 @@
       "uninstallerIcon": "desktop/assets/stykanimate.ico",
       "installerHeaderIcon": "desktop/assets/stykanimate.ico",
       "include": "desktop/installer.nsh",
-      "artifactName": "StykAnimate-${version}-Setup-${arch}.${ext}",
+      "artifactName": "SegmentAnimator-${version}-Setup-${arch}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
     },
     "portable": {
-      "artifactName": "StykAnimate-${version}-Portable-${arch}.${ext}"
+      "artifactName": "SegmentAnimator-${version}-Portable-${arch}.${ext}"
     },
     "mac": {
       "icon": "desktop/assets/stykanimate.icns",
@@ -263,15 +263,15 @@
         "AppImage"
       ],
       "category": "Graphics",
-      "executableName": "stykanimate",
+      "executableName": "segmentanimator",
       "syncDesktopName": true,
       "synopsis": "Stick figure animation"
     },
     "publish": [
       {
         "provider": "github",
-        "owner": "filippocalippo",
-        "repo": "styk-animate-releases",
+        "owner": "Timmy18885",
+        "repo": "SegmentAnimator",
         "private": false,
         "releaseType": "draft"
       }

@@ -45,7 +45,7 @@ if (!process.argv.includes('--assets-only')) {
   const asar = createRequire(import.meta.url)('@electron/asar');
   for (const file of ['stykanimate.png', 'stykanimate.ico', 'stykanimate.icns']) assert.equal(hash(asar.extractFile(path.join(output, 'win-unpacked/resources/app.asar'), path.join('desktop', 'assets', file))), hash(await readFile(path.join(assets, file))));
   for (const file of ['mark.svg', 'symbol.svg']) assert.equal(hash(await readFile(path.join(output, 'win-unpacked/resources/web', file))), hash(await readFile(path.join(root, file))));
-  const files = [path.join(output, 'win-unpacked/StykAnimate.exe'), path.join(output, `StykAnimate-${metadata.version}-Setup-x64.exe`), path.join(output, `StykAnimate-${metadata.version}-Portable-x64.exe`), path.join(evidence, 'StykAnimate-uninstaller.exe')];
+  const files = [path.join(output, 'win-unpacked/SegmentAnimator.exe'), path.join(output, `SegmentAnimator-${metadata.version}-Setup-x64.exe`), path.join(output, `SegmentAnimator-${metadata.version}-Portable-x64.exe`), path.join(evidence, 'StykAnimate-uninstaller.exe')];
   for (const file of files) {
     const buffer = await readFile(file), executable = NtExecutable.from(buffer), entries = NtExecutableResource.from(executable).entries;
     const groups = Resource.IconGroupEntry.fromEntries(entries);

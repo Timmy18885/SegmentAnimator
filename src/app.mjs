@@ -3640,7 +3640,7 @@ async function performNativeSave({saveAs}) {
               documentToken,
               saveAs,
               defaultPath: `${name || "Untitled"}.styk`,
-              filters: [{ name: "StykAnimate project", extensions: ["styk"] }],
+              filters: [{ name: "SegmentAnimator project", extensions: ["styk"] }],
             });
         if (desktop) return exportFlow.saveBlob(blob, `${name || "Untitled"}.styk`, signal);
         if (sink.streamed) {
@@ -4957,7 +4957,7 @@ const settingsProvider = {
   },
 };
 // The command palette (Ctrl+P, Ctrl+Shift+P, F1, or Search commands… in the
-// StykAnimate menu): an index of the registry, never a home of its own.
+// SegmentAnimator menu): an index of the registry, never a home of its own.
 const palette = createCommandPalette({
   commands,
   overlays,
@@ -5725,7 +5725,7 @@ async function init() {
   window.styk.stats = stats;
   // The developer build's tools (src/devtools/, never shipped): nothing happens in the shipping build.
   startDevtools(window.styk, {loadEngine, tableOf});
-  // The listeners for what the main process pushes (the launch file, a stykanimate:// link's menu action) are all on: it sends what it kept (desktop/page-pushes.cjs).
+  // The listeners for what the main process pushes (the launch file, a segmentanimator:// link's menu action) are all on: it sends what it kept (desktop/page-pushes.cjs).
   desktop?.pageListening?.();
   updateNotice = new UpdateUI(desktop, { onRestart: () => actions['restart-update']() });
   queueStartupPrompts();

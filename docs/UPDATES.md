@@ -1,6 +1,6 @@
 # GitHub updates and releases
 
-The private `filippocalippo/StykAnimate-App` repository builds the application. Public installers and update metadata go to `filippocalippo/styk-animate-releases`. Customers need no GitHub credentials. `RELEASES_TOKEN` is an Actions secret restricted to Contents write access on the releases repository; it is used only by the upload step and is never bundled in the app.
+This repository, `Timmy18885/SegmentAnimator`, builds the application, and its own GitHub releases hold the public installers and update metadata (`build.publish` in `package.json`). SegmentAnimator never reads StykAnimate's releases, and has its own application id, so neither app installs over the other. While the repository has no release, an update check reports the app as up to date. Customers need no GitHub credentials. `RELEASES_TOKEN` is an Actions secret restricted to Contents write access on this repository; it is used only by the upload step and is never bundled in the app.
 
 ## Runtime
 
@@ -12,7 +12,7 @@ Development, unpacked, and Windows portable copies show an explanation and a dow
 
 Linux auto-update is new in **Unreleased**. The published 1.2.0 AppImage does not have it, so users must manually install the first release containing this feature. After that, `desktop/appimage-updater.cjs` uses electron-updater's existing GitHub provider, download verification and cache. On restart it asynchronously stages the verified download beside the installed file before the final save/close decision, then atomically replaces the same path. Versioned filenames and symlink launchers remain usable. Staging or replacement failures preserve the old file; Cancel removes the staged copy. At the final quit event, the updater releases the single-instance lock and launches the replacement independently of the old mounted image, preserving launch flags including X11. Projects and preferences remain outside the AppImage.
 
-The welcome splash appears once each process launch (not every renderer reload). Help → What’s new reopens it. At startup it is one of the prompts that open one at a time (the overlay manager's prompt queue, `src/ui/overlay-manager.mjs`): it waits for the first rendered frame and for any open dialog or menu to close, and the first-run privacy choice follows it. It uses bundled `desktop/release-info.json`, so the displayed notes match the installed version and work offline. The fixed header keeps Donate visible, categorized notes scroll independently, and X, Escape and Start animating close it. Recent releases fetches up to 20 stable published changelogs from the fixed public service endpoint through a bounded, cached main-process request; the version selector keeps installed notes available offline and renders all remote content as text. Ko-fi links in the splash and Help → Support development use the same fixed destination and open the system browser.
+The welcome splash appears once each process launch (not every renderer reload). Help → What’s new reopens it. At startup it is one of the prompts that open one at a time (the overlay manager's prompt queue, `src/ui/overlay-manager.mjs`): it waits for the first rendered frame and for any open dialog or menu to close, and the first-run privacy choice follows it. It uses bundled `desktop/release-info.json`, so the displayed notes match the installed version and work offline. The fixed header keeps Donate visible, categorized notes scroll independently, and X, Escape and Start animating close it. Recent releases fetches up to 20 stable published changelogs from this repository's GitHub releases through a bounded, cached main-process request; the version selector keeps installed notes available offline and renders all remote content as text. Ko-fi links in the splash and Help → Support development use the same fixed destination and open the system browser.
 
 ## Publish a new version
 
@@ -23,7 +23,7 @@ The welcome splash appears once each process launch (not every renderer reload).
 
 Do not overwrite published releases; increment the version for corrections. Published GitHub assets must remain accessible and retain their generated filenames.
 
-Builds use exact JavaScript/Python dependencies and the Rust engine and Pivot codec built from this repository's `engine/` (`node scripts/engine-build.mjs`). No sibling checkout is required. The uploader validates installer version, filename, size and hash before uploading, then checks GitHub's asset names and available digests before publishing. It uploads a fixed allowlist, never the source tree or build logs. Public tags are created in the releases repository, which contains no app source.
+Builds use exact JavaScript/Python dependencies and the Rust engine and Pivot codec built from this repository's `engine/` (`node scripts/engine-build.mjs`). No sibling checkout is required. The uploader validates installer version, filename, size and hash before uploading, then checks GitHub's asset names and available digests before publishing. It uploads a fixed allowlist, never the source tree or build logs. Release tags are created in this repository.
 
 ## Build and publish locally
 
@@ -49,7 +49,7 @@ npm run release:publish -- --publish
 ## Test a real update
 
 Before publication, the release workflow runs `scripts/verify-release-install.mjs`
-on a disposable Windows GitHub runner. It verifies the previous public Setup's
+on a disposable Windows GitHub runner. It verifies the previous public Setup's (and skips the upgrade while the repository has no earlier release)
 GitHub digest, installs it, downloads the exact candidate from a loopback feed,
 checks Cancel and Save before restart, and exercises the real NSIS replacement and
 automatic relaunch. It then opens the saved project in the installed candidate and
@@ -66,7 +66,7 @@ local execution because this test uses the real application identity.
 
 `npm run test:updates` covers controller transitions and release artifact validation. `npm run test:updates:desktop` exercises the actual preload/main-process bridge, native save/cancel decisions, splash lifecycle, donation URLs, and rendered progress, with installer invocation substituted in that test process. Screenshots and results are written under `artifacts/updates`. A UI/controller test alone does not establish that a public installer upgrade succeeded; that requires the real installation test above.
 
-For repeatable installation verification, run `node scripts/verify-update-install.mjs` on Windows. It builds two tiny NSIS fixtures with a unique application identity, installs the first into `artifacts/updates`, downloads the second through the production UpdateService, runs the real installer, verifies automatic relaunch at the new version, and uninstalls the fixture. It does not replace an existing StykAnimate installation. Evidence is `artifacts/updates/installer-smoke.json`.
+For repeatable installation verification, run `node scripts/verify-update-install.mjs` on Windows. It builds two tiny NSIS fixtures with a unique application identity, installs the first into `artifacts/updates`, downloads the second through the production UpdateService, runs the real installer, verifies automatic relaunch at the new version, and uninstalls the fixture. It does not replace an existing SegmentAnimator installation. Evidence is `artifacts/updates/installer-smoke.json`.
 
 On Linux, `npm run test:updates:linux` builds two isolated AppImages using the locked updater and shipping AppImage toolset. It rejects a bad checksum, retries the download, verifies Cancel and ordinary quit preserve the old bytes, then replaces and automatically relaunches the new version at the original filename. It checks exact installed hashes, the single-instance lock and profile preservation; evidence is `artifacts/updates/appimage-smoke.json`. Run under `xvfb-run -a` without a desktop display. The release workflow runs this probe as well as the full application's packaged startup and save/cancel UI tests. The fixture probe establishes the updater mechanism; it does not certify a future public release's exact AppImage, which must also be checked when that version ships.
 

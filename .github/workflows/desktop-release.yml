@@ -89,10 +89,10 @@ jobs:
           npm run release:verify -- "release/$version" --platform=${{ matrix.platform }}
           if [ "$RUNNER_OS" = Windows ]; then
             echo "STYK_PACKAGED_RESOURCES=$GITHUB_WORKSPACE/release/$version/win-unpacked/resources" >> "$GITHUB_ENV"
-            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/release/$version/win-unpacked/StykAnimate.exe" >> "$GITHUB_ENV"
+            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/release/$version/win-unpacked/SegmentAnimator.exe" >> "$GITHUB_ENV"
           else
             echo "STYK_PACKAGED_RESOURCES=$GITHUB_WORKSPACE/release/$version/linux-unpacked/resources" >> "$GITHUB_ENV"
-            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/release/$version/linux-unpacked/stykanimate" >> "$GITHUB_ENV"
+            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/release/$version/linux-unpacked/segmentanimator" >> "$GITHUB_ENV"
           fi
       - name: Verify exact packaged files and desktop behavior
         run: |
@@ -105,7 +105,7 @@ jobs:
           "${display[@]}" npm run test:updates:desktop
           if [ "$RUNNER_OS" = Linux ]; then
             version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json")).version')
-            STYK_PACKAGED_EXECUTABLE="$GITHUB_WORKSPACE/release/$version/StykAnimate-$version-linux-x86_64.AppImage" xvfb-run -a npm run test:boot:packaged
+            STYK_PACKAGED_EXECUTABLE="$GITHUB_WORKSPACE/release/$version/SegmentAnimator-$version-linux-x86_64.AppImage" xvfb-run -a npm run test:boot:packaged
             xvfb-run -a npm run test:updates:linux
           fi
       - name: Upload release assets
@@ -167,10 +167,10 @@ jobs:
         run: |
           directory="release/$RELEASE_VERSION"
           npm run release:verify -- "$directory" --platform=win32
-          7z x "$directory/StykAnimate-$RELEASE_VERSION-Setup-x64.exe" '-oartifacts/installer-payload' '$PLUGINSDIR/app-64.7z'
+          7z x "$directory/SegmentAnimator-$RELEASE_VERSION-Setup-x64.exe" '-oartifacts/installer-payload' '$PLUGINSDIR/app-64.7z'
           if [ "$VERIFY_PUBLIC_FEED" = true ]; then
             7z x 'artifacts/installer-payload/$PLUGINSDIR/app-64.7z' "-o$directory/win-unpacked"
-            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/$directory/win-unpacked/StykAnimate.exe" >> "$GITHUB_ENV"
+            echo "STYK_PACKAGED_EXECUTABLE=$GITHUB_WORKSPACE/$directory/win-unpacked/SegmentAnimator.exe" >> "$GITHUB_ENV"
           else
             7z x 'artifacts/installer-payload/$PLUGINSDIR/app-64.7z' "-o$directory/win-unpacked" 'resources/app.asar'
           fi
@@ -214,7 +214,7 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           PUBLISH_RELEASE: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
         run: |
-          test -n "$GH_TOKEN" || { echo 'Add RELEASES_TOKEN with Contents write access to styk-animate-releases.'; exit 1; }
+          test -n "$GH_TOKEN" || { echo 'Add RELEASES_TOKEN with Contents write access to this repository.'; exit 1; }
           npm run release:verify
           if [ "$PUBLISH_RELEASE" = true ]; then npm run release:publish -- --publish
           else npm run release:publish; fi

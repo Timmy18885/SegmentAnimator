@@ -60,7 +60,7 @@ function machineFacts({ gpuInfo, totalmem, cores } = {}) {
 
 /** Anonymous session summaries, problems and file failures: checked, queued on disk and uploaded. */
 class StatsService {
-  constructor({ directory, instanceDirectory = directory, schemaPath, version, channel, siteUrl = '', platform = process.platform, arch = process.arch,
+  constructor({ directory, instanceDirectory = directory, schemaPath, version, channel, siteUrl = '', unavailable = false, platform = process.platform, arch = process.arch,
     env = process.env, machine = {}, fetchImpl = (...args) => fetch(...args), now = Date.now, randomHex = () => crypto.randomBytes(16).toString('hex'),
     randomPercent = () => crypto.randomInt(100),
     timers = true, quitWaitMs = 2000, onState = () => {}, openStore = (folder, options) => new WorkspacePreferences(folder, options), localDay = localDayOf, localWeekday = time => new Date(time).getDay(),
@@ -70,7 +70,8 @@ class StatsService {
     this.sessionStore = openStore(instanceDirectory, { filename: 'stats-session.json', maxBytes: 4 * 1024 * 1024 });
     Object.assign(this, { schemaPath, version, channel, platform, arch, machine, fetch: fetchImpl, now, randomHex, randomPercent, timers, quitWaitMs, onState, localDay, localWeekday, localHour });
     this.siteUrl = statsEndpoint(siteUrl, channel === 'development');
-    this.forcedOff = env?.STYK_NO_STATS === '1';
+    // `unavailable`: this app names no service that would receive them, so nothing is collected or written either.
+    this.forcedOff = env?.STYK_NO_STATS === '1' || unavailable;
     this.facts = { backend: 'unknown', refresh: 'unknown' };
     this.settings = { v: 1, enabled: true, noticeSeen: false, noticeShown: false, firstDay: null, days: [], backSeen: false, sample: 100, pausedUntil: 0, lastSent: null };
     this.running = null; this.queue = []; this.sent = {};

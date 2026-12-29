@@ -110,7 +110,7 @@ const TEXT = Object.freeze({
   'shortcuts.build': 'Build',
   'shortcuts.edit': 'Edit shortcuts…',
   'shortcuts.empty': 'No shortcuts match “{query}”.',
-  'about.title': 'About StykAnimate',
+  'about.title': 'About SegmentAnimator',
   'about.version': 'Version {version}',
   'about.web': 'Web version',
   'about.website': 'StykAnimate website',

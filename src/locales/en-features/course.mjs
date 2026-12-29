@@ -243,7 +243,7 @@ export default Object.freeze({
   "course.changed": "The project changed. Save it again.",
   "course.missing": "This project is no longer available. Refresh the course.",
   "course.openFailed": "The file could not be opened. Check your open projects and try again.",
-  "course.format": "This is not a supported StykAnimate project.",
+  "course.format": "This is not a supported SegmentAnimator project.",
   "course.duplicate": "This username is already in use.",
   "course.password": "Use a password of 12–128 characters, without leading or trailing spaces.",
   "course.slowDown": "Too many attempts. Wait a few minutes before trying again.",

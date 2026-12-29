@@ -41,6 +41,18 @@ test('a failed or cancelled download never offers installation and can retry', a
   assert.equal(service.snapshot().status, 'ready');
   assert.equal(service.snapshot().messageKey, undefined);
 });
+test('a repository without a release reports the app as current, and a real failure still says so', async () => {
+  const { updater, states, service } = fixture();
+  // electron-updater reports a failed check twice: an event, then the rejected call.
+  const failWith = message => { updater.checkForUpdates = async () => { const error = new Error(message); updater.emit('error', error); throw error; }; };
+  failWith('No published versions on GitHub');
+  await service.check();
+  assert.equal(service.snapshot().status, 'current');
+  assert.ok(!states.some(state => state.status === 'error'));
+  failWith('net::ERR_INTERNET_DISCONNECTED');
+  await service.check();
+  assert.equal(service.snapshot().status, 'error');
+});
 test('update availability transports display identity while preserving original strings and installer guards', async () => {
   const installed = {packaged:true,platform:'win32',portable:false,installed:true};
   for (const [options,key] of [

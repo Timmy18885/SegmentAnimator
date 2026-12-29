@@ -1,19 +1,14 @@
-<p align="center">
-  <img src="assets/brand/svg/stykanimate-horizontal-primary.svg" alt="StykAnimate" width="420">
-</p>
+<h1 align="center">SegmentAnimator</h1>
 
 <p align="center">
   A free, open-source stick figure animation app for Windows, Linux and the browser.<br>
   Opens Pivot (<code>.piv</code>, <code>.stk</code>) and Stick Nodes projects, and keeps your work on your device.
 </p>
 
-<p align="center">
-  <a href="https://stykanimate.com">Website</a> ·
-  <a href="https://app.stykanimate.com">Open in the browser</a> ·
-  <a href="https://github.com/filippocalippo/styk-animate-releases/releases/latest">Download</a> ·
-  <a href="https://discord.gg/WTssQKBaJp">Discord</a> ·
-  <a href="https://www.youtube.com/channel/UCZg7hZc23PNufzxnX8mCaCw">YouTube</a>
-</p>
+> **SegmentAnimator is a modified version of [StykAnimate](https://github.com/filippocalippo/StykAnimate-App).** It is an
+> independent fork, started on 29 December 2026 from StykAnimate 1.3.2 (commit `cf31ebb`), and it is not an official
+> StykAnimate release. It has its own name, its own updates and no usage statistics. Projects and figures (`.styk`,
+> `.stkz`, `.stykmov`) open in both apps. The changes are in this repository's history.
 
 ## Features
 
@@ -28,16 +23,16 @@
 
 Everything (decoding, editing, saving and rendering) runs locally.
 
-## Get StykAnimate
+## Get SegmentAnimator
 
-- **Windows and Linux:** download Setup, Portable or the AppImage from the [releases page](https://github.com/filippocalippo/styk-animate-releases/releases/latest). Installed apps update themselves.
-- **Browser:** open [app.stykanimate.com](https://app.stykanimate.com). It works offline once loaded.
+- **Windows and Linux:** installers will be on the [releases page](https://github.com/Timmy18885/SegmentAnimator/releases) once the first version is published. Installed apps update themselves from there.
+- **From source:** see [Build from source](#build-from-source). It also runs in the browser.
 
 ## Privacy
 
 Local projects stay on your computer. If your school runs the optional [private course workspace](docs/COURSES.md), signing in and starting a course project or choosing **Save to my files** saves that copy to the course service. The instructor can see it. Use [supervised first sign-in](docs/COURSES.md#teacher-controls) for classroom batches. Other students see only class templates or their group's shared copies. Signing in does not upload unrelated files.
 
-The desktop app sends anonymous statistics about speed and crashes and which features are used, with no account, no identifier and nothing from your animations. Home says so in one line at first start, and Preferences › Privacy turns them off and shows exactly what was last sent. [docs/STATISTICS.md](docs/STATISTICS.md) lists everything that is sent and why.
+SegmentAnimator sends no usage statistics ([docs/STATISTICS.md](docs/STATISTICS.md)). The community library, Feedback and course accounts are still StykAnimate's online services: using one of them contacts stykanimate.com.
 
 ## Build from source
 
@@ -101,10 +96,10 @@ Bug reports, ideas, translations and pull requests are welcome. Read [CONTRIBUTI
 
 ## License
 
-StykAnimate is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE), version 3 or (at your option) any later version. Bundled third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SegmentAnimator is free software, like the StykAnimate code it is based on: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE), version 3 or (at your option) any later version. Bundled third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Trademarks
 
-The StykAnimate name and logo identify the official project. The GPL lets you fork and redistribute the code, but please give modified versions a different name and icon so people can tell them apart from official releases.
+The StykAnimate name and logo identify the official StykAnimate project, which asks modified versions to use a different name and icon. SegmentAnimator uses its own name; its icon is still StykAnimate's and is to be replaced before a public release.
 
-StykAnimate is an independent project. It is not affiliated with or endorsed by Pivot Animator or Stick Nodes; those names are used only to describe file compatibility.
+SegmentAnimator is an independent project. It is not affiliated with or endorsed by StykAnimate, and it is not affiliated with or endorsed by Pivot Animator or Stick Nodes; those names are used only to describe file compatibility.

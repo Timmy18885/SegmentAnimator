@@ -1,4 +1,4 @@
-// What the app is launched with reaches the page: a document file, and a stykanimate://privacy link (which the main process turns into a menu action that opens Preferences at its Privacy section).
+// What the app is launched with reaches the page: a document file, and a segmentanimator://privacy link (which the main process turns into a menu action that opens Preferences at its Privacy section).
 // The main process sends both as soon as the page has loaded, and the page's listeners come on a little later (desktop/page-pushes.cjs).
 //
 //   node scripts/smoke-launch-link.mjs                 the source tree (STYK_BUNDLE_DIR=build/app serves it with the bundle)
@@ -15,9 +15,9 @@ import { _electron as electron } from '../tests/support/playwright.mjs';
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packaged = process.argv.includes('--packaged');
-const unpacked = process.platform === 'win32' ? ['win-unpacked', 'StykAnimate.exe']
-  : process.platform === 'darwin' ? [process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'StykAnimate.app', 'Contents', 'MacOS', 'StykAnimate']
-  : [process.arch === 'arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked', 'stykanimate'];
+const unpacked = process.platform === 'win32' ? ['win-unpacked', 'SegmentAnimator.exe']
+  : process.platform === 'darwin' ? [process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'SegmentAnimator.app', 'Contents', 'MacOS', 'SegmentAnimator']
+  : [process.arch === 'arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked', 'segmentanimator'];
 const executablePath = packaged ? process.env.STYK_PACKAGED_EXECUTABLE || path.join(appRoot, 'release', ...unpacked) : undefined;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const work = await mkdtemp(path.join(os.tmpdir(), 'styk-launch-link-'));
@@ -62,13 +62,13 @@ try {
     try {
       opened.push(await withFile.page.waitForFunction(() => window.styk?.editor?.name === 'Launch project', undefined, { timeout: 30000 }).then(() => true, () => false));
     } finally { await withFile.close(); }
-    const withLink = await launch(['stykanimate://privacy']);
+    const withLink = await launch(['segmentanimator://privacy']);
     try {
       linked.push(await withLink.page.waitForSelector('dialog.styk-settings[open] [data-tab="privacy"][aria-selected="true"]', { timeout: 30000 }).then(() => true, () => false));
     } finally { await withLink.close(); }
   }
   expect('A file the app is launched with opens, every launch', opened.every(Boolean), opened.join(', '));
-  expect('A stykanimate://privacy link the app is launched with opens Preferences at Privacy, every launch', linked.every(Boolean), linked.join(', '));
+  expect('A segmentanimator://privacy link the app is launched with opens Preferences at Privacy, every launch', linked.every(Boolean), linked.join(', '));
 } finally {
   await rm(work, { recursive: true, force: true }).catch(() => {});
 }
