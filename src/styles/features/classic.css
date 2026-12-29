@@ -89,6 +89,8 @@
   .timeline-toolbar[data-slim] { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); min-block-size: 32px; block-size: 32px; }
   .timeline-toolbar[data-slim] { padding-inline-start: 0; column-gap: var(--space-2); }
   .tl-start > .timeline-title { display: flex; align-self: stretch; align-items: center; block-size: 32px; padding-inline: var(--space-2-5); border-inline-end: 1px solid var(--surface-field); background: var(--surface); font: var(--type-ui); color: var(--text-1); }
+  /* Floating, the window's own title bar has the name and the buttons. */
+  :where(.shell-island[data-floating]) .timeline-toolbar :is(.timeline-title, .shell-island-tools) { display: none; }
   .tl-start > .tl-readout { gap: var(--space-2); }
   .tl-start > .tl-readout > .tl-frames { font-weight: var(--weight-semibold); color: var(--text-1); }
   :where(.timeline-toolbar:not([data-slim])) .tl-frames { display: none; }
