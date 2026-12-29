@@ -46,6 +46,37 @@ export function paintEaseBadges(ctx, keys, {from, first, last, step, sx, cy, siz
   ctx.restore();
 }
 
+/**
+ * What each exposure is, over its tinted bar: the layer's colour along its top, a seam at its key, a line to the next
+ * pose while the figure moves to it, and a small stop at the last frame of a pose that is held.
+ */
+export function paintExposureMarks(ctx, keys, {from, first, last, end: trackEnd, step, sx, w, top, height, cy, tone, colors}) {
+  const edge = new Path2D(), seams = new Path2D(), moves = new Path2D(), stops = new Path2D();
+  for (let index = from; index < keys.length && keys[index].tick <= last; index++) {
+    const key = keys[index], next = keys[index + 1], end = next?.tick ?? trackEnd;
+    if (end <= first || blank(key)) continue;
+    const x0 = key.tick * step - sx, x1 = end * step - sx, a = Math.max(-8, x0), b = Math.min(w + 8, x1);
+    edge.rect(a, top, Math.max(0, b - a), 3);
+    seams.rect(Math.round(x0), top, 1, height);
+    if (step < 6 || end - key.tick < 2) continue;
+    if (next && !blank(next) && !['hold', 'constant'].includes(key.interpolation)) {
+      const reach = Math.min(6, step * 0.4);
+      moves.rect(Math.max(-8, x0 + step / 2 + reach), Math.round(cy), Math.max(0, Math.min(w + 8, x1 + step / 2 - reach) - Math.max(-8, x0 + step / 2 + reach)), 1);
+    } else if (step >= 9) stops.rect(Math.round(x1 - step / 2 - 2) + 0.5, Math.round(cy - 3) + 0.5, 4, 6);
+  }
+  ctx.save();
+  ctx.fillStyle = tone;
+  ctx.fill(edge);
+  ctx.fillStyle = colors.line;
+  ctx.fill(seams);
+  ctx.fillStyle = ctx.strokeStyle = colors.ink;
+  ctx.globalAlpha = 0.7;
+  ctx.fill(moves);
+  ctx.lineWidth = 1;
+  ctx.stroke(stops);
+  ctx.restore();
+}
+
 /** The ruler's top edge: the frames fixed as onion skins in their side's colour, and the one a click would fix. */
 export function paintFixedStrip(ctx, controller, {step, sx, w, endX, colors, hover = null}) {
   const {onionBeforeColor, onionAfterColor} = controller.settings, now = Math.floor(controller.editor.tick), width = Math.max(3, step - 2);

@@ -9,7 +9,9 @@ pointer interface, this file is right.
 
 - Flat grey surfaces with square corners, 1px gutters and no gaps round the panels (`src/styles/tokens.css`,
   `src/styles/features/classic.css`). The dark theme leads; the light one is a mid grey.
-- The band is 38px (36px compact) and holds the menus: File, Edit, View, Animation, Window and Help. Joint commands
+- The band has two rows. The first (32px) holds the menus, the project tabs and, at its end, the three workspaces: File,
+  Edit, View, Animation, Window and Help. The second (36px) is the options bar (`src/shell/classic-bars.mjs`): the tool in
+  use and its hint, then Undo, Redo, Save and Export. The status bar (`.statusbar`, 24px) runs along the window's bottom. Joint commands
   are a submenu of Edit. **Window** (`src/window-menu.mjs`) shows and hides the panels and moves the tool bar.
   **File > Open recent** is a submenu (`createRecentFiles`).
 - The tool bar docks flush on any of the stage's four sides (`TOOL_SIDES`), by its handle, its menu or Window. While
@@ -24,15 +26,18 @@ pointer interface, this file is right.
 
 - One mode. `timelineMode` always normalizes to `advanced`; the scene cards (`sheet-filmstrip.mjs`) remain only for
   documents and tests that use them directly.
-- The bar holds Play, Loop, Edit together, the time and frame rate in the middle, then the row height, the frame
-  width and Fit; onion skin and Timeline ⋯ at the end. Everything else lives in the menus and keys: `,` and `.` step
+- The bar starts with its name, the frame, the time and the frame rate; Loop, Play and the playback range are in the
+  middle; the row height, the frame width, Fit, auto key, onion skin and Timeline ⋯ at the end. Everything else lives in the menus and keys: `,` and `.` step
   a frame, A adds a key.
 - `src/timeline-size-controls.mjs`: **Layer height** and **Frame width** are icons that open a slider, like a volume
   button. The wheel over them works too, and a double-click resets. The height is the `timelineRowHeight` setting,
   `ROW_RANGE` (24 to 84px, 40 by default).
 - `src/layer-thumbnails.mjs` draws the picture beside a layer's name: its front figure on the frame, or its drawing.
   One is drawn at a time, a moment after an edit, by the preview worker the Library uses.
-- Bars are square and tinted with the layer's colour, a muted slate until one is chosen.
+- Bars are square and tinted with the layer's colour, a muted slate until one is chosen, with that colour along their
+  top. A diamond is a pose that moves on to the next (a line joins them), a dot a held one, and a small box marks the last
+  frame of a hold (`paintExposureMarks`). The frame grid shows behind them.
+- A layer's row reads eye, lock, colour, picture, name and ⋯; the column starts 280px wide.
 - `src/timeline-marks.mjs` paints the **easing curve** between two poses of a selected or hovered span (one click
   opens the easing editor) and the strip of **fixed onion frames** on a layer.
 - Layer commands are in the layer's ⋯ button and its right-click menu. The + menu makes figure, drawing and **music**
@@ -44,6 +49,11 @@ pointer interface, this file is right.
 - **Fixed** frames stay whatever the playhead does. One click on a layer's fixed strip, or the ruler's right-click
   menu, fixes one frame; dragging never fixes more. They last for the session, are cleared with the document
   (`OnionController.fixed`) and reach the engine as `onionFixed` (`onion_skins.rs` `fixed`).
+
+## Properties
+
+Section bars fold with a click and stay folded (`src/inspector-folds.mjs`). Values are accent-coloured text with a dotted
+line, not boxes; dragging the name still changes the value.
 
 ## Library
 

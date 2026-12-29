@@ -136,7 +136,7 @@ try {
   // is sometimes the first tick, where the placement check below would say nothing: put it on a known later tick.
   const playhead = await page.evaluate(() => { const { editor } = window.styk; editor.seek(Math.min(3, editor.totalTicks - 1)); return { tick: editor.tick, ticks: editor.totalTicks }; });
   assert.ok(playhead.tick > 0, `the scene has a tick after the first to place the recording on (${JSON.stringify(playhead)})`);
-  await page.getByRole('button', { name: 'Audio', exact: true }).click();
+  await page.evaluate(() => window.styk.actions['toggle-audio']());
   await page.getByLabel('Choose audio recording').setInputFiles(recording);
   await page.waitForFunction(() => window.styk.editor.report._styk.audio?.tracks[0]?.clips.length === 1, undefined, { timeout: 30000 });
   // The recording starts at the playhead and the scene grows to fit it.

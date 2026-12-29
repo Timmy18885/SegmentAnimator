@@ -19,10 +19,11 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Changed
 
-- New look: flat, compact and closer to classic animation programs, with a taller timeline.
+- New look: flat, compact and closer to classic animation programs, with a taller timeline, a bar for the tool in use and a status bar.
 - Click the curve between two poses to change their easing.
 - `,` and `.` step one frame, Ctrl+P shows and hides the joints, and Ctrl+Shift+P searches commands.
 - A selected figure's commands appear in the tool bar.
+- Properties sections fold with a click.
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
 

@@ -547,6 +547,7 @@ Interface: stays in JS.
 | `src/insert-inbetween-dialog.mjs` |  | removed | deleted: nothing opened the dialog (22436 bytes) |
 | `src/inspector-bindings.mjs` |  | stays |  |
 | `src/inspector-dom.mjs` |  | stays |  |
+| `src/inspector-folds.mjs` |  | stays |  |
 | `src/inspector-header.mjs` |  | stays |  |
 | `src/inspector-kit.mjs` |  | stays |  |
 | `src/inspector-legacy.mjs` |  | stays |  |
@@ -584,6 +585,7 @@ Interface: stays in JS.
 | `src/segment-values-dialog.mjs` |  | stays |  |
 | `src/settings.mjs` |  | stays |  |
 | `src/sheet-filmstrip.mjs` |  | stays |  |
+| `src/shell/classic-bars.mjs` |  | stays |  |
 | `src/shell/dock-host.mjs` |  | stays |  |
 | `src/shell/dock-keyboard.mjs` |  | stays |  |
 | `src/shell/dock-migrate.mjs` |  | stays |  |

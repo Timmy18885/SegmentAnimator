@@ -6,12 +6,12 @@ import {t as interfaceText, messageText as sayTimeline} from './localization.mjs
  * The timeline header (architecture.md §3.14, experience.md §5.6) in three
  * clusters, laid out in the static slots of `.timeline-toolbar` (index.html):
  *
- *   start      on a drawing layer the Next copy split, and Edit together
- *              (#range-edit: shown with its word and count only while it can
- *              apply, the command palette reaches it any time; not on a
- *              one-frame file)
- *   transport  in the middle: Play, Loop, the readout (a click opens Go to
- *              frame) and the frame rate (#fps, an inline field)
+ *   start      the timeline's name, the readout (frame of total and time; a
+ *              click opens Go to frame) and the frame rate (#fps, an inline
+ *              field), then on a drawing layer the Next copy split, and Edit
+ *              together (#range-edit: shown with its word and count only while
+ *              it can apply; not on a one-frame file)
+ *   transport  in the middle: Loop, Play and the playback range
  *   end        Layer height and Frame width (timeline-size-controls.mjs), Fit
  *              timeline, then after a hairline Auto key, Onion (a split
  *              button) and Timeline ⋯ (#timeline-menu-button) with the rare
@@ -192,6 +192,8 @@ export function createTimelineHeader(ctx, host) {
   readout.setAttribute('aria-expanded', 'false');
   localizedAttribute(readout, 'aria-description', 'timeline.goToFrame');
   time.before(readout);
+  const frames = element('span', readout, 'tl-frames');
+  frames.id = 'frame-of-total';
   appendLocalized(readout, time);
   // The tooltip names the frame; it is written when it is about to show, never while the readout ticks.
   const readoutTip = () => {
@@ -212,6 +214,7 @@ export function createTimelineHeader(ctx, host) {
   autoKey.type = 'button';
   autoKey.dataset.action = 'toggle-auto-key';
   autoKey.setAttribute('aria-pressed', 'false');
+  localizedAttribute(autoKey, 'aria-label', "timeline.autoKey", {});
   localizedAttribute(autoKey, 'data-tooltip', "timeline.autoKeyTip", {});
   localizedMarkup(autoKey, `<span class="tl-autokey-dot" aria-hidden="true"></span><span class="ui-label" ${messageAttributes("timeline.autoKey", {})}>${say("timeline.autoKey")}</span>`);
   kit(autoKey, ['ui-button'], {size: 'sm', variant: 'ghost'});
@@ -436,7 +439,13 @@ export function createTimelineHeader(ctx, host) {
   const first = controls.querySelector('[data-action="first-frame"]');
   const previous = controls.querySelector('[data-action="previous-frame"]'), next = controls.querySelector('[data-action="next-frame"]');
   const workspace = document.querySelector('.workspace');
-  let oneFrame = false, simple = false;
+  let oneFrame = false, simple = false, slim = null;
+  const title = toolbar.querySelector(':scope > .timeline-title'), rate = controls.querySelector(':scope > .fps-control');
+  /** The slim bar names itself and says where the animation is at its start, so only playback is in the middle. */
+  function placeReadout(pointer) {
+    if (pointer) { start.prepend(title, readout, rate); controls.prepend(loop); play.after(playbackLimits); }
+    else { toolbar.prepend(title); play.after(next, loop); loop.after(playbackLimits, readout); controls.append(rate); }
+  }
   function syncFolds() {
     // The pointer interface keeps its bar slim: stepping is on the keys (, and .), adding frames and music in the menus,
     // and the timeline has one mode. The touch interface, without keys, keeps those buttons.
@@ -444,6 +453,7 @@ export function createTimelineHeader(ctx, host) {
     toolbar.toggleAttribute('data-slim', pointer);
     for (const node of [addFrame, previous, next, tall, zoomTools]) setHidden(node, pointer);
     sizes.setShown(pointer);
+    if (pointer !== slim) placeReadout(slim = pointer);
     const minimal = document.documentElement.dataset.tier === 'minimal', mode = workspace?.dataset.mode;
     for (const button of [first, audio]) setHidden(button, minimal || pointer);
     for (const button of [loop, playbackLimits]) setHidden(button, minimal);

@@ -123,6 +123,7 @@ const messages = {
   "timeline.layerHeight": "Layer height",
   "timeline.frameWidth": "Frame width",
   "timeline.newMusicLayer": "New music layer",
+  "timeline.frameOfTotal": "{frame} of {total}",
   "playback.play": "Play",
   "playback.pause": "Pause",
   "playback.stop": "Stop",

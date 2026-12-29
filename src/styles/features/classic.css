@@ -15,11 +15,41 @@
   :where(:root:not([data-input="touch"])) .project-tab[aria-selected="true"] { background: var(--surface); box-shadow: inset 0 2px 0 var(--accent-line); font: var(--type-ui); }
   :where(:root:not([data-input="touch"])) .project-tab-art { display: none; }
 
+  /* Two rows: the menus, the projects and the workspaces; then the tool in use and the project's buttons. */
+  :where(:root:not([data-input="touch"])) .shell-top {
+    block-size: auto; grid-template-columns: minmax(max-content, 1fr) max-content max-content; grid-template-rows: 32px 36px; gap: 0;
+  }
+  :where(:root:not([data-input="touch"])) .shell-top > .band-start, :where(:root:not([data-input="touch"])) .shell-top > .band-center { align-self: stretch; }
+  :where(:root:not([data-input="touch"])) .band-home { --_h: 26px; }
+  .band-options { display: none; }
+  :where(:root:not([data-input="touch"])) .shell-top > .band-options {
+    grid-column: 1 / -1; grid-row: 2; align-self: stretch; display: flex; align-items: center; gap: var(--space-2); inline-size: 0; min-inline-size: 100%;
+    margin-inline-start: calc(-1 * var(--space-1)); padding: 0 0 0 var(--space-2-5); box-sizing: border-box; background: var(--surface); box-shadow: inset 0 1px 0 var(--surface-field), inset 0 -1px 0 var(--surface-field);
+  }
+  .band-tool-icon { display: inline-flex; flex: none; }
+  .band-tool-icon > svg { inline-size: 16px; block-size: 16px; }
+  .band-tool-name { flex: none; font: var(--type-ui); font-weight: var(--weight-semibold); }
+  .band-tool-hint { min-inline-size: 0; overflow: hidden; font: var(--type-ui); color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+  .band-options-end { display: flex; flex: none; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
+  .band-options-end > .band-history { padding-inline-end: var(--space-1); border-inline-end: 1px solid var(--line-2); }
+  .band-options-end > .ui-button { --_h: 26px; }
+
+  /* The status bar: the latest message, then what is on screen. */
+  .statusbar { display: none; }
+  :where(:root:not([data-input="touch"])) .statusbar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex: none; box-sizing: border-box; block-size: 24px; padding: 0 var(--space-2-5);
+    border: 0; background: var(--surface-well); box-shadow: inset 0 1px 0 var(--surface-field); font: var(--type-small); color: var(--text-2); overflow: hidden; white-space: nowrap;
+  }
+  .statusbar > div { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }
+  .statusbar :is(.status-dot, .status-separator, [data-action="performance"], :where(#renderer-label, #render-time)) { display: none; }
+  .statusbar .viewport-top { order: 1; color: inherit; font: inherit; }
+
   /* The workspaces: flat buttons side by side. */
   :where(:root:not([data-input="touch"])) .shell-top .workspace-switch { gap: 0; padding: 0; background: transparent; }
   :where(:root:not([data-input="touch"])) .workspace-switch .ui-dot { display: none; }
-  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item { padding-inline: var(--space-3); border-radius: 0; }
-  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  :where(:root:not([data-input="touch"])) .shell-top .workspace-switch { --_h: 32px; block-size: 32px; }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item { block-size: 32px; padding-inline: var(--space-3); border-inline-start: 1px solid var(--surface-field); border-radius: 0; color: var(--text-1); }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item[aria-pressed="true"] { background: var(--accent-line); color: #0c1a26; /* artwork: ink on the accent */ font-weight: var(--weight-semibold); box-shadow: none; }
 
   /* ---- Panels: a header row with tabs that join the panel under them ---- */
   :where(:root:not([data-input="touch"])) .shell-island > .shell-tabs {
@@ -37,6 +67,12 @@
   :where(:root:not([data-input="touch"])) .timeline-toolbar.tl-head { background: var(--surface-well); border-block-end-color: var(--surface-field); }
   :where(:root:not([data-input="touch"])) .stage-head { background: var(--surface-well); box-shadow: inset 0 -1px 0 var(--surface-field); }
 
+  /* The stage's header: glyphs, with zoom out and in beside the scale. */
+  :where(:root[data-input="touch"]) .stage-zoom-step { display: none; }
+  :where(:root:not([data-input="touch"])) .stage-toggle > .ui-label { display: none; }
+  :where(:root:not([data-input="touch"])) .stage-toggle { --_px: 0px; inline-size: 26px; }
+  :where(:root:not([data-input="touch"])) .stage-zoom > svg { display: none; }
+
   /* The joints show and hide with Ctrl+P (and View › Joints), so the stage's header keeps no button for them. */
   :where(:root:not([data-input="touch"])) .stage-toggle[data-action="toggle-handles"] { display: none; }
 
@@ -51,6 +87,14 @@
 
   /* ---- The timeline: a slim bar with the transport in the middle, square layers with their colour ---- */
   .timeline-toolbar[data-slim] { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); min-block-size: 32px; block-size: 32px; }
+  .timeline-toolbar[data-slim] { padding-inline-start: 0; column-gap: var(--space-2); }
+  .tl-start > .timeline-title { display: flex; align-self: stretch; align-items: center; block-size: 32px; padding-inline: var(--space-2-5); border-inline-end: 1px solid var(--surface-field); background: var(--surface); font: var(--type-ui); color: var(--text-1); }
+  .tl-start > .tl-readout { gap: var(--space-2); }
+  .tl-start > .tl-readout > .tl-frames { font-weight: var(--weight-semibold); color: var(--text-1); }
+  :where(.timeline-toolbar:not([data-slim])) .tl-frames { display: none; }
+  .tl-start > .tl-fps { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-small); color: var(--text-2); }
+  :where(.timeline-toolbar[data-slim]) .tl-autokey > .ui-label { display: none; }
+  :where(.timeline-toolbar[data-slim]) .tl-autokey { --_px: 0px; inline-size: 26px; }
   :where(.timeline-toolbar[data-slim]) .tl-play { inline-size: 26px; block-size: 26px; border-radius: var(--radius-sm); }
   .tl-size-popover { min-inline-size: 0; inline-size: 38px; }
   .tl-size-popover > .ui-popover-body { padding: 0; overflow: visible; }
@@ -82,6 +126,9 @@
   .rail-figure { display: grid; justify-items: center; gap: 2px; margin-block-start: var(--space-1); padding-block-start: var(--space-1); box-shadow: inset 0 1px 0 var(--line-2); }
   .rail-figure:where([hidden]) { display: none; }
   .rail-figure > .ui-tool-button { inline-size: 30px; block-size: 28px; }
+  :where(:root[data-chrome="compact"]) .rail-figure > .ui-tool-button { block-size: 25px; }
+  :where(:root[data-chrome="compact"]) .rail-figure { gap: 0; margin-block-start: 2px; padding-block-start: 2px; }
+  :where(:root:not([data-input="touch"])) .shell-rail > :is(.tool-dock, .rail-figure) { flex: none; }
   :where(.workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .rail-figure { display: flex; box-shadow: inset 1px 0 0 var(--line-2); }
   :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.tool-dock, .rail-quick, .rail-figure) { flex-direction: row; inline-size: auto; }
   :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .shell-rail-handle { block-size: 30px; inline-size: 14px; }
@@ -89,4 +136,59 @@
   :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.rail-quick, .rail-figure) { margin: 0 0 0 var(--space-2); padding: 0 0 0 var(--space-2); }
   :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.rail-quick, .rail-figure)::before { inset: calc(50% - 10px) auto auto 0; inline-size: 1px; block-size: 20px; }
   :where(:root:not([data-input="touch"])) .shell-rail :where(.tool, .rail-figure > button)[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+  /* ---- Properties: section bars that fold, names on the left and values in the accent, like a form, not boxes ---- */
+  :where(:root:not([data-input="touch"]) #properties-panel) .ui-target-name { font: var(--type-ui); font-weight: var(--weight-semibold); letter-spacing: 0; }
+  :where(:root:not([data-input="touch"]) #properties-panel) > .inspector-header { min-block-size: 30px; padding-block: 0; }
+  :where(:root:not([data-input="touch"]) #properties-panel) > .inspector-head { padding-block-end: 0; }
+  :where(:root:not([data-input="touch"]) #properties-panel) > .properties-library-save { display: none; }
+  :where(:root:not([data-input="touch"]) #inspector) { padding: 0; scrollbar-gutter: auto; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section { padding: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:where([data-collapsible]) { padding: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-badge { display: none; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-head {
+    min-block-size: 27px; margin: 0; padding-inline: var(--space-2); gap: var(--space-1-5); background: var(--surface-well); box-shadow: inset 0 1px 0 var(--surface-field), inset 0 -1px 0 var(--surface-field); cursor: default;
+  }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:where([data-collapsible]) > .ui-section-head { margin: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-title { font: var(--type-ui); font-weight: var(--weight-semibold); letter-spacing: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:not([data-collapsible]) > .ui-section-head::before {
+    content: ""; flex: none; border: 4.5px solid transparent; border-block: 6px solid var(--text-2); border-block-end: 0; margin-inline: 1px;
+  }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:where([data-folded]) > .ui-section-head::before { rotate: -90deg; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:where([data-folded]) > .ui-section-body { display: none; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-toggle { block-size: 27px; margin: 0; padding: 0; gap: var(--space-1-5); border-radius: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-chev { order: -1; inline-size: 11px; block-size: 11px; stroke-width: 3; color: var(--text-2); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section-body { gap: var(--space-1); padding: var(--space-1-5) var(--space-2-5) var(--space-2); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-section:where([data-collapsible]:not([data-open])) > .ui-section-body { padding: 0; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field-grid { row-gap: 2px; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field { --_h: 25px; padding-inline: var(--space-0-5); border-radius: 0; background: transparent; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field:focus-within { background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field-label { font: var(--type-ui); color: var(--text-2); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field-label:where([data-property-scrub]) { text-decoration: none; }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field-input:where([type="number"]) { block-size: 18px; border-block-end: 1px dotted var(--accent-line); color: var(--accent-text); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field-suffix { color: var(--text-3); }
+  :where(:root:not([data-input="touch"]) #inspector) .ui-field:where([data-select]) { padding-inline: var(--space-2); border-color: var(--surface-field); background: var(--surface-sunken); }
+
+  :where(:root:not([data-input="touch"]) #inspector) > .inspector-bare { margin-inline: 0; }
+
+  /* ---- Library: the picture first, then the list with its columns ---- */
+  :where(:root:not([data-input="touch"]) #user-library) > .library-preview { order: -1; margin: 0; border: 0; border-block-end: 1px solid var(--surface-field); background-color: var(--library-matte, #d9dbde); /* artwork: paper */ }
+  :where(:root:not([data-input="touch"]) #user-library) > .library-head { gap: var(--space-1); padding: var(--space-1) var(--space-2); }
+  :where(:root:not([data-input="touch"]) #user-library) .library-source { --_h: 24px; }
+  :where(:root:not([data-input="touch"]) #user-library) .library-source > .ui-segmented-item { display: block; flex: 1 1 0; min-inline-size: 0; padding-inline: var(--space-1); overflow: hidden; text-align: center; text-overflow: ellipsis; }
+  :where(:root:not([data-input="touch"]) #user-library) .library-source > .ui-segmented-item > svg { display: none; }
+  :where(:root:not([data-input="touch"]) #user-library) .library-empty { padding: var(--space-2) var(--space-3); gap: 0; }
+  :where(:root:not([data-input="touch"]) #user-library) .library-empty > .ui-empty-text { color: var(--text-3); }
+  :where(:root:not([data-input="touch"]) #user-library) .library-empty :is(h2, h3, strong, .ui-empty-title) { font: var(--type-ui); letter-spacing: 0; color: var(--text-2); }
+  :where(:root:not([data-input="touch"]) #user-library) .library-empty > :is(svg, .ui-empty-art, .ui-empty-icon) { display: none; }
+  :where(:root:not([data-input="touch"]) #user-library) .library-foot { background: var(--surface-well); padding-inline: var(--space-1); }
+  :where(:root:not([data-input="touch"]) #user-library) .library-project > summary { background: var(--surface-well); }
+
+  /* ---- The layers' names: eye and lock first, then the layer's picture and name ---- */
+  :where(:root:not([data-input="touch"])) .layer-timeline { --sheet-label: 280px; }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer { padding-inline: var(--space-1) var(--space-1); }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-state { order: -1; }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-more { order: 2; }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-camera-disclosure { order: -1; }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { position: static; order: 0; align-self: stretch; inline-size: 5px; margin: 1px 0 2px var(--space-1); content: ""; background: var(--layer-color); }
 }

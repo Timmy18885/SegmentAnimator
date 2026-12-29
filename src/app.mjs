@@ -82,6 +82,8 @@ import { createLayoutPopover } from "./shell/layout-popover.mjs";
 import { installShellCommands } from "./shell/shell-commands.mjs";
 import { bandBottom, syncBandSession } from "./shell/topbar.mjs";
 import { installRail, syncRailQuick } from "./shell/rail.mjs";
+import { installClassicBars } from "./shell/classic-bars.mjs";
+import { installInspectorFolds } from "./inspector-folds.mjs";
 import { initStudioShell } from "./studio-shell.mjs";
 import { createExportFlow } from "./export-flow.mjs";
 import { createAppDialogs } from "./app-dialogs.mjs";
@@ -343,6 +345,8 @@ const overlays = createOverlayManager({ fallbackFocus: () => viewport });
 overlays.install();
 // The stage header (src/shell/stage-head.mjs): the crumb or the tool's options, the message's place,
 // the view cluster and zoom. Its tool options bar is created on first use, after the command registry.
+installClassicBars();
+installInspectorFolds($("inspector"));
 const stageHead = createStageHead({
   root: document.querySelector(".stage-head"),
   toasts: () => toasts,

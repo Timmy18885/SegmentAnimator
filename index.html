@@ -115,6 +115,11 @@
              data-i18n-aria-label="chrome.close"></button>
           </div>
         </div>
+        <!-- The options bar (src/shell/classic-bars.mjs): the tool in use, then the band's Undo, Redo, Save and Export. -->
+        <div class="band-options" data-band-reserve="options">
+          <span class="band-tool-icon" aria-hidden="true"></span><strong class="band-tool-name"></strong><span class="band-tool-hint"></span>
+          <div class="band-options-end"></div>
+        </div>
       </header>
       <section class="workspace shell-work" data-mode="animate">
         <!-- The tool rail (experience.md §3.2): only the current workspace's tools, anchored to the top of its column.
@@ -200,7 +205,9 @@
               </div>
               <output id="preview-quality" class="stage-head-note" data-tooltip="Preview detail follows your playback quality setting or available memory. Original artwork and export quality are preserved." hidden data-i18n-tooltip="chrome.previewDetailFollowsYourPlaybackQualitySettingOrAvailableMemoryOriginalArtworkAndExportQualityArePreserved" data-i18n="chrome.reducedPreview">Reduced preview</output>
               <div class="stage-head-cluster" data-zoom role="group" aria-label="Zoom" data-i18n-aria-label="chrome.zoom">
+                <button type="button" class="ui-icon-button stage-zoom-step" data-action="zoom-out" aria-label="Zoom out" data-tooltip="Zoom out" data-icon="zoom-out" data-i18n-aria-label="applicationMenu.zoomOut" data-i18n-tooltip="applicationMenu.zoomOut"></button>
                 <button type="button" class="ui-button stage-zoom" id="zoom-label" data-variant="ghost" data-size="sm" data-action="zoom-menu" aria-haspopup="menu" aria-label="Canvas zoom" title="Zoom options" data-i18n-aria-label="chrome.canvasZoom" data-i18n-title="chrome.zoomOptions"><span class="stage-zoom-value">100%</span><span class="stage-zoom-chevron" data-icon="chevron-down"></span></button>
+                <button type="button" class="ui-icon-button stage-zoom-step" data-action="zoom-in" aria-label="Zoom in" data-tooltip="Zoom in" data-icon="zoom-in" data-i18n-aria-label="applicationMenu.zoomIn" data-i18n-tooltip="applicationMenu.zoomIn"></button>
                 <button type="button" class="ui-icon-button" data-action="zoom-reset" aria-label="Fit canvas" data-tooltip="Fit canvas" data-icon="fit" data-i18n-aria-label="chrome.fitCanvas" data-i18n-tooltip="chrome.fitCanvas"></button>
               </div>
             </div>
@@ -322,8 +329,8 @@
         <!-- Home (docs/HOME.md): a page over the workspace, built when it first shows (src/home/home-view.mjs). -->
         <section id="home" class="home" aria-label="Home" data-i18n-aria-label="home.home" hidden></section>
       </section>
-      <!-- The editor's activity log (no status bar): #status keeps the latest line, Help › Performance shows the log. -->
-      <footer class="statusbar" hidden>
+      <!-- The status bar: #status keeps the latest line, Help › Performance shows the log. The touch interface hides it. -->
+      <footer class="statusbar">
         <div>
           <span class="status-dot" id="status-dot"></span
           ><span id="status" data-i18n="chrome.ready">Ready</span>

@@ -177,8 +177,10 @@ test('Structural hooks that modules dereference without null checks are intact',
   // so the band keeps one Export (quiet in a session) and one Save. topbar.mjs shows a session's buttons
   // ([data-band-session]) and hides the rest.
   const titlebar = one('.titlebar');
-  const clusters = titlebar.children.map(child => classes(child).find(name => /^band-(start|center|end)$/.test(name)));
-  assert.deepEqual(clusters, ['band-start', 'band-center', 'band-end'], 'the band is three clusters');
+  const clusters = titlebar.children.map(child => classes(child).find(name => /^band-(start|center|end|options)$/.test(name)));
+  assert.deepEqual(clusters, ['band-start', 'band-center', 'band-end', 'band-options'], 'the band is three clusters over the options bar');
+  for (const part of ['.band-tool-icon', '.band-tool-name', '.band-tool-hint', '.band-options-end']) one(part, one('.band-options'));
+  one('#status', one('.statusbar'));
   const [start, center, end] = titlebar.children;
   for (const selector of ['[data-action="menu"]', '.app-menubar', '#project-tabs']) one(selector, start);
   // The tabs' list is an empty tablist the view fills; New sits beside it, inside the strip.

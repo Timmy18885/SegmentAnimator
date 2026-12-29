@@ -7196,7 +7196,8 @@ const messages = {
   "userLibrary.showList": "Ver como lista",
   "dockTabs.floatPinned": "Sacar y dejar fija",
   "dockTabs.pin": "Fijar: queda adelante y no se mueve",
-  "dockTabs.unpin": "Soltar"
+  "dockTabs.unpin": "Soltar",
+  "timeline.frameOfTotal": "{frame} de {total}"
 };
 for (const message of Object.values(messages)) if (typeof message === 'object') Object.freeze(message);
 export default Object.freeze(messages);

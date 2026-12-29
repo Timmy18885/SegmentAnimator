@@ -230,6 +230,7 @@ export function createTimelineHost(ctx) {
       tick = editor.tick;
     setText($("time-display"),
       `${String(Math.floor(tick / fps / 60)).padStart(2, "0")}:${String(Math.floor(tick / fps) % 60).padStart(2, "0")}:${String(tick % fps).padStart(2, "0")}`);
+    localizedText($("frame-of-total"), "timeline.frameOfTotal", {frame: tick + 1, total: editor.totalTicks});
     localizedText($("frame-badge"), "timelineHost.frame", {value: String(tick + 1).padStart(2, "0")});
     // Simple mode counts Pivot-style timeline frames; playback, the ruler and
     // export count every frame including inbetweens. Name both explicitly.

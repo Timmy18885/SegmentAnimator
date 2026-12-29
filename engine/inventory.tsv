@@ -319,6 +319,7 @@ src/import-worker.mjs	engine	styk-formats::service	partial	Rust: native containe
 src/insert-inbetween-dialog.mjs	ui	-	removed	deleted: nothing opened the dialog (22436 bytes)
 src/inspector-bindings.mjs	ui	-	stays	
 src/inspector-dom.mjs	ui	-	stays	
+src/inspector-folds.mjs	ui	-	stays	
 src/inspector-header.mjs	ui	-	stays	
 src/inspector-kit.mjs	ui	-	stays	
 src/inspector-legacy.mjs	ui	-	stays	
@@ -469,6 +470,7 @@ src/segment-values-dialog.mjs	ui	-	stays
 src/settings.mjs	ui	-	stays	
 src/shared-clipboard.mjs	engine	styk-edit	js	
 src/sheet-filmstrip.mjs	ui	-	stays	
+src/shell/classic-bars.mjs	ui	-	stays	
 src/shell/dock-host.mjs	ui	-	stays	
 src/shell/dock-keyboard.mjs	ui	-	stays	
 src/shell/dock-tabs.mjs	ui	-	stays	
