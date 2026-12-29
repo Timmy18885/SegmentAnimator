@@ -49,13 +49,15 @@ npm run release:publish -- --publish
 ## Test a real update
 
 Before publication, the release workflow runs `scripts/verify-release-install.mjs`
-on a disposable Windows GitHub runner. It verifies the previous public Setup's (and skips the upgrade while the repository has no earlier release)
+on a disposable Windows GitHub runner. It verifies the previous public Setup's
 GitHub digest, installs it, downloads the exact candidate from a loopback feed,
 checks Cancel and Save before restart, and exercises the real NSIS replacement and
 automatic relaunch. It then opens the saved project in the installed candidate and
 checks profile preservation. Evidence records both installer hashes and the source
 commit in `artifacts/release-install/evidence.json`. The guard refuses ordinary
-local execution because this test uses the real application identity.
+local execution because this test uses the real application identity. While the
+repository has no public release, it installs the candidate itself, compares the
+installed archive with the packaged one and opens it instead.
 
 1. Install an updater-enabled **Setup** build, such as 0.5.0. Earlier builds without this feature need this one manual install.
 2. Publish a higher version (for example 0.5.1) with the workflow above. Publishing a source commit alone does not produce an update.

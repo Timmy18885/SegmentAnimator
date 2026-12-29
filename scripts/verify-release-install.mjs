@@ -1,6 +1,8 @@
 // Installs the previous public release and updates it to the exact candidate
 // through the real updater and NSIS installer. Run only on a disposable Windows
 // GitHub runner: the application identity/file associations are real.
+// A repository with no public release yet has nothing to update from: its
+// candidate is installed on a clean profile and opened instead.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {createReadStream, createWriteStream, existsSync} from 'node:fs';
@@ -62,16 +64,25 @@ const processIds = async () => {
   return evidence.observedProcesses.filter(item => item.ExecutablePath?.toLowerCase() === executable.toLowerCase()).map(item => item.ProcessId);
 };
 let app, installed = false;
-try {
-  const repository = 'https://github.com/Timmy18885/SegmentAnimator';
-  const response = await fetch('https://api.github.com/repos/Timmy18885/SegmentAnimator/releases/latest', {headers: {'User-Agent': 'StykAnimate-release-verification'}, signal: AbortSignal.timeout(30000)});
-  if (response.status === 404) {
-    // The repository's first release has no earlier one to upgrade from.
-    Object.assign(evidence, {passed: true, skipped: 'No previous public release'});
-    console.log('SKIP upgrade check: this repository has no previous public release.');
-    server.close(); await writeFile(path.join(evidenceDirectory, 'evidence.json'), JSON.stringify(evidence, null, 2));
-    process.exit(0);
-  }
+const repository = 'https://github.com/Timmy18885/SegmentAnimator';
+const setup = path.join(directory, `SegmentAnimator-${version}-Setup-x64.exe`);
+async function installFirstRelease() {
+  evidence.baseline = null;
+  evidence.candidateSHA256 = await fileHash(setup, 'sha256', 'hex');
+  evidence.candidateArchiveSHA256 = await fileHash(path.join(directory, 'win-unpacked', 'resources', 'app.asar'), 'sha256', 'hex');
+  await run(setup, ['/S', '/currentuser', `/D=${install}`]);
+  installed = true;
+  assert.ok(existsSync(executable));
+  evidence.installedArchiveSHA256 = await fileHash(path.join(install, 'resources', 'app.asar'), 'sha256', 'hex');
+  assert.equal(evidence.installedArchiveSHA256, evidence.candidateArchiveSHA256);
+  check('The candidate Setup installs the exact packaged application');
+  app = await electron.launch({executablePath: executable, args: [], cwd: root, env, timeout: 60000});
+  const page = await app.firstWindow();
+  await page.waitForFunction(() => window.styk?.ready, undefined, {timeout: 60000});
+  assert.equal(await app.evaluate(({app}) => app.getVersion()), version);
+  check('The installed candidate opens on the editor');
+}
+async function upgradePreviousRelease(response) {
   assert.ok(response.ok, 'Previous public release metadata is reachable');
   const previous = await response.json(), match = /^v(\d+\.\d+\.\d+)$/.exec(previous.tag_name);
   assert.ok(match && previous.draft === false && previous.prerelease === false);
@@ -87,7 +98,7 @@ try {
   assert.equal(`sha256:${await fileHash(baseline, 'sha256', 'hex')}`, asset.digest);
   evidence.baselineSHA256 = asset.digest.slice(7);
   evidence.candidateArchiveSHA256 = await fileHash(path.join(directory, 'win-unpacked', 'resources', 'app.asar'), 'sha256', 'hex');
-  evidence.candidateSHA256 = await fileHash(path.join(directory, `SegmentAnimator-${version}-Setup-x64.exe`), 'sha256', 'hex');
+  evidence.candidateSHA256 = await fileHash(setup, 'sha256', 'hex');
   await run(baseline, ['/S', '/currentuser', `/D=${install}`]);
   installed = true;
   assert.ok(existsSync(executable));
@@ -164,6 +175,11 @@ try {
   assert.equal(statistics.enabled, false, 'the declined consent carries over as statistics off');
   assert.equal(statistics.noticeSeen, true, 'someone who declined is not shown the statistics line again');
   check('Installed candidate reopens the saved project and keeps statistics off as the declined consent chose');
+}
+try {
+  const response = await fetch('https://api.github.com/repos/Timmy18885/SegmentAnimator/releases/latest', {headers: {'User-Agent': 'StykAnimate-release-verification'}, signal: AbortSignal.timeout(30000)});
+  if (response.status === 404) { await response.body?.cancel(); await installFirstRelease(); }
+  else await upgradePreviousRelease(response);
   evidence.passed = true;
 } catch (error) {
   evidence.error = error.stack;
