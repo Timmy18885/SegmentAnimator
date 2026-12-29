@@ -1,5 +1,7 @@
 # Docking
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 How the editor's panels are arranged (`src/shell/dock-*.mjs`). It replaces the
 three-side dock of earlier versions (left and right columns of at most two
 islands, the timeline at the bottom, two floating panels) with a tree any
@@ -7,8 +9,7 @@ panel can go anywhere in. The design follows "Panels and docking: a new
 system" in the native-app brief and its notes (`docs/native/docking-core.md`
 on `native-app`), adapted to the web interface that the desktop app (Tauri)
 and the browser build share. Panel contents are unchanged; only where they
-sit changed. The default arrangement of every workspace draws exactly today's
-window.
+sit changed.
 
 ## Modules
 

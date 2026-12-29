@@ -1,5 +1,7 @@
 # Layers and frames
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 The **Audio** icon opens shared [audio editing](AUDIO.md), hidden by default.
 Advanced places sound tracks under animation layers with one ruler, playhead,
 zoom and scroll area. Its footer follows the selected animation cell or audio
@@ -35,7 +37,7 @@ Click a cell to select it; Shift extends the selection. Double-click a held or e
 
 A Hold span displays one pose. Editing a held cell edits its preceding key; press A first to make a new pose. **Auto key** (the header's record toggle, K; Advanced only, off by default, saved as the `autoKey` preference) instead keys the playhead for every edit on a frame without its own key: figure poses and properties, camera, scene, layer properties, effect values (a first key on an unanimated value) and drawings (painting a held drawing first copies it to the playhead). The new key inherits the preceding key's easing; one edit remains one undo step. While it is on, the playhead turns red. The editor owns the policy (`editor.autoKey`, synchronized from the preference and timeline mode by `app.mjs`) at the same places that choose a held cell's key, so every entry point behaves like pressing A during the gesture. Choose “Insert blank keyframe” in the frame menu to intentionally clear the layer. Add Frame inserts a key at the selected cell; when every selected layer already holds a key there, it instead duplicates the current pose into the following cell and shifts later keys. A key placed beyond a layer's end carries its last exposure forward to reach it. Blank cells draw as outlined spans with open-circle keys. Simple mode duplicates all scene layers, including Camera and Scene. Each duplication is one undo step. Choose Linear or an easing curve to interpolate between keys. An edit within a tween creates a key at the playhead. Camera and Scene tracks are always visible above the figure layers, each with its own color and icon. Frame menus contain frame operations; layer menus contain naming, visibility, locking and layer operations. Delete and Cut remove time rather than authoring blank cells.
 
-The Advanced sheet's rows share one geometry (`src/timeline-rows.mjs`, used by the layer, camera-motion, effect and audio painters and their hit tests): a 32px ruler (24px at the short height tier), Camera and Scene as 24px rows pinned under it while they take at most half the grid's height, and 32px content rows (28px at the short tier). Every row is a lane with a hairline under it and one marker (a type glyph or the layer's colour dot); eye and lock stay visible at rest, quiet until a layer is hidden or locked. Every 5th frame's column (every 10th, 20th or 50th zoomed out) is softly shaded under its ruler number, the ruler draws a tick at each frame's edge, and past the animation's end the grid is grey behind a clear end line. Every exposure is one rounded bar from its key to the next key (the last hold runs to the row's end), so a held pose reads as one piece: a hold in the neutral bar colour (`--sheet-cell`), a tween in the time violet (`--sheet-cell-tween`), a blank span a dashed outline (`--sheet-cell-blank`); nothing is drawn before a layer's first key. Once a frame is 10px wide, 1px seams inside a bar (`--sheet-cell-divider`) count its frames. Keys are ink dots at the start of their bar (Camera gold, Scene violet; blank keys hollow), and a layer's own colour stays a dot in its label; Camera and Scene name themselves in their colour. The current layer is marked in the label column only, never across the grid; the selected frames get a blue wash (`--sheet-cell-selected`) and one blue outline around the range (a single frame too), and the hovered frame is outlined. The every-5th-frame shading stays in the ruler, under its numbers. Drawing cels and effect clips are neutral blocks whose keys carry the colour. While the pointer is on its row, the selected exposure shows a small grip at its end: dragging it holds the pose longer or shorter (the grip reaches up to 12px into the exposure but never its middle, so a key's centre still moves the selection), and while keys or a hold are dragged a small label shows the timing ("5 → 9"). The playhead is a 1.5px line with a white-on-blue frame tab inside the ruler. The grid keeps 14px scrollbar targets with a slim thumb; when content rows are below the visible grid, a fade and "N more" at the grid's lower right scroll to them. Onion ranges show on the ruler while onion skin is on; each end is a 24px target on its own side of the frame it marks, and a press that does not move past 3px is a click on the ruler (it goes to that frame) while a drag moves the end.
+The Advanced sheet's rows share one geometry (`src/timeline-rows.mjs`, used by the layer, camera-motion, effect and audio painters and their hit tests): a 36px ruler (26px at the short height tier), Camera and Scene as 26px rows pinned under it while they take at most half the grid's height, and 40px content rows (34px at the short tier; the Layer height control sets them from 24 to 84px). Every row is a lane with a hairline under it and one marker (a type glyph or the layer's colour dot); eye and lock stay visible at rest, quiet until a layer is hidden or locked. Every 5th frame's column (every 10th, 20th or 50th zoomed out) is softly shaded under its ruler number, the ruler draws a tick at each frame's edge, and past the animation's end the grid is grey behind a clear end line. Every exposure is one square bar from its key to the next key (the last hold runs to the row's end), so a held pose reads as one piece: a hold in the layer's colour, muted, a tween in the time violet (`--sheet-cell-tween`), a blank span a dashed outline (`--sheet-cell-blank`); nothing is drawn before a layer's first key. Once a frame is 10px wide, 1px seams inside a bar (`--sheet-cell-divider`) count its frames. Keys are ink dots at the start of their bar (Camera gold, Scene violet; blank keys hollow), and a layer's own colour stays a dot in its label; Camera and Scene name themselves in their colour. The current layer is marked in the label column only, never across the grid; the selected frames get a blue wash (`--sheet-cell-selected`) and one blue outline around the range (a single frame too), and the hovered frame is outlined. The every-5th-frame shading stays in the ruler, under its numbers. Drawing cels and effect clips are neutral blocks whose keys carry the colour. While the pointer is on its row, the selected exposure shows a small grip at its end: dragging it holds the pose longer or shorter (the grip reaches up to 12px into the exposure but never its middle, so a key's centre still moves the selection), and while keys or a hold are dragged a small label shows the timing ("5 → 9"). The playhead is a 1.5px line with a white-on-blue frame tab inside the ruler. The grid keeps 14px scrollbar targets with a slim thumb; when content rows are below the visible grid, a fade and "N more" at the grid's lower right scroll to them.
 
 Simple Add frame copies the current complete scene to the end. Simple shows each scene frame as a card (`sheet-filmstrip.mjs`, experience.md §5.6): the whole-scene thumbnail on a white rounded card (the current and selected cards outlined in blue), the number, and one duration bar whose length is the hold on the strip's shared scale (the longest hold fills its card). The current card, a hovered one and a bar being dragged say their count in words ("6 · 5 inbetweens"); the other cards show their number only, and the current card's number carries a dot while its working copy is edited. Drag a bar's end to hold that frame longer or shorter, by whole inbetweens, one undo step at release (a click on the bar changes nothing; Escape cancels); the bar's range input ("Frame N inbetweens") carries the value for the keyboard. While an animation plays, the cards stay still: a short line moves along the bars to where playback is (only its transform changes; no card renders and no layout is read), and when playback stops the card it stopped in is selected and scrolled into view.
 
@@ -178,20 +180,8 @@ The contextual regression is `node tests/timeline-context.browser.mjs`.
 
 Before/After are fixed output-frame distances from the playhead. Seeking,
 pending scrubs, panning, zooming and document boundaries never change these
-preferences. The ruler markers are brackets at the outer edges of the frames
-`playhead - before` and `playhead + after`, with a tinted band over the frames
-in each range, and move with the playhead. Their positions are not pinned to
-authored keys or document edges. Only the visible projection clips at the timeline
-viewport. No additional onion toolbar or row is inserted above the ruler.
-
-A marker never covers the playhead's tab: at short distances it sits beside the
-tab (`onion-timeline-range.mjs` follows the tab's width with a ResizeObserver
-instead of reading layout while painting). Dragging a marker changes its distance
-by one frame per timeline frame under the pointer, so it follows the pointer at
-every zoom; pressing a marker never seeks. Its count shows while hovered, focused
-or dragged. Markers support arrow keys, Home (zero) and Escape during a drag. The
-**Timeline markers** switch in onion settings (`onionTimelineMarkers`, on by
-default) hides them without turning onion skin off.
+preferences. Nothing on the ruler changes them. Fixed frames are a separate
+list, one click each ([CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md)).
 
 The settings panel provides numeric fields, single-frame minus/plus buttons and
 label scrubbing, including when a marker is outside the viewport. Label scrubbing
@@ -202,11 +192,11 @@ Sampling selects output frames or authored keys inside the requested range,
 respecting sample spacing and available document poses. It never rounds outward
 to a neighboring key. Only sample counts shrink near the document edges; the
 stored values, displayed values and visual offsets stay fixed. Ranges have no
-ten-frame cap. Simple mode uses the same settings panel without a ruler overlay.
+ten-frame cap.
 
 `onion-range.mjs` owns the cached document index and range/sample calculations.
-`onion-controller.mjs` owns the sole transient preference session. Ruler markers
-and `onion-frame-field.mjs` (through `onion-range-drag.mjs`) measure displacement
+`onion-controller.mjs` owns the sole transient preference session and the fixed
+frames. `onion-frame-field.mjs` (through `onion-range-drag.mjs`) measures displacement
 from a fixed start; previews do not persist, and release commits once. Escape,
 pointer cancellation, blur, seeking, document edits and view disposal clear the
 session. A superseded view cannot commit another view's preview. Onion edits
@@ -222,8 +212,7 @@ the engine for the skins (`OnionController.request`) share the same range calcul
 the engine plans the skins ([onion-skin.md](onion-skin.md)) and keeps their evaluated poses
 while the document is the same, drawing the nearest forty-eight at most.
 
-Verification: `node tests/onion-timeline-range.browser.mjs`,
-`npm run test:onion:desktop` (`tests/onion-controls.desktop.mjs`), and the `onion-controller`,
+Verification: `npm run test:onion:desktop` (`tests/onion-controls.desktop.mjs`), and the `onion-controller`,
 `onion-timeline-range`, and `onion-skins` unit tests. Desktop coverage includes native 75%, 100%, 150%, and 200% UI scaling.
 
 Audio tracks share the timeline's existing scroll area. Opening audio or adding

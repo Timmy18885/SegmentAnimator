@@ -20,6 +20,10 @@ without a layer timeline uses its native frames; one that has only property chan
 of its own shows no skins. Output-frame mode samples neighboring ticks independently
 of key spacing. At most 48 skins are drawn, the nearest ones.
 
+Fixed frames (`onionFixed`, `Onion::fixed`) add one skin at each listed tick inside the document, except the one on
+show, whatever the playhead, the range and the step are. They take the tint of the side they are on and never fade with
+the distance.
+
 Which figures of a skin are drawn is the scope (the selected figures, with the ones
 joined to them when Joined is on), the figures the interface hides, the layers that are
 hidden, and, in keyframe mode, the layer the skin samples. Opacity fades with the

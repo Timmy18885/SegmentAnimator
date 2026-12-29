@@ -1,5 +1,7 @@
 # Simple timeline working frames
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 > Status: the editor no longer implements working frames. `enableFrameDrafts` and the other working-frame commands are commands of the engine session (`engine/crates/styk-edit/src/frame_draft.rs`), and the interface starts none on a layer-sheet document; the editor keeps only the check of the stored extension (`validateSimpleFrameDraft`, `src/editor-frame-draft.mjs`). The description below is of the behaviour those commands keep.
 
 Simple mode keeps a stored keyframe and a working pose separate. An imported Pivot animation opens at its last stored key with an Add working copy. A selected stored frame opens in Update mode. Edits create a lazy checkpoint of the touched figures and frame fields; the implementation does not clone the animation to start a gesture.

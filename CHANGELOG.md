@@ -8,10 +8,20 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Added
 
+- Layer height and frame width controls on the timeline, each an icon that opens a slider.
+- Onion skin can keep fixed frames: click one on a layer's strip, or right-click the ruler.
+- The Library shows a preview on top, a list, and a folder with everything already in the project.
+- Panels can be pinned when floating and folded to an icon, and the tool bar docks on any of the four sides.
+- Window menu, and an Open recent submenu.
+- Music layers, from the timeline's + menu.
 - My library now shows Pivot figures (.stk) and animations (.piv) copied into its folder; an animation opens in a new tab.
 
 ### Changed
 
+- New look: flat, compact and closer to classic animation programs, with a taller timeline.
+- Click the curve between two poses to change their easing.
+- `,` and `.` step one frame, Ctrl+P shows and hides the joints, and Ctrl+Shift+P searches commands.
+- A selected figure's commands appear in the tool bar.
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
 
@@ -22,6 +32,7 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Removed
 
+- The Simple timeline and the onion range markers on the ruler.
 - The app no longer sends usage statistics.
 
 ## [1.3.2]

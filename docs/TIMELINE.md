@@ -1,5 +1,7 @@
 # Timeline interaction and verification
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 Implementation: [layer-timeline.mjs](../src/layer-timeline.mjs). Reproduce the browser checks
 with `node tests/timeline.browser.mjs` from the app directory. Current results are
 in [timeline-verification.json](../artifacts/timeline-verification.json).

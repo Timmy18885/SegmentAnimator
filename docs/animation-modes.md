@@ -1,5 +1,7 @@
 # Shared animation state across timeline modes
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 Simple and Advanced are views of the same `Editor` document, history, and pose evaluator. Switching views does not flatten the animation or create a second document.
 
 > Layer-sheet documents (every document opened by the app) do not use the working-frame checkpoints described below: the Simple filmstrip edits the same sheet keys as the Advanced exposure sheet, so Add/Update/Discard drafts and `storedFrameReport` apply only to native documents. The editor no longer implements them: the engine session keeps the working-frame commands (`styk-edit/src/frame_draft.rs`), and the interface starts none.

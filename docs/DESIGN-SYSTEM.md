@@ -1,5 +1,7 @@
 # Design system
 
+> The pointer interface differs from parts of this file: see [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md).
+
 `src/styles/tokens.css` defines the editor chrome's visual language once: the
 StykAnimate brand colours for the light and dark themes, type, spacing, radius,
 control sizes, elevation and motion. `src/styles/legacy-bridge.css` points the
@@ -213,9 +215,9 @@ dark colour.
   `.button.danger`, `.icon-button`. The primary button is the ink pill (a light
   pill in dark); a disabled one renders neutral. Keep one primary per surface:
   in Build, Done is the primary and Export becomes a soft secondary
-  (`--control-soft`), as does Add Frame beside Play in the Simple timeline.
+  (`--control-soft`).
 - **Segmented controls**: `.ds-segmented` (also applied to the inspector
-  Properties/VFX/Library switch, the timeline Simple/Advanced switch, export
+  Properties/VFX/Library switch, export
   categories and camera tabs). Mark the chosen button with `aria-pressed` or
   `aria-selected`.
 - **Overlays**: menus, popovers and dialogs share border, radius and
