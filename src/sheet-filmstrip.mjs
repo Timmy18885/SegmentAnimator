@@ -400,7 +400,6 @@ export class SheetFilmstrip {
   }
   showEasingPopover() { if (!this.locked) return showKeyframeEasingPopover.call(this); }
   render() {
-    this.onionRange?.update();
     if (this.disposed) return;
     const width = `${this.times.length * this.cardWidth}px`;
     if (this.spacer.style.width !== width) this.spacer.style.width = width;
@@ -631,6 +630,6 @@ export class SheetFilmstrip {
     this.events.abort(); this.menuEvents?.abort(); this.observer.disconnect();
     for (const card of this.cards.values()) card._events.abort();
     this.cards.clear(); this.previews.clear(); this.queue = [];
-    this.menu?.remove(); this.easingPopover?.hidePopover(); this.layersPopover?.destroy(); this.onionRange?.destroy();this.root.remove();
+    this.menu?.remove(); this.easingPopover?.hidePopover(); this.layersPopover?.destroy();this.root.remove();
   }
 }

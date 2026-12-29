@@ -284,9 +284,6 @@ dialog::backdrop { background: var(--theme-backdrop, #18273c55); backdrop-filter
   .workspace-switch { gap: 10px; }
 }
 
-.studio-rail .rail-order { display:flex; flex-direction:column; gap:3px; position:relative; margin-top:3px; padding-top:7px; }
-.studio-rail .rail-order::before { content:""; position:absolute; top:0; left:5px; right:5px; height:1px; background:var(--border); }
-.studio-rail .rail-order button:disabled { opacity:.35; cursor:default; }
 /* The selected figure's palette is bounded to 32 rows per page. */
 .figure-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .figure-palette-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 5px 7px; border: 1px solid var(--theme-border, #e2e6eb); border-radius: 7px; background: var(--theme-field, #f7f8fa); color: inherit; text-align: left; cursor: pointer; }

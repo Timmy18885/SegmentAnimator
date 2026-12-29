@@ -25,6 +25,16 @@ async function owned(){
   return {editor,controller,owner,skins,getSettings:()=>settings};
 }
 
+test('a frame is fixed one at a time, turns the onion skins on and goes with the document',()=>{
+  let enabled=false,syncs=0;const editor=Object.assign(new EventTarget(),{revision:1,tick:0});
+  const controller=new OnionController({editor,getSettings:()=>normalizeEditorSettings({}),getEnabled:()=>enabled,onToggle:()=>{enabled=!enabled;}});
+  controller.subscribe(()=>{syncs++;});
+  controller.setFixed(12);assert.deepEqual([controller.fixed,enabled],[[12],true]);
+  controller.setFixed(4);controller.setFixed(4,true);controller.setFixed(-1);controller.setFixed(2.5);
+  assert.deepEqual(controller.fixed,[4,12]);assert.equal(controller.isFixed(4),true);
+  controller.setFixed(12);assert.deepEqual(controller.fixed,[4]);assert.ok(syncs>=3);
+  editor.dispatchEvent(new CustomEvent('change',{detail:{kind:'document'}}));assert.deepEqual(controller.fixed,[]);
+});
 test('legacy values adopt paired fixed distances without depending on key spacing',()=>{
   const {controller,commits,getSettings}=fixture({legacy:true}),owner={};
   assert.equal(controller.snapshot().before.span,2);controller.begin(owner);

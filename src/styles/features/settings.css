@@ -219,16 +219,6 @@
   .styk-settings-mini .m-line { fill: var(--_line); }
   .styk-settings-mini :where(.m-accent, .m-figure) { fill: var(--preview-accent); }
   .styk-settings-mini .m-limb { fill: none; stroke: var(--preview-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .styk-settings-timeline-art { display: grid; place-items: center; padding: var(--space-3) var(--space-4); aspect-ratio: 16 / 7; }
-  .styk-settings-timeline-art > svg { inline-size: 100%; block-size: 100%; }
-  .styk-settings-timeline-art .t-track { fill: var(--surface-sunken); }
-  .styk-settings-timeline-art .t-key { fill: var(--tint-time); }
-  .styk-settings-timeline-art .t-head { fill: none; stroke: var(--accent); stroke-width: 2; }
-  .styk-settings-timeline-art .t-head-cap { fill: var(--accent); }
-  .styk-settings-timeline-art .t-frame { fill: var(--surface-sunken); stroke: var(--line-3); stroke-width: 1; }
-  .styk-settings-timeline-art .is-current { stroke: var(--accent-line); stroke-width: 2; }
-  .styk-settings-timeline-art .t-figure { fill: var(--text-2); }
-  .styk-settings-timeline-art .t-limb { fill: none; stroke: var(--text-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---- Canvas: the joint handles on a little stage, the construction colour ---- */
   .styk-settings-handle-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }

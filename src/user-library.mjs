@@ -434,6 +434,7 @@ export class UserLibrary {
       const matte = LIBRARY_MATTES[libraryPreviewMatte(context.getImageData(0, 0, 40, 40).data)];
       card.dataset.matte = matte; if (!card.classList.contains('library-preview-playing')) card.style.setProperty('--library-matte', matte);
       card.classList.add('is-loaded');
+      if (card === this.selectedCard) this.onPreview?.(card);
     };
     image.src = url; target.prepend(image);
   }
@@ -444,6 +445,7 @@ export class UserLibrary {
       setFlag(this.selectedCard, 'selected', false); setAttr(this.selectedCard, 'aria-selected', 'false');
       setFlag(selected, 'selected', true); setAttr(selected, 'aria-selected', 'true');
       this.selectedCard = selected;
+      if (selected) this.onPreview?.(selected);
     }
     // One tab stop for the whole grid: the selected card, else the first.
     const focusable = selected ?? this.cards[0] ?? null;

@@ -1,6 +1,6 @@
 export default Object.freeze({
   "dockTabs.moveTools": "Move tools",
-  "dockTabs.dragToEitherSideLeftAndRightArrows": "Drag to either side; Left and Right arrows move tools",
+  "dockTabs.dragToEitherSideLeftAndRightArrows": "Drag to any side of the canvas, or use the arrow keys",
   "dockTabs.float": "Float",
   "dockTabs.show": "Show",
   "dockTabs.foldToStrip": "Fold to strip",
@@ -29,5 +29,10 @@ export default Object.freeze({
   "dockTabs.dockBack": "Dock back",
   "dockTabs.collapse": "Collapse",
   "dockTabs.expand": "Expand",
-  "dockTabs.close": "Close"
+  "dockTabs.close": "Close",
+  "dockTabs.moveToolsTop": "Move tools to the top",
+  "dockTabs.moveToolsBottom": "Move tools to the bottom",
+  "dockTabs.floatPinned": "Float and pin",
+  "dockTabs.pin": "Pin: stays in front and in place",
+  "dockTabs.unpin": "Unpin",
 });

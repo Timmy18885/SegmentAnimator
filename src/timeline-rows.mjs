@@ -4,11 +4,12 @@
  * vfx-clip-timeline.mjs, camera-motion-timeline.mjs, timeline-organization.mjs
  * and the integrated audio lanes (audio-timeline.mjs). The shell sizes the
  * default timeline from the same numbers (shell/layout-solver.mjs
- * SHELL_METRICS: a 32px ruler, 24 at the short height tier; two 24px pinned
- * rows; 32px content rows, 28 at the short tier).
+ * SHELL_METRICS: a 36px ruler, 26 at the short height tier; two 26px pinned
+ * rows; 40px content rows, 34 at the short tier). The height of the content
+ * rows is the user's (the `timelineRowHeight` setting, ROW_RANGE).
  *
  * Under the ruler come the system rows, the rows before the first content
- * layer: Camera and Scene at 24px, the Camera's Motion row (a row height, or
+ * layer: Camera and Scene at 26px, the Camera's Motion row (a row height, or
  * a 14px sub-lane per overlapping motion) and the Scene's effect lanes at the
  * row height. The content rows below them share
  * one height, so a content row's top is arithmetic. The system rows are
@@ -17,7 +18,14 @@
  * rows; a taller block (many camera motions playing at once in a short
  * timeline) scrolls with the content, so every row stays reachable.
  */
-export const ROW = 32, HEADER = 32, SYSTEM_ROW = 24, SHORT_ROW = 28, SHORT_HEADER = 24;
+export const ROW = 40, HEADER = 36, SYSTEM_ROW = 26, SHORT_ROW = 34, SHORT_HEADER = 26;
+/** The heights a layer can take (the timeline header's Layer height, the `timelineRowHeight` setting). */
+export const ROW_RANGE = Object.freeze({min: 24, max: 84, step: 2});
+/** A content row's height for the chosen one; the default also gives way at the short height tier. */
+export function contentRowHeight(chosen, {short = false} = {}) {
+  const height = Number.isFinite(chosen) ? Math.max(ROW_RANGE.min, Math.min(ROW_RANGE.max, Math.round(chosen))) : ROW;
+  return short ? Math.min(height, SHORT_ROW) : height;
+}
 /** The touch interface's rows (docs/TOUCH.md): a fingertip's height for every lane, a ruler a thumb can scrub. */
 export const TOUCH_ROW = 48, TOUCH_HEADER = 44, TOUCH_SYSTEM_ROW = 44;
 /** A sub-lane of the Motion row while motions overlap (camera-motion-timeline.mjs): a pill and its gap. */
@@ -45,10 +53,11 @@ export function shortSheet(doc = globalThis.document) {
  * `top(i)` is row i's top below the ruler in the sheet's scrolled space and `size(i)` its height;
  * `contentTop` is where the scrolling rows start on screen (below the pinned block, if any);
  * `at(y)` is the row at y below the ruler in that space (-1 above it, `count` or more below the rows).
+ * `rowHeight`: the chosen height of the content rows (ROW without one).
  * `touch`: the touch interface's rows (TOUCH_ROW, TOUCH_HEADER, TOUCH_SYSTEM_ROW), whatever the height tier.
  */
-export function sheetRowLayout(tracks = [], {short = false, viewport = Infinity, touch = false} = {}) {
-  const header = touch ? TOUCH_HEADER : short ? SHORT_HEADER : HEADER, row = touch ? TOUCH_ROW : short ? SHORT_ROW : ROW, tops = [], sizes = [];
+export function sheetRowLayout(tracks = [], {short = false, viewport = Infinity, touch = false, rowHeight} = {}) {
+  const header = touch ? TOUCH_HEADER : short ? SHORT_HEADER : HEADER, row = touch ? TOUCH_ROW : contentRowHeight(rowHeight, {short}), tops = [], sizes = [];
   const systemRow = touch ? TOUCH_SYSTEM_ROW : SYSTEM_ROW;
   let system = 0, systemHeight = 0;
   while (system < tracks.length && !['layer', 'folder'].includes(tracks[system].kind)) {

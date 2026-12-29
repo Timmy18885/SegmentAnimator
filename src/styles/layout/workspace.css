@@ -59,7 +59,7 @@
    * does not fit says so: the "more below" set, a 12px fade (the dock host
    * writes data-more-below) and a drawn 6px scrollbar. */
   :where(:root[data-height="low"]) .shell-rail { padding-block-end: 0; }
-  :where(:root[data-height="low"]) .shell-rail :where(.tool-dock, .rail-order) { gap: 2px; }
+  :where(:root[data-height="low"]) .shell-rail :where(.tool-dock, .rail-figure) { gap: 2px; }
   :where(:root[data-height="low"]) .shell-rail :where(.tool, .rail-add) { block-size: 30px; min-block-size: 30px; }
   .shell-rail[data-more-below] { mask-image: linear-gradient(to bottom, black calc(100% - 12px), transparent); }
   :where(.shell-rail, .drawing-quickbar .draw-quick-row)::-webkit-scrollbar { width: 6px; height: 6px; }

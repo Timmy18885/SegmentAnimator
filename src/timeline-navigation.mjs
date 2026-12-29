@@ -1,4 +1,3 @@
-import {OnionTimelineRange} from './onion-timeline-range.mjs';
 import {localizedAttribute} from './localization-bindings.mjs';
 import {installTimelineTouch} from './touch/timeline-touch.mjs';
 import {setFlag} from './ui/dom-write.mjs';
@@ -16,7 +15,6 @@ export function edgeStep(clock,speed,now){
 /** Shared view gestures; panning and zooming never enter document history. The zoom slider and
  * Fit timeline are the header's ruler tools (timeline-header.mjs), which the gesture leaves alone. */
 export function mountTimelineNavigation(host) {
-  if(!host.strip)host.onionRange=new OnionTimelineRange(host);
   const surface=host.scroll??host.strip;
   const on=(target,type,fn,options={})=>target.addEventListener(type,fn,{...options,signal:host.events.signal});
   localizedAttribute(surface,'title','timeline.navigationHint',{zoomModifier:'Ctrl/Cmd'});

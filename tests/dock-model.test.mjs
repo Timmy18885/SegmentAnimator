@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PANEL_CATALOG} from '../src/shell/panel-registry.mjs';
 import {
-  STAGE, closePanel, dockFloat, findPanel, groupsOf, movePanel, moveGroup, panelsOf, placeFloat, reopenPanel, repairLayout,
+  STAGE, closePanel, dockFloat, findPanel, groupsOf, movePanel, moveGroup, panelsOf, pinFloat, placeFloat, reopenPanel, repairLayout,
   resizeChildren, sameLayout, setCollapsed, validateLayout, walk,
 } from '../src/shell/dock-model.mjs';
 import {
@@ -43,7 +43,7 @@ test('each workspace\'s default layout lands on today\'s rectangles in every win
     for (const mode of MODES) {
       for (let width = 360; width <= 2600; width += 89) {
         for (let height = 340; height <= 1500; height += 97) {
-          const env = {width, height, mode, metrics, measured: touch ? {band: 0, stageHead: 40} : {stageHead: height >= 801 ? 44 : 40}, touch};
+          const env = {width, height, mode, metrics, measured: touch ? {band: 0, stageHead: 40} : {stageHead: 32}, touch};
           const today = solveLayout(v2Default(), env), now = solveDock(defaultLayout(mode), env);
           const where = `${touch?.form ?? 'desktop'} ${touch?.orient ?? ''} ${mode} ${width}x${height}`;
           const timeline = now.groups.find(group => group.tabs.includes('timeline'));
@@ -134,7 +134,7 @@ test('no sequence of operations loses or doubles a panel, and every arrangement 
         assert.ok(group.rect.x >= 0 && group.rect.y >= 0 && group.rect.x + group.rect.width <= 1440.5 && group.rect.y + group.rect.height <= 900.5,
           `seed ${seed} step ${i}: ${group.id} at ${rect(group.rect)} leaves the window`);
       }
-      for (const float of solved.floats) assert.ok(float.rect.x + float.rect.width >= 80 && float.rect.x <= 1440 - 80 && float.rect.y >= 52, `float on screen: ${rect(float.rect)}`);
+      for (const float of solved.floats) assert.ok(float.rect.x + float.rect.width >= Math.min(80, float.rect.width) && float.rect.x <= 1440 - 80 && float.rect.y >= 38, `float on screen: ${rect(float.rect)}`);
       // Every panel of the workspace is reachable: on screen, folded, in the sheet or closed (View › Panels reopens it).
       for (const id of panelsOf(mode)) assert.notEqual(solved.panels[id].presentation, 'unavailable', `${id} reachable (seed ${seed})`);
     }
@@ -308,6 +308,23 @@ test('dividers: a fixed side takes the size, two flexible sides share by weight,
   assert.equal(divider.max, 420);
 });
 
+test('a pinned float stays in front and keeps its place until it is let go', () => {
+  const at = (x, w) => ({kind: 'float', rect: {x, y: 60, w, h: 300}});
+  let layout = movePanel(movePanel(defaultLayout('animate'), 'vfx', at(40, 300), {mode: 'animate'}), 'library', at(500, 320), {mode: 'animate'});
+  const [first, second] = layout.floats.map(item => item.id);
+  layout = pinFloat(layout, first);
+  assert.deepEqual(layout.floats.map(item => item.id), [second, first], 'drawn last');
+  assert.equal(placeFloat(layout, first, {x: 300, y: 300, w: 300, h: 300}), layout, 'neither moved nor resized');
+  const moved = placeFloat(layout, second, {x: 100, y: 100, w: 320, h: 300});
+  assert.deepEqual(moved.floats.map(item => item.id), [second, first], 'another window moves under it');
+  assert.deepEqual(validateLayout(moved, 'animate'), []);
+  assert.equal(repairLayout(structuredClone(moved), 'animate').floats.find(item => item.id === first).pinned, true, 'kept when stored');
+  assert.equal('pinned' in pinFloat(moved, first, false).floats.find(item => item.id === first), false);
+  // Folded, a window is its panels' icons.
+  const folded = solveDock(setCollapsed(moved, moved.floats[0].group.id, true), {width: 1440, height: 900, mode: 'animate', metrics}).floats[0];
+  assert.deepEqual([folded.collapsed, folded.rect.width, folded.rect.height], [true, 48, 32]);
+});
+
 test('small windows fold without changing the arrangement', () => {
   const layout = movePanel(defaultLayout('animate'), 'vfx', {kind: 'split', target: STAGE, side: 'left'}, {mode: 'animate'});
   const stored = JSON.stringify(layout);
@@ -325,7 +342,7 @@ test('small windows fold without changing the arrangement', () => {
   // A float stored off screen comes back on screen.
   const away = placeFloat(floated, floated.floats[0].id, {x: 5000, y: 5000, w: 300, h: 300});
   const fit = solveDock(away, {width: 1280, height: 720, mode: 'animate', metrics}).floats[0].rect;
-  assert.ok(fit.x <= 1280 - 80 && fit.y <= 720 - 40);
+  assert.ok(fit.x <= 1280 - 80 && fit.y <= 720 - 32);
 });
 
 test('a panel the default keeps closed opens when asked, and a float docks back beside its old neighbour', () => {

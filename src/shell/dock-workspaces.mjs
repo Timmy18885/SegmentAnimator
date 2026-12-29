@@ -55,11 +55,12 @@ const beside = (...children) => ({type: 'split', axis: 'row', children});
 /**
  * The built-in layouts per workspace, in menu order. `shares` are fractions
  * of the workspace height that applying the preset turns into a stored size
- * (Timing's 40% timeline). Focus is a toggle with no layout of its own.
+ * (Timing's 40% timeline). Animate and Draw keep the panels' column at full
+ * height, with the timeline under the stage. Focus is a toggle with no layout of its own.
  */
 export const PRESETS = Object.freeze([
   {id: 'animate', titleKey: 'shell.preset.animate', modes: ['animate'],
-    layout: {root: over(beside(stage(), inspector()), timeline()), floats: [], closed: [], tools: 'left'}},
+    layout: {root: beside({...over(stage(), timeline()), flex: 1}, inspector()), floats: [], closed: [], tools: 'left'}},
   {id: 'timing', titleKey: 'shell.preset.timing', modes: ['animate'], shares: {g3: 0.4},
     layout: {root: over(beside(stage(), {...inspector(), tabs: ['properties'], active: 'properties'},
       {type: 'group', id: 'g4', tabs: ['vfx', 'library'], active: 'vfx', collapsed: true}), timeline()), floats: [], closed: [], tools: 'left'}},
@@ -67,7 +68,7 @@ export const PRESETS = Object.freeze([
   {id: 'review', titleKey: 'shell.preset.review', modes: ['animate'],
     layout: {root: over(stage(), timeline({collapsed: true})), floats: [], closed: [{id: 'properties'}, {id: 'vfx'}, {id: 'library'}], tools: 'left'}},
   {id: 'draw', titleKey: 'shell.preset.draw', modes: ['draw'],
-    layout: {root: over(beside(stage(), inspector()), timeline()), floats: [], closed: [], tools: 'left'}},
+    layout: {root: beside({...over(stage(), timeline()), flex: 1}, inspector()), floats: [], closed: [], tools: 'left'}},
   {id: 'build', titleKey: 'shell.preset.build', modes: ['rig'],
     layout: {root: beside(structure(), stage(), inspector()), floats: [], closed: [{id: 'timeline'}], tools: 'left'}},
   {id: 'build-timeline', titleKey: 'shell.preset.buildTimeline', modes: ['rig'],

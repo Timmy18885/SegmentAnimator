@@ -78,4 +78,17 @@
   .motion-target:where(.is-missing) .motion-target-name { color: var(--text-3); font-style: italic; }
   .motion-follow-add, .motion-keep-framing { justify-self: start; }
   .motion-offset { margin-block: var(--space-1); }
+
+  /* A group's window buttons (shell/island-tools.mjs), over the end of its tab row; the timeline's sit at the end of its header. */
+  .shell-island-tools { display: flex; align-items: center; gap: 0; }
+  :where(:root[data-input="touch"]) .shell-island-tools { display: none; }
+  .shell-island > .shell-island-tools { position: absolute; inset: 0 2px auto auto; block-size: 32px; background: var(--surface-well); }
+  .shell-island-tools > .ui-icon-button { inline-size: 22px; block-size: 24px; color: var(--text-3); }
+  .shell-island-tools > .ui-icon-button:where(:hover) { color: var(--text-1); }
+  .shell-island-tools > .ui-icon-button > svg { inline-size: 13px; block-size: 13px; }
+  .shell-island[data-pinned] > .shell-tabs { cursor: default; }
+  /* Folded: the panels as icons beside a sliver of the header that still moves the window. */
+  :where(.shell-island[data-floating][data-state="header"]) > .shell-tabs > .ui-tab { display: none; }
+  .shell-island-tools > [data-island-icon] { inline-size: 32px; block-size: 32px; color: var(--text-1); }
+  .shell-island-tools > [data-island-icon] > svg { inline-size: var(--icon-md); block-size: var(--icon-md); }
 }

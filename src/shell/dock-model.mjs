@@ -9,9 +9,9 @@
  *
  *   {
  *     root: Node,                              // the window's tree; holds the stage exactly once
- *     floats: [{id, rect: {x, y, w, h}, group}],   // groups over the workspace (rect relative to it)
+ *     floats: [{id, rect: {x, y, w, h}, group, pinned?}],   // groups over the workspace (rect relative to it)
  *     closed: [{id, group?, index?}],          // closed panels and where they return
- *     tools: 'left' | 'right',                 // the tool bar's side of the stage
+ *     tools: 'left' | 'right' | 'top' | 'bottom',  // the tool bar's side of the stage
  *     ...                                      // unknown keys survive
  *   }
  *   Node = {type: 'stage', flex: 1}
@@ -62,6 +62,8 @@ function extras(source, known) {
 }
 
 const LAYOUT_KEYS = new Set(['root', 'floats', 'closed', 'tools']);
+/** The edges of the stage the tool bar can take. */
+export const TOOL_SIDES = Object.freeze(['left', 'right', 'top', 'bottom']);
 const NODE_KEYS = new Set(['type', 'id', 'tabs', 'active', 'collapsed', 'size', 'flex', 'axis', 'children', 'rect', 'group', 'index']);
 
 // ---------------------------------------------------------------------------
@@ -293,7 +295,7 @@ export function repairLayout(input, mode, {catalog = PANEL_CATALOG, fallback = n
     root = root ? {type: 'split', axis: 'row', children: [stage, root.type === 'split' ? {...root} : root]} : stage;
   }
   let layout = {...extras(raw, LAYOUT_KEYS), root: simplify(root, state, true), floats: floats.map(item => ({...item, group: item.group})), closed,
-    tools: raw.tools === 'right' ? 'right' : 'left'};
+    tools: TOOL_SIDES.includes(raw.tools) ? raw.tools : 'left'};
   layout.floats = layout.floats.filter(item => item.group.tabs.length);
   // Panels of the workspace that are nowhere go home.
   const missing = [...workspace].filter(id => !state.panels.has(id));
@@ -591,11 +593,23 @@ export function dockFloat(layout, floatId, {mode, catalog = PANEL_CATALOG, fallb
 export function placeFloat(layout, floatId, rect) {
   const float = (layout.floats ?? []).find(item => item.id === floatId);
   const kept = normalizeRect(rect);
-  if (!float || !kept || (float.rect.x === kept.x && float.rect.y === kept.y && float.rect.w === kept.w && float.rect.h === kept.h)) return layout;
+  if (!float || float.pinned || !kept || (float.rect.x === kept.x && float.rect.y === kept.y && float.rect.w === kept.w && float.rect.h === kept.h)) return layout;
   const next = copyLayout(layout);
   next.floats.find(item => item.id === floatId).rect = kept;
-  // The float moved last is drawn on top.
+  // The float moved last is drawn on top of the others, under the pinned ones.
   next.floats.push(...next.floats.splice(next.floats.findIndex(item => item.id === floatId), 1));
+  next.floats = pinnedLast(next.floats);
+  return next;
+}
+const pinnedLast = floats => [...floats.filter(item => !item.pinned), ...floats.filter(item => item.pinned)];
+
+/** Pins a float (it stays in front and keeps its place: moves and resizes leave it alone) or lets it go. */
+export function pinFloat(layout, floatId, pinned = true) {
+  const float = (layout.floats ?? []).find(item => item.id === floatId);
+  if (!float || Boolean(float.pinned) === Boolean(pinned)) return layout;
+  const next = copyLayout(layout), kept = next.floats.find(item => item.id === floatId);
+  if (pinned) kept.pinned = true; else delete kept.pinned;
+  next.floats = pinnedLast(next.floats);
   return next;
 }
 
@@ -629,7 +643,7 @@ export function resizeChildren(layout, path, changes) {
 const simplifyOnly = layout => ({...layout, root: simplify(layout.root, null, true)});
 
 /** Sets the tool bar's side of the stage. */
-export const setTools = (layout, side) => (side !== 'left' && side !== 'right') || layout.tools === side ? layout : {...layout, tools: side};
+export const setTools = (layout, side) => !TOOL_SIDES.includes(side) || layout.tools === side ? layout : {...layout, tools: side};
 
 /** Every panel id placed in the tree, the floats and `closed` (unknown ones included). */
 export function placedPanels(layout) {

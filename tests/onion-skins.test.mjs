@@ -204,6 +204,20 @@ test('a hidden layer shows none of its figures in a skin, and showing it again b
   } finally { owner.release(); }
 });
 
+test('fixed frames stay whatever the playhead does, once each, and never the frame on show', {skip: !engineBuilt}, async () => {
+  const {editor, owner} = await open();
+  try {
+    const fixed = onionFixed => editor._shown.skins({...Object.fromEntries(PLANNED.map(key => [key, normalizeEditorSettings({onionBefore: 0, onionAfter: 0, onionOpacity: 0.4})[key] ?? null])), onionFixed, hidden: [], selected: []});
+    editor.seek(10);
+    assert.deepEqual(fixed([]).ghosts, []);
+    const skins = fixed([0, 20, 20, 10, 9999]);
+    assert.deepEqual(skins.ghosts.map(ghost => ghost.tick).sort((a, b) => a - b), [0, 20], 'one per frame, inside the animation, not the one on show');
+    assert.ok(skins.ghosts.every(ghost => Math.abs(ghost.opacity - 0.4) < 1e-6), 'they do not fade with the distance');
+    editor.seek(5);
+    assert.deepEqual(fixed([0, 20]).ghosts.map(ghost => ghost.tick).sort((a, b) => a - b), [0, 20]);
+  } finally { owner.release(); }
+});
+
 test('show on top changes the composition and nothing else', {skip: !engineBuilt}, async () => {
   const {editor, owner} = await open(fixture({count: 12}), null);
   try {

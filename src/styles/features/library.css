@@ -217,4 +217,40 @@
     .library-card .library-thumbnail > .library-preview-loading, .library-card:where(.is-skeleton) .library-thumbnail { animation: none; }
     .library-card:where(:hover) .library-thumbnail > img { scale: none; }
   }
+
+  /* ---- The pointer interface (library-project.mjs): the preview, the project's folder, the saved assets as a list, what is new ---- */
+  :where(:root[data-input="touch"]) :is(.library-preview, .library-project, .library-new, .library-view) { display: none; }
+  .library-tools:has(> .library-view) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .library-preview {
+    position: relative; flex: none; display: grid; place-items: center; margin: var(--space-1) var(--island-pad); block-size: 128px;
+    border: 1px solid var(--line-2); background-color: var(--library-matte, #858b94); /* artwork: the preview's matte */
+  }
+  .library-preview:where([data-empty]) { background: var(--surface-sunken); }
+  .library-preview > canvas { max-inline-size: 100%; block-size: 100%; }
+  .library-preview > .library-preview-name {
+    position: absolute; inset: auto 0 0; padding: 2px var(--space-2); overflow: hidden; background: var(--surface); font: var(--type-small); color: var(--text-2);
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .library-preview:where([data-empty]) > .library-preview-name { display: none; }
+  :where(#user-library[data-source="public"]) .library-project { display: none; }
+  .library-project { flex: none; border-block: 1px solid var(--line-1); }
+  .library-project > summary {
+    display: flex; align-items: center; gap: var(--space-2); min-block-size: 28px; padding-inline: var(--island-pad); background: var(--surface-2); font: var(--type-small-strong); list-style: none; cursor: default;
+  }
+  .library-project > summary > svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); color: var(--text-3); }
+  .library-project-count { margin-inline-start: auto; font: var(--type-small); color: var(--text-3); }
+  .library-project-list { display: flex; flex-direction: column; block-size: calc(var(--library-project-rows, 1) * 30px); min-block-size: 0; padding: 0; }
+  .library-project-list > :is(.styk-assets-search, .styk-assets-count) { display: none; }
+  .library-project-list > .styk-assets-viewport { flex: 1; min-block-size: 0; }
+  .library-project-list .styk-asset-row { block-size: 30px; min-block-size: 0; padding: 0 var(--island-pad); gap: var(--space-2); border-radius: 0; }
+  .library-project-list .styk-asset-preview { inline-size: 26px; block-size: 26px; border-radius: 0; }
+  .library-project-list .styk-asset-preview > canvas { inline-size: 26px; block-size: 26px; }
+  .library-project-list .styk-asset-info { display: flex; flex-direction: row; flex: 1; align-items: center; gap: var(--space-2); }
+  .library-project-list .styk-asset-detail { margin-inline-start: auto; }
+  .library-new { display: flex; gap: var(--space-1); padding-block: var(--space-1); }
+
+  :where(#user-library[data-view="list"]) .library-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :where(#user-library[data-view="list"]) .library-card { grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; block-size: 30px; gap: var(--space-2); border-radius: 0; contain-intrinsic-size: auto 30px; }
+  :where(#user-library[data-view="list"]) .library-card .library-thumbnail { inline-size: 26px; block-size: 26px; aspect-ratio: auto; border-radius: 0; }
+  :where(#user-library[data-view="list"]) .library-card :is(.library-clip-badge, .library-preview-hint, .library-preview-progress) { display: none; }
 }

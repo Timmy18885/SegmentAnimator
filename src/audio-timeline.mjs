@@ -114,7 +114,7 @@ export class AudioTimeline {
       else if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) { event.preventDefault(); (host.scroll ?? host.strip).scrollLeft += event.deltaX || event.deltaY; }
       else if (this.integrated) { event.preventDefault(); host.scroll.scrollTop += event.deltaY; }
     }, {passive: false});
-    this.on(editor, 'change', event => { const d = event.detail; if (d.kind === 'document') { this.importController?.abort(); this.selected = null; this.trackId = null; this.closeProperties(); this.setOpen(false); } if (d.kind === 'history' || d.kind === 'document') this.resetVolumes = true; if (d.audio || d.kind === 'document') this.cancel(); if (!this.found().clip) this.selected = null; this.update(d.kind !== 'seek'); });
+    this.on(editor, 'change', event => { const d = event.detail; if (d.kind === 'document') { this.importController?.abort(); this.selected = null; this.trackId = null; this.closeProperties(); this.setOpen(this.integrated && audioState(this.editor.report).tracks.length > 0); } if (d.kind === 'history' || d.kind === 'document') this.resetVolumes = true; if (d.audio || d.kind === 'document') this.cancel(); if (!this.found().clip) this.selected = null; this.update(d.kind !== 'seek'); });
     this.observer = new ResizeObserver(() => this.update()); this.observer.observe(container); this.observer.observe(this.body);
     this.on(window, 'styk-theme-change', () => this.update()); onFontsReady(() => this.update(), {signal: this.events.signal});
     this.on(window, 'blur', () => this.cancel()); this.update();

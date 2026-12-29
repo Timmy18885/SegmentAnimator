@@ -29,11 +29,12 @@ import {onFontsReady} from './ui/font-loading.mjs';
 import {openMenu,menuFor} from './ui/ui-menu.mjs';
 
 import {ROW,HEADER,sheetRowLayout,shortSheet} from './timeline-rows.mjs';
+import {EASE_BADGE,FIXED_STRIP,easeBadgeAt,paintEaseBadges,paintFixedStrip} from './timeline-marks.mjs';
 import {TOUCH_ZOOM,timelineTouchMethods} from './touch/timeline-scrubber.mjs';
 import {findFigureType} from './figure-types.mjs';
 
-/** The tall tier's content row and ruler (timeline-rows.mjs holds the whole row geometry: 24px Camera and Scene,
- * 28px rows and a 24px ruler at the short tier). */
+/** The tall tier's content row and ruler (timeline-rows.mjs holds the whole row geometry: 26px Camera and Scene,
+ * 34px rows and a 26px ruler at the short tier). */
 export {ROW,HEADER};
 const MAX_SCROLL=8000000;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -75,7 +76,7 @@ export class Timeline{
       const row=(labelKey,glyph,action)=>({label:interfaceText(labelKey),labelKey,labelParams:{},icon:glyph,run:()=>this._run(action)});
       const grouped=this.ids.some(id=>this.editor.getLayer(id)?.kind==='layer');
       openMenu({anchor:this.newLayerMore,overlays:this.overlays??null,icon:name=>icon(name),label:sayTimeline(null,'timeline.moreLayerTypes'), labelKey: 'timeline.moreLayerTypes', labelParams: {},
-        items:[row('timeline.newLayer','plus',()=>this.newLayer('layer')),row('timeline.newDrawingLayer','brush',()=>this.newLayer('drawing')),null,
+        items:[row('timeline.newLayer','plus',()=>this.newLayer('layer')),row('timeline.newDrawingLayer','brush',()=>this.newLayer('drawing')),row('timeline.newMusicLayer','music',()=>this.audio.addTrack()),null,
           row('layerFolders.newFolder','folder',()=>this.newLayerFolder()),...(grouped?[row('layerFolders.group','folder-plus',()=>this.newLayerFolder(true))]:[])]});});
     this.filterButton=this._headButton(head,'filter',interfaceText('layerFilter.title'),()=>{
       this.layerFilterPopover??=createLayerFilter({anchor:this.filterButton,editor,view:this.layerView,overlays:this.overlays??null,selectedIds:()=>this.ids});
@@ -114,6 +115,7 @@ export class Timeline{
     this._on(this.layerView,'change',()=>{this._cancelGesture();this.anchor=this.hover=null;this._reindex();this.scroll.scrollTop=0;this.update();});
     this._on(window,'styk-theme-change',()=>{this._refreshThemeColors();this.update();});onFontsReady(()=>this.update(),{signal:this.events.signal});
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(this.root);this._reindex();this._refreshThemeColors();this.resize();
+    this._offOnion=this.onionController?.subscribe?.(()=>this._syncOnion());
     mountTimelineNavigation(this);this._mountLayerDrag();this.header?.setZoom(this.pxPerTick);
     if(this._touch()){this._mountTouchActions();requestAnimationFrame(()=>{this.revealSelectedLayer();this.centerTick();});}
     this.audio=new AudioTimeline(container,editor,{...options,host:this,engine:options.audioEngine,mode:'advanced'});
@@ -168,9 +170,9 @@ export class Timeline{
    * one of them changes. It writes the ruler's height and where the scrolling rows start as custom properties, which
    * the label column, the playhead's tab and the overlays read (features/timeline.css). */
   _layoutRows(){
-    const short=shortSheet(),touch=this._touch(),tracks=this.tracks??[],viewport=this.height||Infinity,key=this._layoutKey;
-    if(this.layout&&key?.tracks===tracks&&key.short===short&&key.viewport===viewport&&key.touch===touch)return this.layout;
-    this._layoutKey={tracks,short,viewport,touch};const layout=this.layout=sheetRowLayout(tracks,{short,viewport,touch});this.labelSignature=null;
+    const short=shortSheet(),touch=this._touch(),tracks=this.tracks??[],viewport=this.height||Infinity,rowHeight=this.getSettings?.().timelineRowHeight,key=this._layoutKey;
+    if(this.layout&&key?.tracks===tracks&&key.short===short&&key.viewport===viewport&&key.touch===touch&&key.rowHeight===rowHeight)return this.layout;
+    this._layoutKey={tracks,short,viewport,touch,rowHeight};const layout=this.layout=sheetRowLayout(tracks,{short,viewport,touch,rowHeight});this.labelSignature=null;
     for(const [name,value] of [['--sheet-ruler',`${layout.header}px`],['--sheet-body-top',`${layout.contentTop}px`]])
       if(this.root.style.getPropertyValue(name)!==value)this.root.style.setProperty(name,value);
     return layout;
@@ -262,7 +264,6 @@ export class Timeline{
     this._cachedOffsetX=undefined;this._playheadInView=true;
   }
   _syncPlayhead(){
-    this.onionRange?.update();
     this.audio?.update(false);
     // The offset changes only on scroll or when _extent resizes the content;
     // both clear this cache. Reading it after other widgets wrote to the DOM
@@ -322,7 +323,7 @@ export class Timeline{
       ctx.strokeStyle=c['accent-line'];ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
       for(const id of this.ids){const row=this.tracks.findIndex(t=>t.id===id)+(g.rowDelta??0);if(row<0||row>=count)continue;
         const start=g.kind==='resize'?g.span.start:this.start+(g.delta??0),end=g.kind==='resize'?g.span.end+g.delta:this.end+1+(g.delta??0),y=this.rowY(row),size=layout.size(row);
-        ctx.beginPath();ctx.roundRect(start*step-sx+1.5,y+3,(end-start)*step-3,size-6,6);ctx.stroke();}
+        ctx.beginPath();ctx.roundRect(start*step-sx+1.5,y+3,(end-start)*step-3,size-6,2);ctx.stroke();}
       ctx.restore();
     }
     this._paintRuler(ctx,{first,last,interval,sx,w,ruler,endX});
@@ -347,10 +348,10 @@ export class Timeline{
     if(!this.selectedLayers.has(layer.id))return;
     const c=this.colors,step=this.pxPerTick,x=this.start*step-sx,width=(this.end-this.start+1)*step;
     if(x+width<-4||x>this.width+4)return;
-    const {top,height}=this._cellBox(y,size),radius=Math.min(6,width/2,height/2);
+    const {top,height}=this._cellBox(y,size),radius=Math.min(2,width/2,height/2);
     ctx.fillStyle=c['cell-selected'];ctx.beginPath();ctx.roundRect(x+1,top,Math.max(2,width-2),height,radius);
     if(layer.drawing)ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle=c['accent-line'];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,top-2,Math.max(2,width),height+4,Math.min(7,width/2));ctx.stroke();
+    ctx.strokeStyle=c['accent-line'];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,top-2,Math.max(2,width),height+4,Math.min(3,width/2));ctx.stroke();
     if(this._touch()&&layer.id===this.selectedTrackId&&(this.touchRange||this.end>this.start))this._paintTouchHandles(ctx,y,size,sx);
   }
   /**
@@ -374,14 +375,15 @@ export class Timeline{
         const held=new Path2D(),tweened=new Path2D(),blank=new Path2D(),seams=new Path2D(),lo=-8,hi=w+8;
         for(let i=from;i<track.keys.length;i++){
           const key=track.keys[i],next=track.keys[i+1],end=next?.tick??track.end;if(key.tick>last+1)break;if(end<=first-1)continue;
-          const x0=key.tick*step-sx+1,x1=end*step-sx-1;if(x1-x0<1)continue;
-          const a=Math.max(lo,x0),b=Math.min(hi,x1),radius=Math.min(6,height/2,(x1-x0)/2);
+          const x0=key.tick*step-sx+.5,x1=end*step-sx-.5;if(x1-x0<1)continue;
+          const a=Math.max(lo,x0),b=Math.min(hi,x1),radius=Math.min(2,(x1-x0)/2);
           if(blankOf(key)){blank.roundRect(a+.5,top+.5,Math.max(0,b-a-1),height-1,radius);continue;}
           const tween=next&&!blankOf(next)&&!['hold','constant'].includes(key.interpolation);
           (tween?tweened:held).roundRect(a,top,Math.max(0,b-a),height,radius);
           if(step>=10)for(let tick=Math.max(key.tick+1,first);tick<end&&tick<=last+1;tick++)seams.rect(Math.round(tick*step-sx)-.5,top+4,1,height-8);
         }
-        ctx.fillStyle=c.cell;ctx.fill(held);ctx.fillStyle=c['cell-tween'];ctx.fill(tweened);ctx.fillStyle=c['cell-divider'];ctx.fill(seams);
+        const tone=layer.kind==='layer'?LAYER_COLORS[layer.color]??c.layer:color;
+        ctx.fillStyle=tone;ctx.globalAlpha=.42;ctx.fill(held);ctx.globalAlpha=.68;ctx.fill(tweened);ctx.globalAlpha=1;ctx.fillStyle=c['cell-divider'];ctx.fill(seams);
         ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.strokeStyle=c['cell-blank'];ctx.stroke(blank);ctx.setLineDash([]);
         this._paintSelection(ctx,layer,y,size,sx);
       }
@@ -392,7 +394,7 @@ export class Timeline{
           // A cel: a neutral block over its exposure (the one under the playhead outlined), its drawing inside when wide enough.
           const left=key.tick*step-sx+1.5,right=end*step-sx-1.5;if(right-left<1)continue;
           const current=!blank&&this.editor.tick>=key.tick&&this.editor.tick<end&&layer.id===this.editor.activeLayerId;
-          ctx.beginPath();ctx.roundRect(Math.max(-6,left),top,Math.max(1,Math.min(w+6,right)-Math.max(-6,left)),height,5);
+          ctx.beginPath();ctx.roundRect(Math.max(-6,left),top,Math.max(1,Math.min(w+6,right)-Math.max(-6,left)),height,2);
           if(!blank){ctx.fillStyle=c.cel;ctx.fill();}
           ctx.lineWidth=current?1.5:1;ctx.strokeStyle=current?c['accent-line']:c['cel-line'];ctx.stroke();
           if(!blank&&right-left>34){const source=key.value?.frameId&&this.editor.getFrameById(key.value.frameId),object=source?.objects.find(o=>this.editor.layerForUid(o.unique_id)===layer.id),figure=object&&findFigureType(this.editor.report.figure_types, object.figure_type_id);if(figure&&drawingMetadata(figure)){const thumb=this.editor.drawingResources.thumbnail(figure,()=>{if(!this.disposed)this.update();});if(thumb){const width=Math.min(40,right-left-24);if(width>8)ctx.drawImage(thumb,left+16,top+2,width,height-4);}}}
@@ -409,9 +411,10 @@ export class Timeline{
       }
       ctx.fillStyle=color;ctx.fill(filled);
       ctx.lineWidth=1.5;ctx.fillStyle=c.surface;ctx.fill(hollow);ctx.strokeStyle=layer.drawing?c['draw-line']:color;ctx.stroke(hollow);
+      if(!layer.drawing&&!layer.locked)paintEaseBadges(ctx,track.keys,{from,first,last,step,sx,cy,size,colors:c,hover:this.hoverEase?.id===layer.id?this.hoverEase.start:null});
       // The hovered frame: an outline, so the frame a click lands on is plain (not over the selection, which has its own).
       const hover=this.hover;
-      if(hover?.row===index&&!this.gesture&&hover.tick>=0&&hover.tick<this.editor.totalTicks&&!picked(hover.tick)){ctx.strokeStyle=c.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(hover.tick*step-sx+.75,top-1.25,step-1.5,height+2.5,Math.min(6,step/2));ctx.stroke();}
+      if(hover?.row===index&&!this.gesture&&hover.tick>=0&&hover.tick<this.editor.totalTicks&&!picked(hover.tick)){ctx.strokeStyle=c.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(hover.tick*step-sx+.75,top-1.25,step-1.5,height+2.5,Math.min(3,step/2));ctx.stroke();}
       // The selected exposure's end: a grip to drag, holding the pose longer or shorter (today's edge drag). It shows
       // while the pointer is on the row (or dragging it), so a still grid carries no stray marks.
       const grip=this._grip;
@@ -438,6 +441,7 @@ export class Timeline{
       if(Math.abs(x-playX)<15+half+2)continue;
       ctx.font=`${tick<total?500:400} 11px ${this.font}`;ctx.fillStyle=c.muted;ctx.fillText(label,x,cy);
     }
+    if(this._fixedStrip())paintFixedStrip(ctx,this.onionController,{step,sx,w,endX,colors:c,hover:this.hover?.row===-1&&this.hover.y<FIXED_STRIP?this.hover.tick:null});
     const g=this.gesture;let timing=null;
     if(g?.kind==='move'&&g.delta)timing=`${this.start+1} → ${this.start+g.delta+1}`;
     else if(g?.kind==='resize'&&g.delta)timing=`${g.span.end} → ${g.span.end+g.delta}`;
@@ -447,6 +451,22 @@ export class Timeline{
       ctx.fillStyle=c['accent-soft'];ctx.beginPath();ctx.roundRect(x,cy-10,width,20,6);ctx.fill();
       ctx.fillStyle=c['accent-text'];ctx.fillText(timing,x+6,cy);
     }
+  }
+  /** The ruler shows the onion skins' fixed frames: it is painted again when they change, not at every sync. */
+  _syncOnion(){
+    const {fixed,settings}=this.onionController,key=[this.onionController.getEnabled(),settings.onionBeforeColor,settings.onionAfterColor,...fixed].join();
+    if(key!==this._onionKey){this._onionKey=key;this.update();}
+  }
+  /** The ruler's top edge fixes frames as onion skins, one per click, while the onion skins are on. */
+  _fixedStrip(){return Boolean(this.onionController?.getEnabled())&&!this._touch();}
+  _fixedHit(hit){return hit.row<0&&hit.y>=0&&hit.y<FIXED_STRIP&&hit.tick<this.editor.totalTicks&&this._fixedStrip();}
+  /** The curve between two keys under the pointer: the exposure whose easing a click opens. */
+  _easeHit(hit){
+    const layer=this.tracks[hit.row];if(!layer||layer.drawing||layer.locked||!this.editor.getLayer(layer.id)||this._touch())return null;
+    const track=this.editor.report._styk.layerSheet.tracks[layer.id],{index}=track?sheetKeyAt(track,hit.tick):{index:-1};
+    const badge=track&&easeBadgeAt(track.keys,index,this.pxPerTick);if(!badge)return null;
+    const inside=Math.abs(hit.x+this._offsetX()-badge.x)<=EASE_BADGE/2+2&&Math.abs(hit.y-this.rowY(hit.row)-this.rowSize(hit.row)/2)<=EASE_BADGE/2+2;
+    return inside?{id:layer.id,start:track.keys[index].tick}:null;
   }
   /** The selected exposure (one layer, unlocked): its layer, first frame and end, for the end grip and its drag. */
   _exposureGrip(){
@@ -495,7 +515,8 @@ export class Timeline{
         this._on(name,'dblclick',event=>{event.stopPropagation();this._renameLayer(node);});
         const eye=this._button(node,'eye',interfaceText("layerTimeline.toggleLayerVisibility"),()=>{const row=this.tracks.find(t=>t.id===node._id);if(row?.kind.startsWith('vfx'))return;return row?.kind==='motion'?this._toggleMotionLane(row):this.editor.setLayerVisible(node._id,!row.visible);});eye.classList.add('sheet-layer-state');
         const lock=this._button(node,'lock',interfaceText("layerTimeline.toggleLayerLock"),()=>this.editor.setLayerLocked(node._id,!this.editor.getLayer(node._id).locked));lock.classList.add('sheet-layer-state');
-        node._name=name;node._eye=eye;node._lock=lock;this._on(node,'contextmenu',event=>{event.preventDefault();if(this.tracks.find(row=>row.id===node._id)?.kind==='folder')return this.folderMenu(event,node._id);if(!this.selectedLayers.has(node._id))this._selectLayer(node._id,event);else this.selectedTrackId=node._id;if(this.tracks.find(t=>t.id===node._id)?.kind.startsWith('vfx'))return;this._menu(event,{layer:true});});this.labels.push(node);
+        const more=element('button',node,'icon-button sheet-layer-state sheet-layer-more');more.type='button';localizedMarkup(more,icon('more'));more.setAttribute('aria-haspopup','menu');this._on(more,'click',event=>{event.stopPropagation();this._layerMenu(node,{clientX:0,clientY:0,currentTarget:more});});
+        node._name=name;node._eye=eye;node._lock=lock;node._more=more;this._on(node,'contextmenu',event=>{event.preventDefault();this._layerMenu(node,event);});this.labels.push(node);
       }
       // A node taken for another row goes after the row before it; one renaming its old row saves that name first.
       if(moved){if(this.renaming?.node===node)this.renaming.finish(true,true);if(previous?previous.nextElementSibling!==node:this.labelViewport.firstElementChild!==node)previous?previous.after(node):this.labelViewport.prepend(node);}
@@ -506,13 +527,13 @@ export class Timeline{
       // Pinned rows stay over the rows that scroll beneath them; each row is as tall as the canvas draws it.
       if(node._size!==size){node._size=size;node.style.height=`${size}px`;}
       if(node._still!==still){node._still=still;node.toggleAttribute('data-pinned',still);}
-      setStyle(node,'--layer-color',LAYER_COLORS[layer.color]??'transparent');setAttr(node,'data-color',layer.color??'');setAttr(node,'data-kind',layer.kind);setAttr(node,'data-drawing',String(Boolean(layer.drawing)));setAttr(node,'data-hidden',String(layer.visible===false));setAttr(node,'data-locked',String(Boolean(layer.locked)));setAttr(node,'aria-selected',node.dataset.selected);
+      setStyle(node,'--layer-color',LAYER_COLORS[layer.color]??'var(--sheet-layer)');setAttr(node,'data-color',layer.color??'');setAttr(node,'data-kind',layer.kind);setAttr(node,'data-drawing',String(Boolean(layer.drawing)));setAttr(node,'data-hidden',String(layer.visible===false));setAttr(node,'data-locked',String(Boolean(layer.locked)));setAttr(node,'aria-selected',node.dataset.selected);
       // One marker per row: Camera's and Scene's type glyph, a motion or effect lane's glyph, a layer's colour dot (a
       // drawing layer adds a muted brush after its name).
       const visualKind=layer.drawing?'drawing':layer.kind;if(node._kind!==visualKind){const lead=layer.kind==='vfx'?vfxIcon('effects'):['camera','scene','motion','folder'].includes(layer.kind)?icon(layer.kind==='motion'?'activity':layer.kind):'<span class="ui-dot sheet-layer-dot" aria-hidden="true"></span>';
         localizedMarkup(node._name, `${lead}<span class="sheet-layer-text"></span>${layer.drawing?icon('brush','sheet-layer-kind'):''}`);node._text=node._name.querySelector('.sheet-layer-text');node._dot=node._name.querySelector('.sheet-layer-dot');node._kind=visualKind;node._dotColor=null;}
       const dotColor=LAYER_COLORS[layer.color]??'var(--sheet-layer)';if(node._dot&&node._dotColor!==dotColor){node._dotColor=dotColor;node._dot.style.setProperty('--dot',dotColor);}
-      setStyle(node,'--folder-indent',layer.folderId?'16px':'0px');setHidden(node._lock,layer.kind==='motion'||layer.kind.startsWith('vfx')||layer.kind==='folder');setHidden(node._eye,layer.kind.startsWith('vfx')||layer.kind==='folder');setProp(node._lock,'disabled',Boolean(layer.focusLocked));
+      setStyle(node,'--folder-indent',layer.folderId?'16px':'0px');setHidden(node._lock,layer.kind==='motion'||layer.kind.startsWith('vfx')||layer.kind==='folder');setHidden(node._eye,layer.kind.startsWith('vfx')||layer.kind==='folder');setProp(node._lock,'disabled',Boolean(layer.focusLocked));setHidden(node._more,!['layer','folder'].includes(layer.kind)||this._touch());
       const clip=layer.kind==='vfx'&&layer.clips.find(c=>c.id===this.editor._selectedVfxClip);setHidden(node._channels,!clip||!Object.values(clip.keys).some(keys=>keys.length));if(clip){const label=vfxChannelLabel(this.editor,clip);const caption=vfxChannelMessage(this.editor,clip);localizedText(node._channels.lastChild,caption.messageKey,caption.messageParams);localizedAttribute(node._channels, "title", "layerTimeline.visibleEffectKeys2", {label: caption});}
       setHidden(node._disclosure,layer.kind!=='folder'&&(layer.kind!=='camera'||!this.editor.getCameraMotions().length));
       setAttr(node._disclosure,'aria-expanded',String(layer.kind==='folder'?!layer.collapsed:!this.cameraMotionsCollapsed));localizedAttribute(node._disclosure, "title", "layerTimeline.cameraMotions", {value: this.cameraMotionsCollapsed?{messageKey: "layerTimeline.expand"}:{messageKey: "layerTimeline.collapse"}});if(layer.kind!=='folder')setAttr(node._disclosure,'aria-label',node._disclosure.title);if(layer.kind==='folder'){for(const attribute of ['title','aria-label'])localizedAttribute(node._disclosure,attribute,layer.collapsed?'layerFolders.expand':'layerFolders.collapse',{name:layer.name});}
@@ -523,6 +544,7 @@ export class Timeline{
       localizedText(node._text, 'layerTimeline.rowName', {name, suffix});
       localizedAttribute(node._name, 'title', 'layerTimeline.nameTitle', {name, suffix: layer.drawing ? {messageKey: 'layerTimeline.drawingLayer'} : ''});
       localizedAttribute(node._name, 'aria-label', 'layerTimeline.selectLayer', {name});
+      for (const attribute of ['aria-label', 'title']) localizedAttribute(node._more, attribute, 'layerTimeline.layerOptions', {name});
       // Eye and lock at rest on every row: quiet, and at full contrast while hidden or locked.
       if(node._eye.dataset.on!==String(!layer.visible)){node._eye.dataset.on=String(!layer.visible);localizedMarkup(node._eye, icon(layer.visible?'eye':'eye-off'));}
       for (const attribute of ['aria-label', 'title']) localizedAttribute(node._eye, attribute, layer.visible ? 'layerTimeline.hideName' : 'layerTimeline.showName', {name});
@@ -530,6 +552,13 @@ export class Timeline{
       for (const attribute of ['aria-label', 'title']) localizedAttribute(node._lock, attribute, layer.locked ? 'layerTimeline.unlockName' : 'layerTimeline.lockName', {name});
     }
     for(const node of free){if(this.renaming?.node===node)this.renaming.finish(true,true);if(!node.hidden)node.hidden=true;}
+  }
+  /** A layer's (or folder's) own menu, from its ⋯ button or a right-click on its row. */
+  _layerMenu(node,event){
+    const kind=this.tracks.find(row=>row.id===node._id)?.kind;
+    if(kind==='folder')return this.folderMenu(event,node._id);
+    if(!this.selectedLayers.has(node._id))this._selectLayer(node._id,event);else this.selectedTrackId=node._id;
+    if(!kind?.startsWith('vfx'))this._menu(event,{layer:true});
   }
   _selectLayer(id,event={}){
     if(typeof id==='object')id=id._id;
@@ -630,10 +659,13 @@ export class Timeline{
     if(event.clientX>=bounds.left+this.scroll.clientWidth||event.clientY>=bounds.top+this.scroll.clientHeight)return;
     if(event.button!==0)return;this.onSeek?.();const hit=this._hit(event,bounds);if(hit.row>=this.tracks.length)return;
     try{this.scroll.setPointerCapture(event.pointerId);}catch{/* a replayed tap's finger has already lifted (touch/timeline-touch.mjs) */}this.scroll.focus({preventScroll:true});
+    if(this._fixedHit(hit)){this.onionController.setFixed(hit.tick);this.update();event.preventDefault();return;}
     if(hit.row<0){this.gesture={kind:'scrub',pointer:event.pointerId};this.onScrubStart?.();this.pendingScrub=hit.tick;this.update(false);event.preventDefault();return;}
     this.audio?.clearSelection();
     if(this.tracks[hit.row]?.kind==='folder'){this.toggleLayerFolder(this.tracks[hit.row].id);event.preventDefault();return;}
     if(this._motionDown(event,hit))return;
+    const ease=!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&this._easeHit(hit);
+    if(ease){this.gesture={kind:'ease',...ease,hit,pointer:event.pointerId};event.preventDefault();return;}
     const selected=this._contains(hit),span=this._resizeHit(hit),layer=this.tracks[hit.row];
     if(span&&!event.shiftKey&&!event.altKey){this.gesture={kind:'resize',span,hit,pointer:event.pointerId,x:event.clientX,y:event.clientY,delta:0};event.preventDefault();return;}
     const track=this.editor.report._styk.layerSheet.tracks[layer.id];
@@ -652,9 +684,10 @@ export class Timeline{
     }
     const hit=this._hit(event,bounds),g=this.gesture;
     if(!g){
-      const resize=this._resizeHit(hit),motion=this._motionCursor(hit);this.scroll.style.cursor=hit.row<0?'ew-resize':resize?'ew-resize':motion??'default';this._syncMotionTip(hit);
-      if(this.hover?.tick!==hit.tick||this.hover?.row!==hit.row||Boolean(resize)!==this.hoverResize){this.hover=hit;this.hoverResize=Boolean(resize);this.update();}return;
+      const resize=this._resizeHit(hit),motion=this._motionCursor(hit),ease=this._easeHit(hit);this.scroll.style.cursor=ease||this._fixedHit(hit)?'pointer':hit.row<0?'ew-resize':resize?'ew-resize':motion??'default';this._syncMotionTip(hit);
+      if(this.hover?.tick!==hit.tick||this.hover?.row!==hit.row||Boolean(resize)!==this.hoverResize||ease?.start!==this.hoverEase?.start||ease?.id!==this.hoverEase?.id||hit.row<0&&hit.y<FIXED_STRIP!==this.hover?.y<FIXED_STRIP){this.hover=hit;this.hoverEase=ease;this.hoverResize=Boolean(resize);this.update();}return;
     }
+    if(g.kind==='ease')return;
     if(g.kind==='scrub'){this.pendingScrub=hit.tick;this.update(false);}
     else if(g.kind==='select'){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};this.update();}}
     else if(g.kind==='resize'){g.delta=Math.max(g.span.start+1-g.span.end,Math.round((event.clientX-g.x)/this.pxPerTick));this.update();}
@@ -689,6 +722,13 @@ export class Timeline{
     const g=this.gesture;if(!g)return;
     if(g.kind==='select'&&Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){const hit=this._hit(event);this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};}
     this._flushScrub({force:true});this.gesture=null;
+    if(g.kind==='ease'){
+      if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);
+      const at=this._easeHit(this._hit(event));if(at?.id!==g.id||at.start!==g.start)return;
+      this._selectCell({...g.hit,tick:g.start});
+      // After the press ends: its light dismiss would close a popover opened during it.
+      setTimeout(()=>{if(!this.disposed)this.showEasingPopover({clientX:event.clientX,clientY:event.clientY-8});});return;
+    }
     if(g.kind==='resize'&&g.delta)this._run(()=>this.editor.sheetSetDuration(g.span.end+g.delta-g.span.start,g.span.id,g.span.start));
     else if(g.kind==='resize'&&Math.abs(event.clientX-g.x)<=4&&!this._contains(g.hit))this._selectCell(g.hit);
     else if(g.kind==='move'&&(g.delta||g.rowDelta)){
@@ -745,7 +785,11 @@ export class Timeline{
     const editor=this.editor,selected=editor.getLayer(this.selectedTrackId),locked=this.ids.some(id=>editor.getLayer(id)?.locked);
     // The grid's own menu (the ruler, the empty rows): the view, then the layers, then Camera and Scene.
     if(this.tracks.find(row=>row.id===this.selectedTrackId)?.kind==='folder')return this.folderMenu(event,this.selectedTrackId);
-    if(view)return showTimelineMenu(this,event,[[
+    const hit=view&&event.clientX?this._hit(event):null,ruled=hit?.row<0&&hit.tick<editor.totalTicks&&this.onionController;
+    if(view)return showTimelineMenu(this,event,[ruled&&[
+      {heading:interfaceText('filmstrip.card',{frame:hit.tick+1}),headingKey:'filmstrip.card',headingParams:{frame:hit.tick+1}},
+      {label:interfaceText('onionControls.fixFrame'),labelKey:'onionControls.fixFrame',symbol:'onion',checked:this.onionController.isFixed(hit.tick),action:()=>this.onionController.setFixed(hit.tick)},
+    ],[
       {heading:interfaceText("layerTimeline.view")},
       {label:interfaceText("layerTimeline.fitAnimation"), labelKey: "layerTimeline.fitAnimation",symbol:'fit',action:()=>this.fitFrameRange()},
       {label:interfaceText("layerTimeline.fitSelectedFrames"), labelKey: "layerTimeline.fitSelectedFrames",symbol:'maximize',action:()=>this.fitFrameRange(true)},
@@ -779,8 +823,7 @@ export class Timeline{
     showTimelineMenu(this,event,[
       [{heading:interfaceText(frames>1?'layerTimeline.framesRange':'filmstrip.card',frames>1?{first:this.start+1,last:this.end+1}:{frame:this.start+1}),headingKey:frames>1?'layerTimeline.framesRange':'filmstrip.card',headingParams:frames>1?{first:this.start+1,last:this.end+1}:{frame:this.start+1}},
        !locked&&{label:interfaceText("layerTimeline.addFrame"), labelKey: "layerTimeline.addFrame",shortcut:this.shortcut('add-frame'),symbol:'plus',action:()=>this.addFrame()},
-       !selected?.drawing&&!locked&&this.ids.length>0&&{label:interfaceText("layerTimeline.changeEasing"), labelKey: "layerTimeline.changeEasing",symbol:'sliders',action:()=>this.showEasingPopover(event)},
-       hasFrames&&!locked&&{label:interfaceText("layerTimeline.extendExposure"), labelKey: "layerTimeline.extendExposure",shortcut:this.shortcut('extend-keyframe'),symbol:'stretch-horizontal',action:()=>this.extendKeyframe()}],
+       !selected?.drawing&&!locked&&this.ids.length>0&&{label:interfaceText("layerTimeline.changeEasing"), labelKey: "layerTimeline.changeEasing",symbol:'sliders',action:()=>this.showEasingPopover(event)}],
       [selected?.drawing&&!locked&&{heading:interfaceText("layerTimeline.drawing"),headingKey:'layerTimeline.drawing'},
        selected?.drawing&&!locked&&{label:interfaceText("layerTimeline.blankDrawingHere"), labelKey: "layerTimeline.blankDrawingHere",shortcut:this.shortcut('insert-blank-key'),symbol:'frame',action:()=>this.drawingKeyHere(true)},
        selected?.drawing&&!locked&&{label:interfaceText("layerTimeline.copyDrawingHere"), labelKey: "layerTimeline.copyDrawingHere",shortcut:this.shortcut('insert-copied-key'),symbol:'duplicate',action:()=>this.drawingKeyHere(false)}],
@@ -792,7 +835,7 @@ export class Timeline{
        locked&&{disabled:this.ids.some(id=>editor.isLayerFocusLocked(id)),label:interfaceText("layerTimeline.unlockLayers"), labelKey: "layerTimeline.unlockLayers",symbol:'unlock',action:()=>{for(const id of this.ids)editor.setLayerLocked(id,false);}}],
     ]);
   }
-  destroy(){this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.onionRange?.destroy();this.root.remove();}
+  destroy(){this._offOnion?.();this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.root.remove();}
 }
 
 Object.assign(Timeline.prototype,cameraMotionTimelineMethods,timelineOrganizationMethods,timelineTouchMethods);

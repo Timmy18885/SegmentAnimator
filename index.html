@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#eceff4" />
+    <meta name="theme-color" content="#a4a4a4" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'"
@@ -38,8 +38,8 @@
             <button class="ui-menubar-item" role="menuitem" data-app-menu="file" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.file">File</button>
             <button class="ui-menubar-item" role="menuitem" data-app-menu="edit" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.edit">Edit</button>
             <button class="ui-menubar-item" role="menuitem" data-app-menu="view" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.view">View</button>
-            <button class="ui-menubar-item" role="menuitem" data-app-menu="editor" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.joint">Joint</button>
             <button class="ui-menubar-item" role="menuitem" data-app-menu="animation" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.animation">Animation</button>
+            <button class="ui-menubar-item" role="menuitem" data-app-menu="window" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.window">Window</button>
             <button class="ui-menubar-item" role="menuitem" data-app-menu="help" aria-haspopup="menu" aria-expanded="false" data-i18n="chrome.help">Help</button>
           </nav>
           <!-- Home (src/home/home.mjs): the page with the projects and the tutorials, and the way back from it. -->
@@ -138,6 +138,17 @@
             <button type="button" class="tool ui-tool-button" data-tool="drawing-transform" data-icon="transform" aria-label="Transform" hidden data-i18n-aria-label="chrome.transform"></button>
             <button type="button" class="tool ui-tool-button" data-tool="hand" data-icon="hand" aria-label="Pan canvas" data-i18n-aria-label="chrome.panCanvas"></button>
           </div>
+          <!-- The selected figure's commands, in Animate while one is selected. -->
+          <div class="rail-figure" role="toolbar" aria-label="Selected figure" aria-orientation="vertical" hidden data-i18n-aria-label="chrome.selectedFigure">
+            <button type="button" class="ui-tool-button" data-action="mirror" aria-label="Flip horizontally" data-tooltip="Flip horizontally" data-icon="flip" data-i18n-aria-label="commands.mirror" data-i18n-tooltip="commands.mirror"></button>
+            <button type="button" class="ui-tool-button" data-action="mirror-vertical" aria-label="Flip vertically" data-tooltip="Flip vertically" data-icon="flip-vertical" data-i18n-aria-label="commands.mirrorVertical" data-i18n-tooltip="commands.mirrorVertical"></button>
+            <button type="button" class="ui-tool-button" data-action="layer-front" aria-label="Bring to front" data-tooltip="Bring to front" data-icon="bring-to-front" data-i18n-aria-label="commands.layerFront" data-i18n-tooltip="commands.layerFront"></button>
+            <button type="button" class="ui-tool-button" data-action="layer-up" aria-label="Bring forward" data-tooltip="Bring forward" data-icon="step-up" data-i18n-aria-label="commands.layerUp" data-i18n-tooltip="commands.layerUp"></button>
+            <button type="button" class="ui-tool-button" data-action="layer-down" aria-label="Send backward" data-tooltip="Send backward" data-icon="step-down" data-i18n-aria-label="commands.layerDown" data-i18n-tooltip="commands.layerDown"></button>
+            <button type="button" class="ui-tool-button" data-action="layer-back" aria-label="Send to back" data-tooltip="Send to back" data-icon="send-to-back" data-i18n-aria-label="commands.layerBack" data-i18n-tooltip="commands.layerBack"></button>
+            <button type="button" class="ui-tool-button" data-action="duplicate" aria-label="Duplicate" data-tooltip="Duplicate" data-icon="duplicate" data-i18n-aria-label="common.duplicate" data-i18n-tooltip="common.duplicate"></button>
+            <button type="button" class="ui-tool-button" data-action="delete" aria-label="Delete" data-tooltip="Delete" data-icon="trash" data-i18n-aria-label="common.delete" data-i18n-tooltip="common.delete"></button>
+          </div>
           <!-- Build's creation commands, paired beneath the drawing tools. -->
           <div class="rail-quick" role="toolbar" aria-label="Build actions" aria-orientation="vertical" hidden data-i18n-aria-label="chrome.buildActions">
             <button type="button" class="ui-tool-button" data-action="toggle-builder-branch" aria-pressed="false" aria-label="Whole branch" data-tooltip="Whole branch" data-icon="builder-branch" data-i18n-aria-label="chrome.wholeBranch" data-i18n-tooltip="chrome.wholeBranch"></button>
@@ -218,7 +229,6 @@
             <div class="timeline-title" data-i18n="chrome.timeline">Timeline</div>
             <button type="button" class="icon-button shell-timeline-sheet" data-action="timeline-sheet" aria-label="Timeline…" aria-haspopup="dialog" aria-expanded="false" aria-controls="timeline" data-icon="timeline" hidden data-i18n-aria-label="chrome.timeline2"></button>
             <div class="timeline-head-cluster" data-slot="start">
-              <div id="timeline-workflow" class="segmented timeline-mode-switch" role="group" aria-label="Timeline mode" data-i18n-aria-label="chrome.timelineMode"><button type="button" data-timeline-mode="simple" aria-pressed="false" data-i18n="chrome.simple">Simple</button><button type="button" data-timeline-mode="advanced" aria-pressed="true" data-i18n="chrome.advanced">Advanced</button></div>
             </div>
             <div class="timeline-head-cluster" data-slot="transport">
               <div class="playback-controls">

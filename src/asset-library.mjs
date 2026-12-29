@@ -10,6 +10,7 @@ import {drawingMetadata} from './drawing-model.mjs';
 import {figureRows} from './figure-types.mjs';
 import {figureRow} from './lazy-table.mjs';
 
+/** A row's height unless the owner asks for another (`rowHeight`). */
 const ROW_HEIGHT = 74;
 const THUMB_SIZE = 54;
 const MAX_SEGMENTS = 256;
@@ -36,12 +37,14 @@ const abortError = () => messageError(new DOMException('', "AbortError"), "error
 export class AssetLibrary {
   constructor(
     container,
-    { onAdd, onError = () => {}, maxPreviews = 64 } = {},
+    { onAdd, onError = () => {}, maxPreviews = 64, rowHeight = ROW_HEIGHT, onRender = null } = {},
   ) {
     if (!container) throw messageError(new TypeError(''), "errors.assetLibrary.assetlibraryRequiresAContainer", {});
     this.container = container;
     this.onAdd = onAdd;
     this.onError = onError;
+    this.rowHeight = rowHeight;
+    this.onRender = onRender;
     this.maxPreviews = Math.max(8, Math.min(128, maxPreviews));
     this.figures = null;
     this.records = [];
@@ -211,7 +214,7 @@ export class AssetLibrary {
     this.filtered = this.query
       ? this.records.filter((record) => record.search.includes(this.query) || kinds.get(record.kind).includes(this.query))
       : this.records;
-    this.spacer.style.height = `${this.filtered.length * ROW_HEIGHT}px`;
+    this.spacer.style.height = `${this.filtered.length * this.rowHeight}px`;
     this.empty.hidden = this.filtered.length > 0;
     localizedText(this.count, this.query ? 'counts.of' : 'counts.figures', {count: this.query ? this.filtered.length : this.records.length, total: this.records.length});
     this.render();
@@ -221,12 +224,12 @@ export class AssetLibrary {
     if (this.disposed || !this.visible || !this.viewport.clientHeight) return;
     const first = Math.max(
       0,
-      Math.floor(this.viewport.scrollTop / ROW_HEIGHT) - 1,
+      Math.floor(this.viewport.scrollTop / this.rowHeight) - 1,
     );
     const last = Math.min(
       this.filtered.length,
       Math.ceil(
-        (this.viewport.scrollTop + this.viewport.clientHeight) / ROW_HEIGHT,
+        (this.viewport.scrollTop + this.viewport.clientHeight) / this.rowHeight,
       ) + 1,
     );
     const keep = new Set();
@@ -245,7 +248,7 @@ export class AssetLibrary {
         appendLocalized(this.spacer, row);
         this.rows.set(record.id, row);
       }
-      row.style.top = `${index * ROW_HEIGHT}px`;
+      row.style.top = `${index * this.rowHeight}px`;
       row.dataset.index = String(index);
       row.setAttribute("aria-posinset", String(index + 1));
       row.setAttribute("aria-setsize", String(this.filtered.length));
@@ -287,18 +290,19 @@ export class AssetLibrary {
     this.stats.renders++;
     this.updateStats();
     this.schedule();
+    this.onRender?.();
   }
 
   focusIndex(index) {
     if (!this.filtered.length) return;
     this.activeIndex = Math.max(0, Math.min(this.filtered.length - 1, index));
-    const top = this.activeIndex * ROW_HEIGHT;
+    const top = this.activeIndex * this.rowHeight;
     if (top < this.viewport.scrollTop) this.viewport.scrollTop = top;
     else if (
-      top + ROW_HEIGHT >
+      top + this.rowHeight >
       this.viewport.scrollTop + this.viewport.clientHeight
     )
-      this.viewport.scrollTop = top + ROW_HEIGHT - this.viewport.clientHeight;
+      this.viewport.scrollTop = top + this.rowHeight - this.viewport.clientHeight;
     this.render();
     this.rows
       .get(this.filtered[this.activeIndex].id)
@@ -311,7 +315,7 @@ export class AssetLibrary {
     );
     const page = Math.max(
       1,
-      Math.floor(this.viewport.clientHeight / ROW_HEIGHT),
+      Math.floor(this.viewport.clientHeight / this.rowHeight),
     );
     const next = {
       ArrowDown: current + 1,
@@ -419,7 +423,7 @@ export class AssetLibrary {
       const target = this.rows
         .get(record.id)
         ?.querySelector(".styk-asset-preview");
-      if (target) replaceLocalized(target, preview.element);
+      if (target) { replaceLocalized(target, preview.element); this.onRender?.(); }
       this.stats.previewRenders++;
       if (preview.fallback) this.stats.previewFallbacks++;
     } catch (error) {

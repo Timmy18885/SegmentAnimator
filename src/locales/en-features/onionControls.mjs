@@ -32,5 +32,11 @@ export default Object.freeze({
   "onionControls.following": "Following",
   "onionControls.hideOnionSkinO": "Hide onion skin · O",
   "onionControls.showOnionSkinO": "Show onion skin · O",
-  "onionControls.countEarlierAndCount2LaterUnitShownAtThis": "{count} earlier and {count2} later {unit} shown at this frame"
+  "onionControls.countEarlierAndCount2LaterUnitShownAtThis": "{count} earlier and {count2} later {unit} shown at this frame",
+  "onionControls.fixFrame": "Fix in the onion skin",
+  "onionControls.fixed": "Fixed",
+  "onionControls.fixedHint": "Click the ruler's top edge to fix a frame.",
+  "onionControls.fixThis": "Fix frame {frame}",
+  "onionControls.releaseFrame": "Release frame {frame}",
+  "onionControls.releaseAll": "Release all",
 });

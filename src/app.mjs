@@ -104,6 +104,7 @@ import { updateInspectorDOM } from "./inspector-dom.mjs";
 import { installInspectorBindings } from "./inspector-bindings.mjs";
 import {syncCameraControls, drawCameraMonitor} from './camera-monitor.mjs';
 import { AssetLibrary } from "./asset-library.mjs";
+import { installProjectLibrary } from "./library-project.mjs";
 import { UserLibrary } from './user-library.mjs';
 import { LocalLibrary, createBrowserLibraryApi } from './web-library.mjs';
 import { CommunityLibrary, DownloadLedger, localStorageLedgerStorage } from './community-library.mjs';
@@ -364,7 +365,7 @@ const toasts = createToasts({
     : null,
 });
 let drawingController, timelineUI, timelineHost,
-  studioShell,
+  studioShell, shellDocks,
   builderMode,
   propertyControls, cameraMotionControls,
   vfxInspector,
@@ -375,7 +376,7 @@ let drawingController, timelineUI, timelineHost,
   workspaceLayout,
   touchMode,
   touchModifiers,
-  assetLibrary,
+  assetLibrary, projectLibrary,
   raf = 0,
   playStart = 0,
   playTick = 0,
@@ -1160,9 +1161,7 @@ function syncPathTooltip() {
 /** Double-clicking a trail point goes to its frame. */
 function seekMotionPathTick(tick) {
   pause();
-  const rows = editor.timeline, index = rows.findIndex(row => row.start === tick);
-  if (state.settings.timelineMode === "simple" && index >= 0) timelineUI.selectFrame(index);
-  else editor.seek(tick);
+  editor.seek(tick);
 }
 function activeCameraHandle(point) {
   const track = editor.report._styk?.layers?.fixed?.camera;
@@ -1897,7 +1896,7 @@ function updateTitle() {
 }
 /** Auto key belongs to the Advanced timeline: edits on held frames key the playhead instead of the preceding key. */
 function syncAutoKey() {
-  editor.autoKey = Boolean(state.settings.autoKey) && state.settings.timelineMode !== "simple";
+  editor.autoKey = Boolean(state.settings.autoKey);
   for (const button of document.querySelectorAll('[data-action="toggle-auto-key"]')) button.setAttribute("aria-pressed", String(editor.autoKey));
   $("timeline")?.closest(".timeline-panel")?.classList.toggle("auto-keying", editor.autoKey);
 }
@@ -1925,7 +1924,7 @@ function renderLayers() {
 function renderAssets() {
   const figures = editor.report.figure_types;
   assetLibrary?.setVisible(state.activeTab === "assets");
-  assetLibrary?.update(figures, { selectedId: editor.object?.figure_type_id });
+  for (const list of [assetLibrary, projectLibrary]) list?.update(figures, { selectedId: editor.object?.figure_type_id });
   setMarkup($("sample-list"), `<button class="sample-item" data-action="rig-examples"><span data-i18n="app.rigExamples">${messageHTML("app.rigExamples", {})}</span></button>` + (state.samples.length
     ? state.samples
         .map(
@@ -3747,7 +3746,7 @@ const appMenus = createAppMenus({
   getHotkeys: () => hotkeys,
   getCommands: () => commands,
   getToggleStates: () => TOGGLE_STATES,
-  getShell: () => shell,
+  getShell: () => shell, getDocks: () => shellDocks, getActions: () => actions,
   getWorkspaceLayout: () => workspaceLayout,
   getBuilderMode: () => builderMode,
   getDrawingController: () => drawingController,
@@ -3954,40 +3953,26 @@ const actions = {
   play: play,
   "first-frame": () => {
     pause();
-    if (state.settings.timelineMode === "simple")
-      return timelineUI.selectFrame(0);
     editor.seek(0, { evaluate: false });
   },
   // `evaluate: false`: a step of a run of steps in a dense scene (runKeyboardCommand), which shows prepared frames.
-  "previous-frame": ({evaluate = true} = {}) => {
+  "previous-frame": () => {
     pause();
-    if (state.settings.timelineMode === "simple")
-      return timelineUI.selectFrame(Math.max(0, timelineUI.selectedIndex - 1), {evaluate});
     editor.seek(Math.max(0, editor.tick - 1), { evaluate: false });
   },
-  "next-frame": ({evaluate = true} = {}) => {
+  "next-frame": () => {
     pause();
-    if (state.settings.timelineMode === "simple")
-      return timelineUI.selectFrame(
-        Math.min(timelineUI.frameCount - 1, timelineUI.selectedIndex + 1), {evaluate},
-      );
     editor.seek(Math.min(editor.totalTicks - 1, editor.tick + 1), { evaluate: false });
   },
   "last-frame": () => {
     pause();
-    if (state.settings.timelineMode === "simple")
-      return timelineUI.selectFrame(timelineUI.frameCount - 1);
     editor.seek(Math.max(0, editor.totalTicks - 1), { evaluate: false });
   },
   "previous-keyframe": ({evaluate = true} = {}) => { pause(); runTimelineHotkey(timelineUI, 'previous-keyframe', {evaluate}); },
   "next-keyframe": ({evaluate = true} = {}) => { pause(); runTimelineHotkey(timelineUI, 'next-keyframe', {evaluate}); },
   "add-frame": () => addFrameKeepingDrag(() => {
     if(editor.getLayer(editor.activeLayerId)?.drawing)return editor.addDrawingFrame();
-    if(state.settings.timelineMode !== 'simple')
-      return timelineUI.addFrameCell();
-    const result=editor.sheetDuplicateFrameAfter(['scene','camera',...editor.report._styk.layers.order]);
-    timelineUI.revealPlayhead();
-    return result;
+    return timelineUI.addFrameCell();
   }),
   "extend-keyframe": () => {
     pause();finishCurrentEdit();
@@ -3996,7 +3981,7 @@ const actions = {
   },
   "delete-frame": () => {
     pause();
-    return state.settings.timelineMode === "simple"?timelineUI.action("delete"):timelineUI.removeFrames();
+    return timelineUI.removeFrames();
   },
   "add-figure": () => {
     pause();
@@ -4275,7 +4260,6 @@ const actions = {
   // The timeline header's Audio button (the Animation menu's row where the header folds it).
   "toggle-audio": () => $("timeline-audio")?.click(),
   "toggle-auto-key": () => {
-    if (state.settings.timelineMode === "simple") return toast(interfaceText("app.autoKeyWorksInTheAdvancedTimeline"), "app.autoKeyWorksInTheAdvancedTimeline", {});
     editorSettings.commit({ autoKey: !state.settings.autoKey });
     status(state.settings.autoKey ? {messageKey: "app.autoKeyOnEditsAddKeyframesAtThe", messageParams: {}} : {messageKey: "app.autoKeyOff", messageParams: {}});
   },
@@ -4736,7 +4720,6 @@ function hotkeyScopes(event) {
   }
   if (isBuilderContext(state.tool) || builderMode?.active) scopes.push('builder');
   if (event.target.closest?.('.layer-timeline')) scopes.push('timeline');
-  if (state.settings.timelineMode === 'simple') scopes.push('simple');
   return scopes;
 }
 function cancelKeyboardCommand() {
@@ -4842,7 +4825,7 @@ timelineHost = createTimelineHost({
   cancelPolygonDraft, interruptRecovery, cancelWarmPlayback: () => clearTimeout(warmTimer), warmPlayback, scheduleRecovery: (...args) => scheduleRecovery(...args),
   requestRender, queueUI, renderInspector, syncSelectionControls, rangeFrames, selectTrack, previewScrub, scrubStarted, scrubEnded, scrubDear, scrubAudio, stopAudioScrub,
   changeFigureLayer, confirmDiscardFrame: dialogs.confirmDiscardFrame, simpleFrameCount, fail,
-  setTimelineMode: (mode) => editorSettings?.commit({ timelineMode: mode }),
+  commitSettings: (patch) => editorSettings?.commit(patch),
   onMount: (timeline) => { timelineUI = timeline; window.styk.timeline = timeline; },
   propertyControls: () => propertyControls, cameraMotionControls: () => cameraMotionControls, drawing: () => drawingController,
   builder: () => builderMode, sharedClipboard: () => sharedClipboard, thumbnails: () => thumbnailRenderer, localization: () => appLocalization,
@@ -5160,7 +5143,7 @@ editor.addEventListener("change", (e) => {
   ) {
     invalidatePivotHandleTopology();
     canvasHandleView.invalidate({document: kind === "document"});
-    assetLibrary?.invalidate();
+    assetLibrary?.invalidate(); projectLibrary?.assets.invalidate();
   }
   if (["edit", "history", "document", "frame-draft"].includes(kind))
     for (const job of exportJobs) if (!job.resting) job.controller.abort();
@@ -5411,6 +5394,7 @@ async function init() {
       if (patch.playbackQuality !== undefined && state.playing) selectPlaybackQuality();
       if (patch.hotkeys) { hotkeys.setBindings(next.hotkeys); refreshHotkeyHints(hotkeys); }
       onionController.sync();
+      if (patch.timelineRowHeight !== undefined) timelineUI?.resize?.();
       syncAutoKey();
       if (patch.motionPathRange !== undefined || patch.motionPathAllTargets !== undefined) trails.clear();
       state.handles = drawingController?.active ? false : next.showHandles;
@@ -5533,7 +5517,7 @@ async function init() {
   appendLocalized(document.body, shellAnnouncer);
   const announceShell = (text) => { shellAnnouncer.textContent = text; };
   const shellKeyboard = createDockKeyboard({ host: shell, announce: announceShell });
-  installDockTabs({ host: shell, openMenu: (items, at, options) => showCommandMenu(items, at, options), announce: announceShell });
+  shellDocks = installDockTabs({ host: shell, openMenu: (items, at, options) => showCommandMenu(items, at, options), announce: announceShell });
   // View › Layout… and Ctrl+Alt+L: under the View menu, or the mark where the menubar folds into it.
   const layoutPopover = createLayoutPopover({
     host: shell, overlays, icon: (name) => icon(name), t: kitT,
@@ -5623,24 +5607,24 @@ async function init() {
   vfxGizmos=new VfxGizmos({canvas:overlay,inspector:vfxInspector,editor,pickNativeHandle:event=>pick(worldPoint(event)),getOptions:()=>({report:editor.report,frame:currentFrame({shot:true}),geometry:state.playing?null:editor.geometry,view:state.view,cameraEnabled:state.playing||state.previewing,playing:state.playing,vfxEnabled:state.vfxEnabled,resources}),onChange:()=>{queueUI();requestRender();},onError:fail});
   window.styk.vfxGizmos=vfxGizmos;
   $('vfx-preview').addEventListener('click',()=>{finishCurrentEdit();pause();state.vfxEnabled=!state.vfxEnabled;playback.setVfxEnabled(state.vfxEnabled);state.playbackPacket=null;syncStageHead();requestRender();queueUI();});
-  assetLibrary = new AssetLibrary($("asset-list"), {
-    onAdd: (id) => {
-      pause();
-      if (builderMode?.active) return toast(interfaceText("app.finishTheFigureOrReturnToAnimateTo2"), "app.finishTheFigureOrReturnToAnimateTo2", {});
-      if (rangeFrames()) editor.addFigureInFrames(id, rangeFrames());
-      else editor.addFigure(id);
-      $("insert-dialog").close();
-      setTool("select");
-    },
-    onError: fail,
-  });
+  const addProjectFigure = (id) => {
+    pause();
+    if (builderMode?.active) return toast(interfaceText("app.finishTheFigureOrReturnToAnimateTo2"), "app.finishTheFigureOrReturnToAnimateTo2", {});
+    if (rangeFrames()) editor.addFigureInFrames(id, rangeFrames());
+    else editor.addFigure(id);
+    if ($("insert-dialog").open) $("insert-dialog").close();
+    setTool("select");
+  };
+  assetLibrary = new AssetLibrary($("asset-list"), { onAdd: addProjectFigure, onError: fail });
   window.styk.assets = assetLibrary;
   // The desktop app keeps the library in its Documents folder; in a browser it lives in that browser's own storage.
   window.styk.library = new UserLibrary({editor, desktop: desktop ?? createBrowserLibraryApi({library: new LocalLibrary(),
     community: new CommunityLibrary({downloads: new DownloadLedger(localStorageLedgerStorage())})}), exporter:documentExporter, importer, pause, finishEdit:finishCurrentEdit, setTool, vfxInspector, hotkeys,
     activate: id => shell.showPanel(id, {focus: false}), playheadHeld: () => state.scrubbing,
     openProject: guarded(file => importFiles([file]))});
-  shell.define({id: 'library', root: () => $('user-library'), onVisibility: visible => window.styk.library.panelVisible(visible)});
+  projectLibrary = installProjectLibrary(window.styk.library, {onAdd: addProjectFigure, onError: fail,
+    view: {get: () => state.settings.libraryView, set: libraryView => editorSettings.commit({libraryView})}});
+  shell.define({id: 'library', root: () => $('user-library'), onVisibility: visible => { window.styk.library.panelVisible(visible); renderAssets(); }});
   const libraryInsert = (asset, point) =>
     builderMode?.active ? toast(interfaceText("app.finishTheFigureOrReturnToAnimateTo2"), "app.finishTheFigureOrReturnToAnimateTo2", {}) : window.styk.library.insert(asset, point);
   installLibraryDrop(viewport, {position: worldPoint, insert: libraryInsert, onError: fail});

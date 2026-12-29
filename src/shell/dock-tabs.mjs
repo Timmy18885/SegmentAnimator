@@ -21,7 +21,8 @@ import {localizedAttribute, localizedText, clearTranslation, appendLocalized, co
  * Every change runs the dock host's workspace API, so a drag, a menu, the
  * Layout popover and the keyboard move (dock-keyboard.mjs) agree.
  */
-import {STAGE, findPanel, movePanel, moveGroup} from './dock-model.mjs';
+import {STAGE, TOOL_SIDES, findPanel, movePanel, moveGroup} from './dock-model.mjs';
+import {HEADER} from './dock-solve.mjs';
 
 const SLOP = 4;
 const EDGE = 16;
@@ -41,15 +42,16 @@ export function groupHeaderAt(event) {
   if (island.matches('.shell-strip')) return {element: island, group: island.dataset.group};
   if (island.matches('.shell-placed')) return target.closest('.timeline-toolbar') ? {element: target.closest('.timeline-toolbar'), group: island.dataset.group} : null;
   const top = island.getBoundingClientRect().top;
-  return event.clientY - top <= 40 ? {element: island.querySelector(':scope > .shell-tabs') ?? island, group: island.dataset.group} : null;
+  return event.clientY - top <= HEADER ? {element: island.querySelector(':scope > .shell-tabs') ?? island, group: island.dataset.group} : null;
 }
 const LABEL_KEYS = Object.freeze({
   tab: 'dockTabs.addAsATab', float: 'dockTabs.floatHere',
   'split-left': 'dockTabs.splitLeft', 'split-right': 'dockTabs.splitRight', 'split-top': 'dockTabs.splitAbove', 'split-bottom': 'dockTabs.splitBelow',
   'stage-left': 'dockTabs.dockLeft', 'stage-right': 'dockTabs.dockRight', 'stage-top': 'dockTabs.dockAbove', 'stage-bottom': 'dockTabs.dockBelow',
   'edge-left': 'dockTabs.dockLeftEdge', 'edge-right': 'dockTabs.dockRightEdge', 'edge-top': 'dockTabs.dockTopEdge', 'edge-bottom': 'dockTabs.dockBottomEdge',
-  'rail-left': 'dockTabs.moveToolsLeft', 'rail-right': 'dockTabs.moveToolsRight',
+  'rail-left': 'dockTabs.moveToolsLeft', 'rail-right': 'dockTabs.moveToolsRight', 'rail-top': 'dockTabs.moveToolsTop', 'rail-bottom': 'dockTabs.moveToolsBottom',
 });
+const ARROW_SIDES = Object.freeze({ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom'});
 export const zoneLabelKey = zone => LABEL_KEYS[zone.kind === 'split' ? `${zone.target === STAGE ? 'stage' : 'split'}-${zone.side}` : zone.kind === 'edge' ? `edge-${zone.side}` : zone.kind];
 
 const inside = (rect, x, y) => rect && rect.width > 0 && rect.height > 0 && x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
@@ -139,13 +141,14 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
   const floatOf = id => host.solution?.floats.find(float => float.tabs.includes(id)) ?? null;
   /** The panel's menu: the places it may go from where it is, its group's collapse, close. */
   function menuItems(id) {
-    if (id === 'tools') return ['left', 'right'].map(side => ({label: interfaceText(LABEL_KEYS[`rail-${side}`]), labelKey: LABEL_KEYS[`rail-${side}`],
-      icon: `panel-${side}`, run: () => { workspace.setRail(side); announce(interfaceText(LABEL_KEYS[`rail-${side}`])); }}));
+    if (id === 'tools') return TOOL_SIDES.map(side => ({label: interfaceText(LABEL_KEYS[`rail-${side}`]), labelKey: LABEL_KEYS[`rail-${side}`],
+      icon: `panel-${side}`, checked: host.solution?.layout?.tools === side, run: () => { workspace.setRail(side); announce(interfaceText(LABEL_KEYS[`rail-${side}`])); }}));
     const group = groupOf(id), float = floatOf(id);
     const items = [];
     const dock = (side, labelKey, glyph) => ({label: interfaceText(labelKey), labelKey, icon: glyph, run: () => moveTo(id, {kind: 'split', target: STAGE, side})});
     if (!(group?.side === 'left' && group.state === 'docked')) items.push(dock('left', 'dockTabs.dockLeft', 'panel-left'));
     if (!(group?.side === 'right' && group.state === 'docked')) items.push(dock('right', 'dockTabs.dockRight', 'panel-right'));
+    if (!(group?.side === 'top' && group.state === 'docked')) items.push(dock('top', 'dockTabs.dockAbove', 'panel-top'));
     if (!(group?.side === 'bottom' && group.state === 'docked')) items.push(dock('bottom', 'dockTabs.dockBelow', 'panel-bottom'));
     if (!float) items.push({label: interfaceText('dockTabs.float'), labelKey: 'dockTabs.float', icon: 'layout', run: () => { workspace.float(id); announce(interfaceText('dockTabs.floatingPanel', {title: titleMessage(id)})); }});
     else items.push({label: interfaceText('dockTabs.dockBack'), labelKey: 'dockTabs.dockBack', icon: 'panel-right', run: () => workspace.dockFloat(float.id)});
@@ -188,9 +191,9 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
   doc.addEventListener('keydown', event => {
     const handle = event.target.closest?.(`${PANEL_HANDLE}, .shell-rail-handle`);
     if (!handle || !workspaceElement.contains(handle) && !handle.closest('.shell-sheet')) return;
-    if (handle === railHandle && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    if (handle === railHandle && ARROW_SIDES[event.key]) {
       event.preventDefault(); event.stopPropagation();
-      const side = event.key === 'ArrowLeft' ? 'left' : 'right';
+      const side = ARROW_SIDES[event.key];
       workspace.setRail(side); announce(interfaceText(LABEL_KEYS[`rail-${side}`]));
       return;
     }
@@ -254,7 +257,9 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
     const {x, y} = toApp(cx, cy);
     if (drag.source.panel === 'tools') {
       if (!inside(s.stage, x, y)) return null;
-      return {kind: x < s.stage.x + s.stage.width / 2 ? 'rail-left' : 'rail-right'};
+      // The nearest edge of the canvas.
+      const v = s.viewport, away = {left: x - v.x, right: v.x + v.width - x, top: y - v.y, bottom: v.y + v.height - y};
+      return {kind: `rail-${TOOL_SIDES.reduce((near, side) => (away[side] < away[near] ? side : near))}`};
     }
     const own = drag.source.group;
     const ownPanel = drag.source.panel ? findPanel(s.layout, drag.source.panel) : null;
@@ -271,7 +276,7 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
     for (const float of [...s.floats].reverse()) {
       if (!inside(float.rect, x, y)) continue;
       if (float.group === own || float.group === alone) return {kind: 'float'};
-      const inHead = y <= float.rect.y + 40;
+      const inHead = y <= float.rect.y + HEADER;
       const ins = inHead ? insertion(float.group, cx) : {index: undefined, at: null};
       return {kind: 'tab', group: float.group, index: ins.index, at: ins.at, bar: inHead};
     }
@@ -279,7 +284,7 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
       if (!inside(group.rect, x, y)) continue;
       const self = group.id === own || group.id === alone;
       if (group.state !== 'docked') return self ? {kind: 'float'} : {kind: 'tab', group: group.id};
-      if (y <= group.rect.y + 40 && !self) {
+      if (y <= group.rect.y + HEADER && !self) {
         const ins = group.timeline ? {index: undefined, at: null} : insertion(group.id, cx);
         return {kind: 'tab', group: group.id, index: ins.index, at: ins.at, bar: !group.timeline};
       }
@@ -312,9 +317,10 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
     drag.target = target;
     if (!target) { zone.hidden = true; return; }
     let rect;
-    if (target.kind === 'rail-left' || target.kind === 'rail-right') {
-      const left = target.kind === 'rail-left';
-      rect = {x: left ? s.viewport.x + 12 : s.viewport.x + s.viewport.width - s.rail.width - 12, y: s.viewport.y + 12, width: s.rail.width, height: Math.max(0, s.viewport.height - 24)};
+    if (target.kind.startsWith('rail-')) {
+      const side = target.kind.slice(5), v = s.viewport, size = Math.min(s.rail.rect.width, s.rail.rect.height);
+      rect = side === 'left' || side === 'right' ? {x: side === 'left' ? v.x : v.x + v.width - size, y: v.y, width: size, height: v.height}
+        : {x: v.x, y: side === 'top' ? v.y : v.y + v.height - size, width: v.width, height: size};
     } else if (target.kind === 'float') {
       rect = target.rect.app;
       // A float being moved follows the pointer itself; its zone is the float.
@@ -402,7 +408,7 @@ export function installDockTabs({host, document: doc = globalThis.document, wind
     suppressClick = true;
     win.setTimeout(() => { suppressClick = false; }, 0);
     if (!commit || !target) { if (!commit) announce(interfaceText('dockTabs.moveCancelled')); return; }
-    if (target.kind === 'rail-left' || target.kind === 'rail-right') {
+    if (target.kind.startsWith('rail-')) {
       const side = target.kind.slice(5);
       workspace.setRail(side);
       announce(interfaceText(LABEL_KEYS[target.kind]));

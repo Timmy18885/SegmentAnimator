@@ -2,14 +2,14 @@ import {messageTuple, localizedText} from './localization-bindings.mjs';
 import {t as interfaceText, messageText as sayTimeline} from './localization.mjs';
 
 /**
- * The timeline island's host (architecture.md §3.14): mounts the Simple or
- * Advanced timeline into #timeline with the app's callbacks and the shared
+ * The timeline island's host (architecture.md §3.14): mounts the
+ * timeline into #timeline with the app's callbacks and the shared
  * header (timeline-header.mjs: its three clusters, Timeline ⋯, Go to frame
- * and the ruler's tools), wires the header's own controls (the mode switch
- * #timeline-workflow, the frame rate #fps and the zoom #timeline-zoom), and
+ * and the ruler's tools), wires the header's own controls (the
+ * frame rate #fps and the zoom #timeline-zoom), and
  * writes what the header shows: the transport's readouts (#time-display, the
  * hidden #timeline-summary and #frame-badge, #fps), the play button's state,
- * Loop, Edit together (#range-edit) and which mode is pressed. Those writes
+ * Loop and Edit together (#range-edit). Those writes
  * go through ui/dom-write.mjs: during playback the readout changes (5 Hz,
  * through the app's transport surface) and nothing else in the header does.
  *
@@ -48,6 +48,7 @@ export function createTimelineHost(ctx) {
     get timeline() { return timeline; },
     goToFrame: (number) => goToFrame(number),
     setPlaybackRange,
+    setRowHeight: (value) => ctx.commitSettings({timelineRowHeight: value}),
   });
 
   // Playback limits belong to the document's timeline session, independently
@@ -86,11 +87,6 @@ export function createTimelineHost(ctx) {
     $(id).addEventListener("focusin", ctx.cancelPolygonDraft);
     $(id).addEventListener("pointerdown", ctx.cancelPolygonDraft, true);
   }
-  $("timeline-workflow").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-timeline-mode]");
-    if (button) ctx.setTimelineMode(button.dataset.timelineMode);
-  });
-
   const renderThumbnail = (index, canvas, options) =>
     ctx.thumbnails().renderThumbnail(index, canvas, {
       ...options,
@@ -285,7 +281,6 @@ export function createTimelineHost(ctx) {
 
   /** Which of Simple and Advanced is pressed. */
   function syncMode() {
-    document.querySelectorAll('[data-timeline-mode]').forEach(button=>setAttr(button,'aria-pressed',String(button.dataset.timelineMode===state.settings.timelineMode)));
   }
 
   return {

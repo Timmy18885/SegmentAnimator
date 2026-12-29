@@ -27,8 +27,8 @@ import {STAGE, walk} from './dock-model.mjs';
 import {SHELL_METRICS, TIER_THRESHOLDS, chromeFor, fitZoom, resolveTiers, stageInsetsFor, timelineDefaultHeight, timelineHeightFor} from './layout-solver.mjs';
 
 /** A strip's width beside the stage, and a folded group's header height above or below it. */
-export const STRIP = 40;
-export const HEADER = 40;
+export const STRIP = 32;
+export const HEADER = 32;
 /** Side panels' height limits in a column (they keep their tab row and a few rows of controls). */
 const SIDE_MIN_HEIGHT = 160, SIDE_PREF_HEIGHT = 320;
 /** The timeline's width limits beside the stage (its layer names and a few frames). */
@@ -56,7 +56,7 @@ const rect = (x, y, width, height) => ({x, y, width: Math.max(0, width), height:
  * timelineRows, messageSlot, rects, zoom) and the arrangement's geometry:
  *   groups     [{id, state: docked|strip|header, rect, tabs, active, axis, side, timeline}]
  *   dividers   [{key, path, a, b, axis, rect, now, min, max, kinds}]
- *   floats     [{id, rect, collapsed, tabs, active}]
+ *   floats     [{id, rect, collapsed, pinned, tabs, active}]
  *   sheet      panel ids folded into the band's sheet
  *   panels     {[id]: {presentation, group, active, visible}}
  * Every rect is in the #app box's coordinates.
@@ -105,7 +105,7 @@ export function solveDock(layout, env = {}) {
     const min = Math.max(0, ...parts.map(part => part.min));
     const max = Math.max(min, Math.min(...parts.map(part => part.max)));
     // A group with tabs keeps its tab row on top of its panel.
-    const header = axis === 'column' && !isTimeline(group) ? 40 : 0;
+    const header = axis === 'column' && !isTimeline(group) ? HEADER : 0;
     const pref = Math.max(0, ...parts.map(part => part.pref));
     return {min: min + (ids.includes('timeline') && !isTimeline(group) ? header : 0), pref, max};
   }
@@ -313,14 +313,15 @@ export function solveDock(layout, env = {}) {
   const railCompact = !touch && Boolean(across.compactRail || down.compactRail || chrome.name === 'compact');
   const railColumns = env.railColumns === 2 ? 2 : 1, railBase = touch ? touch.rail : railCompact ? metrics.rail.compact : metrics.rail.width;
   const railWidth = Math.min(railColumns === 2 ? 2 * railBase - 8 : railBase, width);
-  const railLeft = layout.tools !== 'right';
   const railMargin = touch?.railMargin ?? metrics.rail.margin ?? 0;
-  const railHorizontal = Boolean(touch && env.touch.orient === 'portrait' && touch.portraitRail === 'horizontal');
+  // An upright phone keeps its tools along the bottom; everywhere else they take the edge the person chose.
+  const railBottom = Boolean(touch && env.touch.orient === 'portrait' && touch.portraitRail === 'horizontal');
+  const railSide = railBottom ? 'bottom' : touch && layout.tools !== 'right' ? 'left' : layout.tools ?? 'left';
+  const railHorizontal = railSide === 'top' || railSide === 'bottom';
   const railRect = railHorizontal
-    ? rect(viewport.x + railMargin, viewport.y + viewport.height - railMargin - railBase, Math.max(0, viewport.width - 2 * railMargin), railBase)
-    : rect(railLeft ? viewport.x + railMargin : viewport.x + viewport.width - railMargin - railWidth, viewport.y + railMargin, railWidth, Math.max(0, viewport.height - 2 * railMargin));
+    ? rect(viewport.x + railMargin, railSide === 'top' ? viewport.y + railMargin : viewport.y + viewport.height - railMargin - railBase, Math.max(0, viewport.width - 2 * railMargin), railBase)
+    : rect(railSide === 'left' ? viewport.x + railMargin : viewport.x + viewport.width - railMargin - railWidth, viewport.y + railMargin, railWidth, Math.max(0, viewport.height - 2 * railMargin));
   const stageInsets = stageInsetsFor(width, height, {tier, metrics});
-  const railSide = railHorizontal ? 'bottom' : railLeft ? 'left' : 'right';
   stageInsets[railSide] = Math.max(stageInsets[railSide], (railHorizontal ? railBase : railWidth) + railMargin + 8);
   const message = metrics.message, endWidth = env.endWidth ?? message.end;
   const messageSlot = {width: Math.max(0, across.message === 'inset' ? stage.width - 2 * message.inset : stage.width - 2 * (endWidth + message.gap))};
@@ -376,12 +377,13 @@ export function solveDock(layout, env = {}) {
     const active = ids.includes(float.group.active) ? float.group.active : ids[0];
     if (floatSheet) { sheet.push(...ids); present(ids, 'sheet', float.group.id, active); continue; }
     const collapsed = Boolean(float.group.collapsed);
-    const w = clamp(float.rect.w, Math.min(FLOAT_MIN.w, width), Math.max(FLOAT_MIN.w, width - 2 * padEnd));
+    // A folded float is its panels' icons in a row.
+    const w = collapsed ? 16 + 32 * ids.length : clamp(float.rect.w, Math.min(FLOAT_MIN.w, width), Math.max(FLOAT_MIN.w, width - 2 * padEnd));
     const fullHeight = clamp(float.rect.h, Math.min(FLOAT_MIN.h, workspaceHeight), Math.max(FLOAT_MIN.h, workspaceHeight - 2 * padTop));
     const h = collapsed ? HEADER : fullHeight;
     const x = clamp(float.rect.x, Math.min(0, FLOAT_KEEP - w), width - FLOAT_KEEP);
     const y = clamp(top + float.rect.y, top, top + workspaceHeight - HEADER);
-    floats.push({id: float.id, group: float.group.id, rect: rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)), collapsed, tabs: ids, active});
+    floats.push({id: float.id, group: float.group.id, rect: rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)), collapsed, pinned: Boolean(float.pinned), tabs: ids, active});
     present(ids, 'float', float.group.id, active);
     if (collapsed) for (const id of ids) panels[id].visible = false;
   }
@@ -389,7 +391,7 @@ export function solveDock(layout, env = {}) {
 
   const timelineGroup = outGroups.find(group => group.tabs.includes('timeline') && group.state === 'docked' && group.active === 'timeline');
   const timelineFloat = floats.find(float => float.active === 'timeline' && !float.collapsed);
-  const timelineBox = timelineGroup ? {height: timelineGroup.rect.height - (timelineGroup.timeline ? 0 : 40)} : timelineFloat ? {height: timelineFloat.rect.height - 40} : null;
+  const timelineBox = timelineGroup ? {height: timelineGroup.rect.height - (timelineGroup.timeline ? 0 : HEADER)} : timelineFloat ? {height: timelineFloat.rect.height - HEADER} : null;
   const bodyRows = size => {
     const rows = down.timeline ?? metrics.height.tall.timeline;
     const body = size - t.header - rows.ruler;
@@ -398,7 +400,7 @@ export function solveDock(layout, env = {}) {
   };
   const solution = {
     mode: env.mode, tier, height: heightTier, chrome: chrome.name, padTop, band: bandFolds, touch: touch ? env.touch.form : null,
-    rail: {side: railLeft ? 'left' : 'right', orientation: railHorizontal ? 'horizontal' : 'vertical', compact: railCompact,
+    rail: {side: railBottom ? 'left' : railSide, orientation: railHorizontal ? 'horizontal' : 'vertical', compact: railCompact,
       columns: railHorizontal ? 1 : railColumns, width: railHorizontal ? railRect.width : railWidth, rect: railRect},
     inner, gaps: {x: gapX, y: gapY}, stage, stageHead, viewport, stageInsets,
     timelineRows: timelineBox ? bodyRows(timelineBox.height) : {pinned: 0, content: 0},

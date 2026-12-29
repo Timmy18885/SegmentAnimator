@@ -37,9 +37,8 @@
  *
  * The bottom dock is the timeline's region: its default height, its row
  * minimum and `timelineRows` follow SHELL_METRICS.timeline whichever panels
- * are docked there. The default gives at least today's layer capacity:
- * Camera and Scene as two 24px pinned rows, then 4½ content slots in windows
- * taller than 800px, 4 from 600px and 3 below (experience §1.9).
+ * are docked there. The default: Camera and Scene as two 26px pinned rows, then
+ * 5½ content slots in windows taller than 800px, 4 from 600px and 3 below.
  */
 import {PANEL_CATALOG, panelInMode} from './panel-registry.mjs';
 import {normalizeLayout, normalizeMode, solvableArrangement} from './layout-schema.mjs';
@@ -73,37 +72,36 @@ export const BAND_FOLDS = Object.freeze(['state', 'tight', 'name', 'name8', 'sav
  * `width` rows are keyed by width tier, `height` rows by height tier.
  */
 export const SHELL_METRICS = deepFreeze({
-  // The roomy chrome of windows at least 801px tall: a 52px band, 8px of the field above the islands and a 44px
-  // stage header. Shorter windows get the compact chrome (`chrome.compact`), which gives the room to the stage.
-  band: 52,
-  chrome: {roomy: 801, padTop: 8, compact: {band: 44, stageHead: 40, padTop: 6}},
+  // The classic chrome: a 38px band with the menus, then the panels edge to edge with a 1px seam between them.
+  // Windows under 801px tall get the compact chrome (`chrome.compact`), which gives the room to the stage.
+  band: 38,
+  chrome: {roomy: 801, padTop: 0, compact: {band: 36, stageHead: 32, padTop: 0}},
   bandMargin: 24,
-  gutter: 6,
-  strip: 40,
+  gutter: 1,
+  strip: 32,
   // The smallest island of a side (or of the bottom) that stacks two islands, along the split.
   islandMin: 120,
   // #viewport: the stage island below its header row.
   stageMin: {width: 360, height: 200},
-  stageHead: 44,
-  // The tools float beside the canvas: a 52px bar (40px tools and 6px of padding) 12px inside the stage's
-  // #viewport, on its left by default; the artboard keeps clear of it at fit. 44px (32px tools) at the minimal
-  // width, the low height tier and in the compact chrome.
-  rail: {width: 52, compact: 44, margin: 12},
+  stageHead: 32,
+  // The tools are a bar along an edge of the stage's #viewport, its left by default: 40px (32px tools), 34px (26px
+  // tools) at the minimal width, the low height tier and in the compact chrome. The artboard keeps clear of it at fit.
+  rail: {width: 40, compact: 34, margin: 0},
   width: {
-    wide: {padEnd: 8, columnGap: 8, inset: 28, dock: {left: 232, right: 320}},
-    regular: {padEnd: 8, columnGap: 8, inset: 28, dock: {left: 232, right: 296}},
-    narrow: {padEnd: 8, columnGap: 8, inset: 20, dock: {left: 232, right: 256}},
-    compact: {padEnd: 8, columnGap: 0, inset: 20, dock: {left: 232, right: 256}, message: 'inset',
+    wide: {padEnd: 0, columnGap: 1, inset: 28, dock: {left: 232, right: 320}},
+    regular: {padEnd: 0, columnGap: 1, inset: 28, dock: {left: 232, right: 296}},
+    narrow: {padEnd: 0, columnGap: 1, inset: 20, dock: {left: 232, right: 256}},
+    compact: {padEnd: 0, columnGap: 0, inset: 20, dock: {left: 232, right: 256}, message: 'inset',
       fold: {left: 'strip', right: 'sheet', float: 'sheet'}},
-    minimal: {padEnd: 4, columnGap: 0, inset: 10, dock: {left: 232, right: 256}, message: 'inset', compactRail: true,
+    minimal: {padEnd: 0, columnGap: 0, inset: 10, dock: {left: 232, right: 256}, message: 'inset', compactRail: true,
       fold: {left: 'strip', right: 'sheet', float: 'sheet'}},
   },
   // The timeline's ruler and content rows per height tier. The short tier caps a
   // stored height at the default (the "short timeline").
   height: {
-    tall: {padBottom: 8, rowGap: 6, timeline: {ruler: 32, row: 32}},
-    short: {padBottom: 8, rowGap: 6, timeline: {ruler: 24, row: 28, capAtDefault: true}},
-    low: {padBottom: 4, rowGap: 4, timeline: {ruler: 24, row: 28}, compactRail: true, fold: {bottom: 'strip'}},
+    tall: {padBottom: 0, rowGap: 1, timeline: {ruler: 36, row: 40}},
+    short: {padBottom: 0, rowGap: 1, timeline: {ruler: 26, row: 34, capAtDefault: true}},
+    low: {padBottom: 0, rowGap: 1, timeline: {ruler: 26, row: 34}, compactRail: true, fold: {bottom: 'strip'}},
   },
   // #viewport's vertical insets by window height, [at least H, inset]: they give
   // way before the timeline's rows do. The horizontal inset is the width tier's.
@@ -111,7 +109,7 @@ export const SHELL_METRICS = deepFreeze({
   // Timeline rows: its header, the ruler, Camera and Scene pinned, then content
   // rows. The default content slots by window height, [at least H, slots]; a
   // half slot shows that more rows scroll below. Never fewer than two.
-  timeline: {header: 40, pinnedRow: 24, pinned: 2, minSlots: 2, slots: [[801, 4.5], [600, 4], [0, 3]]},
+  timeline: {header: 32, pinnedRow: 26, pinned: 2, minSlots: 2, slots: [[801, 5.5], [600, 4], [0, 3]]},
   floating: {margin: 8, width: 288, height: 520, minHeight: 240, offset: 16, cascade: 24},
   // The stage header's message slot: centred between the start and the end
   // cluster (view toggles, zoom, Fit), keeping `gap` from the end cluster on
@@ -146,7 +144,7 @@ export const SHELL_METRICS = deepFreeze({
  * #viewport keeps its 360×200 minimum in every layout. Revision 4.1 dropped
  * the 800×600 row: from 801px the inspector stays docked, as today.
  */
-export const STAGE_FLOORS = deepFreeze([[500, 340, 35], [600, 441, 45], [1024, 700, 60], [1280, 720, 65], [1440, 900, 90]]);
+export const STAGE_FLOORS = deepFreeze([[500, 340, 35], [600, 441, 45], [1024, 700, 60], [1280, 720, 65], [1440, 900, 85]]);
 export const stageFloor = (width, height) => STAGE_FLOORS.reduce((floor, [w, h, zoom]) => (width >= w && height >= h ? Math.max(floor, zoom) : floor), 0);
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));

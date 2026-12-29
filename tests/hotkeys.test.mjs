@@ -42,7 +42,7 @@ test('J joins and unjoins once; Shift J controls visibility and old defaults mig
   assert.deepEqual(calls, ['join-figure']);
   const migrated = normalizeHotkeys({'toggle-handles': ['KeyJ']});
   assert.deepEqual(migrated['join-figure'], ['KeyJ']);
-  assert.deepEqual(migrated['toggle-handles'], ['Shift+KeyJ']);
+  assert.deepEqual(migrated['toggle-handles'], ['Mod+KeyP', 'Shift+KeyJ']);
   assert.deepEqual(normalizeHotkeys(migrated), migrated);
   for (const custom of [[], ['KeyQ']])
     assert.deepEqual(normalizeHotkeys({'toggle-handles': custom})['toggle-handles'], custom);
@@ -71,7 +71,7 @@ test('normalization validates modifiers and codes and preserves explicit unassig
 });
 test('preferences round-trip and old preferences receive defaults without losing settings', () => {
   const settings = normalizeEditorSettings({timelineMode:'simple', handleSize:8, hotkeys:{'add-frame':['KeyB'], save:[]}});
-  assert.equal(settings.timelineMode, 'simple'); assert.equal(settings.handleSize, 8);
+  assert.equal(settings.timelineMode, 'advanced', 'the timeline has one mode'); assert.equal(settings.handleSize, 8);
   assert.deepEqual(normalizeEditorSettings(JSON.parse(JSON.stringify(settings))), settings);
   assert.deepEqual(normalizeEditorSettings({locale:'it'}).hotkeys['add-frame'], ['KeyA']);
 });
@@ -202,19 +202,22 @@ test('origin selection settings normalize safely and selection commands can be r
   assert.deepEqual(DEFAULT_HOTKEYS['toggle-range-edit'], []);
 });
 
-test('Ctrl+P, Ctrl+Shift+P and F1 open the command palette without taking a key from another command', () => {
-  assert.deepEqual(DEFAULT_HOTKEYS['command-palette'], ['Mod+KeyP', 'Mod+Shift+KeyP', 'F1']);
+test('Ctrl+Shift+P and F1 open the command palette, and Ctrl+P shows and hides the joints', () => {
+  assert.deepEqual(DEFAULT_HOTKEYS['command-palette'], ['Mod+Shift+KeyP', 'F1']);
   const manager = new HotkeyManager({mac: false});
   for (const scopes of [[], ['canvas', 'hover'], ['timeline'], ['simple'], ['builder'], ['drawing'], ['polygon'], ['library']]) {
-    assert.equal(manager.resolve(key('KeyP', {ctrlKey: true}), scopes)?.id, 'command-palette', `Ctrl+P in ${scopes}`);
+    assert.equal(manager.resolve(key('KeyP', {ctrlKey: true}), scopes)?.id, 'toggle-handles', `Ctrl+P in ${scopes}`);
     assert.equal(manager.resolve(key('KeyP', {ctrlKey: true, shiftKey: true}), scopes)?.id, 'command-palette', `Ctrl+Shift+P in ${scopes}`);
     assert.equal(manager.resolve(key('F1'), scopes)?.id, 'command-palette', `F1 in ${scopes}`);
     assert.equal(manager.resolve(key('KeyP'), scopes)?.id, 'tool-pose', `P alone is still the Pose tool in ${scopes}`);
   }
-  assert.equal(new HotkeyManager({mac: true}).resolve(key('KeyP', {metaKey: true}))?.id, 'command-palette', 'Command+P on macOS');
-  // A person's own binding wins: the palette keeps its other keys.
+  assert.equal(new HotkeyManager({mac: true}).resolve(key('KeyP', {metaKey: true}))?.id, 'toggle-handles', 'Command+P on macOS');
+  // A person's own binding wins: the joints keep their other key.
   const custom = normalizeHotkeys({save: ['Mod+KeyP']}, false);
-  assert.deepEqual([custom.save, custom['command-palette']], [['Mod+KeyP'], ['Mod+Shift+KeyP', 'F1']]);
+  assert.deepEqual([custom.save, custom['toggle-handles']], [['Mod+KeyP'], ['Shift+KeyJ']]);
+  // Preferences saved while Ctrl+P was the palette's follow the change; the person's own keys stay.
+  const saved = normalizeHotkeys({'command-palette': ['Mod+KeyP', 'Mod+Shift+KeyP', 'F1'], 'toggle-handles': ['Shift+KeyJ']}, false);
+  assert.deepEqual([saved['command-palette'], saved['toggle-handles']], [['Mod+Shift+KeyP', 'F1'], ['Mod+KeyP', 'Shift+KeyJ']]);
 });
 
 test('the shell keys reach their commands in every scope without taking another key', () => {

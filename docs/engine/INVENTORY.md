@@ -17,9 +17,9 @@ the old module is deleted; **stays** not engine logic. Shares are of the engine 
 | `styk-engine` | 24 | 28 KiB | 6 | 0 | 0 | 0 | 18 | 63 % | 0 % | 63 % |
 | `styk-eval` | 80 | 327 KiB | 10 | 32 | 2 | 2 | 34 | 31 % | 56 % | 17 % |
 | `styk-export` | 16 | 80 KiB | 10 | 2 | 0 | 0 | 4 | 0 % | 6 % | 0 % |
-| `styk-formats` | 54 | 691 KiB | 20 | 6 | 1 | 22 | 5 | 70 % | 6 % | 7 % |
+| `styk-formats` | 54 | 692 KiB | 20 | 6 | 1 | 22 | 5 | 70 % | 6 % | 7 % |
 | `styk-render` | 51 | 76 KiB | 4 | 1 | 0 | 0 | 46 | 35 % | 29 % | 35 % |
-| **Total** | 357 | 2005 KiB | 82 | 60 | 13 | 28 | 174 | 54 % | 17 % | 27 % |
+| **Total** | 357 | 2006 KiB | 82 | 60 | 13 | 28 | 174 | 54 % | 17 % | 27 % |
 
 ## Engine modules
 
@@ -559,6 +559,7 @@ Interface: stays in JS.
 | `src/library-drag.mjs` |  | stays |  |
 | `src/library-hover-preview.mjs` |  | stays |  |
 | `src/library-matte.mjs` |  | stays |  |
+| `src/library-project.mjs` |  | stays |  |
 | `src/localization-bindings.mjs` |  | stays |  |
 | `src/localization.mjs` |  | stays |  |
 | `src/localized-error.mjs` |  | stays |  |
@@ -572,7 +573,6 @@ Interface: stays in JS.
 | `src/onion-frame-field.mjs` |  | stays |  |
 | `src/onion-range-drag.mjs` |  | stays |  |
 | `src/onion-range.mjs` |  | stays | the range the controls show and the counts the onion request carries (the plan is styk-edit onion_skins.rs) |
-| `src/onion-timeline-range.mjs` |  | stays |  |
 | `src/pen-input.mjs` |  | stays |  |
 | `src/pivot/read-view.mjs` |  | stays | What the interface reads of stored data without evaluating it: colours, the static flag, the shortest turn, the timeline index. |
 | `src/project-tabs-host.mjs` |  | stays |  |
@@ -592,6 +592,7 @@ Interface: stays in JS.
 | `src/shell/dock-tabs.mjs` |  | stays |  |
 | `src/shell/dock-utils.mjs` |  | stays | shared pure layout/JSON/mode/name utilities for shell layout modules |
 | `src/shell/dock-workspaces.mjs` |  | stays |  |
+| `src/shell/island-tools.mjs` |  | stays |  |
 | `src/shell/layout-popover.mjs` |  | stays |  |
 | `src/shell/layout-schema.mjs` |  | stays |  |
 | `src/shell/layout-solver.mjs` |  | stays |  |
@@ -620,10 +621,12 @@ Interface: stays in JS.
 | `src/timeline-layer-folders.mjs` |  | stays |  |
 | `src/timeline-layer-view.mjs` |  | stays |  |
 | `src/timeline-layers-popover.mjs` |  | stays |  |
+| `src/timeline-marks.mjs` |  | stays |  |
 | `src/timeline-menu.mjs` |  | stays |  |
 | `src/timeline-navigation.mjs` |  | stays |  |
 | `src/timeline-organization.mjs` |  | stays |  |
 | `src/timeline-rows.mjs` |  | stays |  |
+| `src/timeline-size-controls.mjs` |  | stays |  |
 | `src/timeline.mjs` |  | removed | deleted: an alias of layer-timeline.mjs that only tests imported (83 bytes) |
 | `src/touch/canvas-touch.mjs` |  | stays |  |
 | `src/touch/long-press.mjs` |  | stays |  |
@@ -680,6 +683,7 @@ Interface: stays in JS.
 | `src/vfx-preset-ui.mjs` |  | stays |  |
 | `src/vfx-style-picker.mjs` |  | stays | The VFX panel's visual picker of a look or a style: rendered stills of each option |
 | `src/web-support.js` |  | stays |  |
+| `src/window-menu.mjs` |  | stays |  |
 
 ## Application services
 

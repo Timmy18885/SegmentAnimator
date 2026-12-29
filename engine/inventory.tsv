@@ -335,6 +335,7 @@ src/library-drag.mjs	ui	-	stays
 src/library-files.mjs	platform	-	stays	file, storage and network services
 src/library-hover-preview.mjs	ui	-	stays	
 src/library-matte.mjs	ui	-	stays	
+src/library-project.mjs	ui	-	stays	
 src/library-preview-core.mjs	engine	styk-engine::thumbnails	removed	removed; the preview timeline and fitted bounds are styk_engine::thumbnails::library, the matte choice is src/library-matte.mjs
 src/library-preview-worker.mjs	engine	styk-engine::thumbnails	removed	removed; the engine's preview worker (src/engine/engine-preview-worker.mjs) draws posters and hover animations
 src/localization-bindings.mjs	ui	-	stays	
@@ -377,7 +378,6 @@ src/onion-range-drag.mjs	ui	-	stays
 src/onion-range.mjs	ui	-	stays	the range the controls show and the counts the onion request carries (the plan is styk-edit onion_skins.rs)
 src/onion-skin.mjs	engine	styk-edit	removed	deleted: the session plans the onion skins (styk-edit onion_skins.rs) and the stage draws them; the drawing cels' prefetch moved to src/drawing-cel-prefetch.mjs (19636 bytes)
 src/onion-surface-cache.mjs	engine	styk-render	removed	deleted with the JavaScript renderer: the engine stage and playback draw and prepare every frame
-src/onion-timeline-range.mjs	ui	-	stays	
 src/paint.mjs	engine	styk-eval	partial	Rust: segment paints and gradients in draw lists; normalizePaint, segmentPaint, samplePaint, parseColor and hexColor for recolouring (styk-edit/src/recolor.rs); CSS and SVG helpers still JS
 src/parallax-draw.mjs	engine	styk-render	removed	Deleted: nothing in the app draws with the JavaScript painter any more; a click on artwork asks the engine (styk_export::pick), the stage and exports draw with the engine.
 src/pen-input.mjs	ui	-	stays	
@@ -471,6 +471,7 @@ src/sheet-filmstrip.mjs	ui	-	stays
 src/shell/dock-host.mjs	ui	-	stays	
 src/shell/dock-keyboard.mjs	ui	-	stays	
 src/shell/dock-tabs.mjs	ui	-	stays	
+src/shell/island-tools.mjs	ui	-	stays	
 src/shell/layout-popover.mjs	ui	-	stays	
 src/shell/layout-schema.mjs	ui	-	stays	
 src/shell/layout-solver.mjs	ui	-	stays	
@@ -539,10 +540,12 @@ src/timeline-layer-filter.mjs	ui	-	stays
 src/timeline-layer-folders.mjs	ui	-	stays	
 src/timeline-layer-view.mjs	ui	-	stays	
 src/timeline-layers-popover.mjs	ui	-	stays	
+src/timeline-marks.mjs	ui	-	stays	
 src/timeline-menu.mjs	ui	-	stays	
 src/timeline-navigation.mjs	ui	-	stays	
 src/timeline-organization.mjs	ui	-	stays	
 src/timeline-rows.mjs	ui	-	stays	
+src/timeline-size-controls.mjs	ui	-	stays	
 src/timeline.mjs	ui	-	removed	deleted: an alias of layer-timeline.mjs that only tests imported (83 bytes)
 src/topology-history.mjs	engine	styk-edit	removed	Deleted with the editor command bodies: the session records topology entries (styk-edit/src/topology.rs)
 src/touch/canvas-touch.mjs	ui	-	stays	
@@ -636,6 +639,7 @@ src/video-export.mjs	platform	styk-export	js	encoders and sinks (WebCodecs, FFmp
 src/web-library.mjs	platform	-	stays	file, storage and network services
 src/web-offline.mjs	platform	-	stays	file, storage and network services
 src/web-support.js	ui	-	stays	
+src/window-menu.mjs	ui	-	stays	
 src/yield-task.mjs	platform	-	stays	gives the browser its turn between slices of work (scheduler.yield, else a message)
 src/zlib-sync.mjs	engine	styk-drawing	ported	Rust: styk_drawing::zlib deflate and inflate exported via styk-drawing-wasm and delegated automatically when loaded; pure-JS fallback kept only for pre-WASM isolated unit tests
 src/lazy-payload.mjs	ui	-	stays	the editor view's picture fields: a getter that asks the engine for the text on first read (styk_doc::payload names it), and the copies that keep it unread

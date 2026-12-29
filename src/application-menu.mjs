@@ -46,11 +46,13 @@ export function applicationMenuItems(name, editor, desktop) {
       messageTuple(['toggle-motion-paths', 'motion-path', interfaceText("applicationMenu.motionPaths"), "M"], {2: {key: "applicationMenu.motionPaths", params: {}}}),
       messageTuple(['toggle-onion', 'onion', interfaceText("applicationMenu.onionSkin"), "O"], {2: {key: "applicationMenu.onionSkin", params: {}}}),
       messageTuple(['toggle-grid', 'grid', interfaceText("applicationMenu.grid")], {2: {key: "applicationMenu.grid", params: {}}}), null,
-      messageTuple(['scene-settings', 'scene', interfaceText("applicationMenu.sceneProperties")], {2: {key: "applicationMenu.sceneProperties", params: {}}}), null,
+      messageTuple(['scene-settings', 'scene', interfaceText("applicationMenu.sceneProperties")], {2: {key: "applicationMenu.sceneProperties", params: {}}}),
+    ],
+    window: [
       messageTuple(['layout-focus', 'maximize', interfaceText("applicationMenu.focusMode")], {2: {key: "applicationMenu.focusMode", params: {}}}),
       messageTuple(['layout-menu', 'layout', interfaceText("applicationMenu.layout")], {2: {key: "applicationMenu.layout", params: {}}}),
     ],
-    // The Joint menu (data-app-menu="editor"): the selected joint's segment and branch.
+    // Edit › Joint: the selected joint's segment and branch.
     editor: [
       segment('segment-values', 'sliders', interfaceText("applicationMenu.exactValues"), "I"), null,
       segment('split-segment', 'split', interfaceText("applicationMenu.splitSegment")),
@@ -95,7 +97,7 @@ export function applicationMenuItems(name, editor, desktop) {
   return (menus[name] || menus.file).map(item => item && HOTKEY_BY_ID.has(item[0]) ? messageTuple([item[0], item[1], item[2], shortcutLabel(undefined, item[0]), item[4]], tupleMessages(item)) : item);
 }
 /**
- * The mark's menu (the StykAnimate menu, top left): Search commands…, then File, Edit, View, Joint, Animation and
+ * The mark's menu (the StykAnimate menu, top left): Search commands…, then File, Edit, View, Animation, Window and
  * Help as submenus (`menus`), the open projects where the band has no room for them (`projects`, or null) and
  * Settings. Every other command has its home in one of those menus, the band or the canvas, so it is not repeated
  * here. `palette` is the Search commands… row, which the command registry labels.

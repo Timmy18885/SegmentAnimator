@@ -147,7 +147,7 @@ test('On a tablet the inspector docks while the stage keeps 560px, and opens as 
   assert.equal(landscape.touch, 'tablet');
   assert.equal(landscape.regions.right.state, 'docked');
   assert.ok(landscape.stage.width >= 560);
-  const portrait = solve(820, 1104, true);
+  const portrait = solve(810, 1104, true);
   assert.equal(portrait.regions.right.state, 'sheet');
   assert.ok(portrait.stage.width >= 560);
 });

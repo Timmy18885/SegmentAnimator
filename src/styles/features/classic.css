@@ -1,0 +1,89 @@
+/* The classic window: flat grey panels set edge to edge with a 1px seam, square
+ * corners, tabs that sit on their panel, tools in a bar along the canvas and
+ * the menus in the window's top row, like the editors SegmentAnimator looks up
+ * to (Flash CS6, Animate, Tahoma 2D). The colours, sizes, corners and shadows
+ * are the tokens' (tokens.css); this sheet holds the shapes that differ from
+ * the components' own. The touch interface keeps its rounded, finger-sized
+ * controls, so every rule here starts from the pointer interface. */
+@layer features {
+  /* ---- The band: the menus in the open, then the project tabs ---- */
+  :where(:root:not([data-input="touch"])) .shell-top { background: var(--surface-well); padding-inline-start: var(--space-1); box-shadow: inset 0 -1px 0 var(--surface-field); }
+  :where(:root:not([data-input="touch"])) .shell-top:not([data-band~="menus"]) .app-menubar { display: flex; }
+  :where(:root:not([data-input="touch"])) .shell-top:not([data-band~="menus"]) :where(.shell-mark .chevron) { display: none; }
+  :where(:root:not([data-input="touch"])) .app-menubar .ui-menubar-item { color: var(--text-1); }
+  :where(:root:not([data-input="touch"])) .project-tab { align-self: flex-end; border-radius: 0; }
+  :where(:root:not([data-input="touch"])) .project-tab[aria-selected="true"] { background: var(--surface); box-shadow: inset 0 2px 0 var(--accent-line); font: var(--type-ui); }
+  :where(:root:not([data-input="touch"])) .project-tab-art { display: none; }
+
+  /* The workspaces: flat buttons side by side. */
+  :where(:root:not([data-input="touch"])) .shell-top .workspace-switch { gap: 0; padding: 0; background: transparent; }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-dot { display: none; }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item { padding-inline: var(--space-3); border-radius: 0; }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+  /* ---- Panels: a header row with tabs that join the panel under them ---- */
+  :where(:root:not([data-input="touch"])) .shell-island > .shell-tabs {
+    align-self: stretch; max-inline-size: none; block-size: 32px; margin: 0; padding: 0 70px 0 0; gap: 0; border-radius: 0;
+    background: var(--surface-well); box-shadow: inset 0 -1px 0 var(--surface-field);
+  }
+  :where(:root:not([data-input="touch"])) .shell-tabs > .ui-tab {
+    padding-inline: var(--space-2); border-radius: 0; border-inline-end: 1px solid var(--surface-field); font: var(--type-small); color: var(--text-2); box-shadow: inset 0 -1px 0 var(--surface-field);
+  }
+  /* A narrow column shortens the names instead of running them together. */
+  :where(:root:not([data-input="touch"])) .shell-tabs > .ui-tab { display: block; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  :where(:root:not([data-input="touch"])) .shell-tabs > .ui-tab[aria-selected="true"] { background: var(--surface); color: var(--text-1); box-shadow: none; }
+  :where(:root:not([data-input="touch"])) .shell-island > :where(.shell-panel, .shell-bottom) { box-shadow: none; }
+  :where(:root:not([data-input="touch"])) .shell-island[data-floating] { box-shadow: var(--elevation-3); }
+  :where(:root:not([data-input="touch"])) .timeline-toolbar.tl-head { background: var(--surface-well); border-block-end-color: var(--surface-field); }
+  :where(:root:not([data-input="touch"])) .stage-head { background: var(--surface-well); box-shadow: inset 0 -1px 0 var(--surface-field); }
+
+  /* The joints show and hide with Ctrl+P (and View › Joints), so the stage's header keeps no button for them. */
+  :where(:root:not([data-input="touch"])) .stage-toggle[data-action="toggle-handles"] { display: none; }
+
+  /* The figure's commands are in the tool bar while it is selected, so its properties start with its values. */
+  :where(:root:not([data-input="touch"])) .ui-quick:is([data-quick-context="figure"], [data-quick-context="figures"], [data-quick-context="text"], [data-quick-context="image"]) { display: none; }
+
+  /* A switch of two or three choices: joined buttons, the chosen one pressed. */
+  :where(:root:not([data-input="touch"])) .ui-segmented-item:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) { box-shadow: inset 0 0 0 1px var(--line-control); }
+
+  /* A pressed toggle: filled and outlined in the accent. */
+  :where(:root:not([data-input="touch"])) :is(.ui-icon-button, .ui-button, .ui-tool-button)[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+  /* ---- The timeline: a slim bar with the transport in the middle, square layers with their colour ---- */
+  .timeline-toolbar[data-slim] { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); min-block-size: 32px; block-size: 32px; }
+  :where(.timeline-toolbar[data-slim]) .tl-play { inline-size: 26px; block-size: 26px; border-radius: var(--radius-sm); }
+  .tl-size-popover { min-inline-size: 0; inline-size: 38px; }
+  .tl-size-popover > .ui-popover-body { padding: 0; overflow: visible; }
+  .tl-size-body { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) 0; }
+  .tl-size-body > .tl-size-slider { writing-mode: vertical-lr; direction: rtl; inline-size: 120px; block-size: 18px; }
+  .tl-size-body > .tl-size-slider::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--slider-fill) var(--_p), var(--slider-track) var(--_p)); }
+  .tl-size-body > output { font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { content: ""; position: absolute; inset: 1px auto 2px 0; inline-size: 4px; background: var(--layer-color); }
+  :where(:root:not([data-input="touch"])) .sheet-layer-name > .sheet-layer-dot { display: none; }
+
+  /* ---- The tool bar: docked along the edge of the canvas it was dropped on ---- */
+  :where(:root:not([data-input="touch"])) .shell-rail {
+    align-self: stretch; justify-self: start; box-sizing: border-box; inline-size: var(--shell-rail, 40px); max-block-size: none;
+    margin: var(--shell-rail-top, 32px) 0 0; padding: 2px 0 var(--space-1); gap: 2px;
+    border-radius: 0; background: var(--surface); box-shadow: 1px 0 0 var(--surface-field);
+  }
+  :where(:root:not([data-input="touch"]) .workspace[data-rail="right"]) > .shell-rail { justify-self: end; margin-inline: 0; box-shadow: -1px 0 0 var(--surface-field); }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail {
+    flex-direction: row; align-self: start; justify-self: stretch; inline-size: auto; block-size: 40px; padding: 0 var(--space-1) 0 2px;
+    overflow: auto hidden; box-shadow: 0 1px 0 var(--surface-field);
+  }
+  :where(:root:not([data-input="touch"]) .workspace[data-rail="bottom"]) > .shell-rail { align-self: end; margin-block-start: 0; box-shadow: 0 -1px 0 var(--surface-field); }
+  :where(:root[data-chrome="compact"]:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail { block-size: 34px; }
+  :where(:root:not([data-input="touch"])) .shell-rail > .shell-rail-handle { block-size: 14px; min-block-size: 14px; inline-size: 30px; border-radius: 0; }
+  :where(:root:not([data-input="touch"])) .shell-rail :where(.tool-dock) { gap: 2px; padding: 0; }
+  .rail-figure { display: grid; justify-items: center; gap: 2px; margin-block-start: var(--space-1); padding-block-start: var(--space-1); box-shadow: inset 0 1px 0 var(--line-2); }
+  .rail-figure:where([hidden]) { display: none; }
+  .rail-figure > .ui-tool-button { inline-size: 30px; block-size: 28px; }
+  :where(.workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .rail-figure { display: flex; box-shadow: inset 1px 0 0 var(--line-2); }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.tool-dock, .rail-quick, .rail-figure) { flex-direction: row; inline-size: auto; }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .shell-rail-handle { block-size: 30px; inline-size: 14px; }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .shell-rail-handle::after { inline-size: 6px; block-size: 18px; }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.rail-quick, .rail-figure) { margin: 0 0 0 var(--space-2); padding: 0 0 0 var(--space-2); }
+  :where(:root:not([data-input="touch"]) .workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail :where(.rail-quick, .rail-figure)::before { inset: calc(50% - 10px) auto auto 0; inline-size: 1px; block-size: 20px; }
+  :where(:root:not([data-input="touch"])) .shell-rail :where(.tool, .rail-figure > button)[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent-line); }
+}

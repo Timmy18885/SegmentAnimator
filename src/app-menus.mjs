@@ -9,6 +9,7 @@ import {isMovieclip} from './movieclips.mjs';
 import {bandBottom} from './shell/topbar.mjs';
 import {showLegacyDialog} from './ui/ui-dialog.mjs';
 import {openMenu, menuFor, installMenuBar} from './ui/ui-menu.mjs';
+import {createRecentFiles, windowMenuItems} from './window-menu.mjs';
 import {HOTKEY_BY_ID} from './hotkeys.mjs';
 import {icon} from './icons.mjs';
 
@@ -54,7 +55,7 @@ export function createAppMenus(ctx) {
     $, editor, state, desktop, overlays, projects,
     pause, cancelDrag, finishKeyboardHandle, selectTrack, currentFrame, rangeFrames,
     setTool, openSample, queueUI, status, toast, fail, guarded,
-    getHotkeys, getCommands, getToggleStates, getShell, getWorkspaceLayout,
+    getHotkeys, getCommands, getToggleStates, getActions, getShell, getDocks, getWorkspaceLayout,
     getBuilderMode, getDrawingController, getStudioShell, getLocalization,
   } = ctx;
 
@@ -184,23 +185,27 @@ export function createAppMenus(ctx) {
         run: () => (id === "timeline" ? shell.togglePanel(id) : shown ? shell.workspace.fold(id) : shell.showPanel(id)),
       };
     };
-    return {
-      label: interfaceText("app.panels"), labelKey: "app.panels", icon: "layout",
-      submenu: [
-        row("properties", interfaceText("app.properties"), "inspector"),
-        row("vfx", "VFX", "fx"),
-        row("library", interfaceText("app.library"), "library"),
-        row("structure", interfaceText("app.structure"), "structure"),
-        row("timeline", interfaceText("app.timeline"), "timeline"),
-      ],
-    };
+    return [
+      row("properties", interfaceText("app.properties"), "inspector"),
+      row("vfx", interfaceText("chrome.vfx"), "fx"),
+      row("library", interfaceText("app.library"), "library"),
+      row("structure", interfaceText("app.structure"), "structure"),
+      row("timeline", interfaceText("app.timeline"), "timeline"),
+    ];
   }
+
+  const recent = createRecentFiles({ desktop, open: (id) => getActions()["open-recent"]?.(id), showAll: () => getActions()["open-recent"]?.() });
 
   function appMenuItems(name) {
     const toggles = getToggleStates();
     const items = menuItems(applicationMenuItems(name, editor, desktop)).map((item) =>
       item?.command && toggles[item.command] ? { ...item, checked: toggles[item.command]() } : item);
-    if (name === "view" && getShell()) items.splice(items.findIndex((item) => item?.command === "layout-focus"), 0, panelsMenu());
+    if (name === "window") return windowMenuItems({ panels: getShell() ? panelsMenu() : [], docks: getDocks?.(), commands: items });
+    if (name === "file" && desktop?.listRecentFiles) {
+      const row = items.find((item) => item?.command === "open-recent");
+      Object.assign(row, { command: undefined, submenu: recent.rows() });
+    }
+    if (name === "edit") items.splice(-2, 0, null, { label: interfaceText("app.joint"), labelKey: "app.joint", icon: "joints", submenu: appMenuItems("editor") });
     if (name !== "animation" || getWorkspaceLayout()?.tier !== "minimal") return items;
     const audio = $("timeline-audio"), range = $("range-edit");
     const folded = [
@@ -215,6 +220,7 @@ export function createAppMenus(ctx) {
     return items;
   }
 
+  for (const type of ["pointerenter", "focusin"]) document.querySelector(".titlebar")?.addEventListener(type, () => recent.refresh());
   installMenuBar(document.querySelector(".app-menubar"), {
     ...menuOptions,
     menus: Object.fromEntries(

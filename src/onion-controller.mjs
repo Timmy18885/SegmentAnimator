@@ -8,8 +8,11 @@ const PLANNED=['onionMode','onionStep','onionRangeBefore','onionRangeAfter','oni
 export class OnionController {
   constructor({editor,getSettings,getEnabled,onCommit,onToggle,onRender,onError}){
     Object.assign(this,{editor,getSettings,getEnabled,onCommit,onToggle,onRender,onError});
-    this.listeners=new Set();this.session=null;this.events=new AbortController();
+    this.listeners=new Set();this.session=null;
+    /** The ticks of the frames fixed as onion skins: they stay in view whatever the playhead does, until this document closes. */
+    this.fixed=[];this.events=new AbortController();
     editor.addEventListener('change',event=>{
+      if(event.detail?.kind==='document')this.fixed=[];
       if(this.session&&(['seek','document','history'].includes(event.detail?.kind)||editor.revision!==this.session.revision))this.cancel();
       // A pose in progress (a live edit) changes neither the keys the range counts nor the settings: the commit that ends it syncs.
       else if(!event.detail?.live)this.sync(false);
@@ -23,7 +26,7 @@ export class OnionController {
     const settings=this.settings,range=settings.onionRangeBefore!=null||settings.onionRangeAfter!=null?this.snapshot():null;
     return {...Object.fromEntries(PLANNED.map(key=>[key,settings[key]??null])),
       onionBefore:range?range.before.count:settings.onionBefore,onionAfter:range?range.after.count:settings.onionAfter,
-      hidden:[...hidden],selected:settings.onionScope==='selected'?[...selected]:[]};
+      onionFixed:[...this.fixed],hidden:[...hidden],selected:settings.onionScope==='selected'?[...selected]:[]};
   }
   subscribe(listener){this.listeners.add(listener);return ()=>this.listeners.delete(listener);}
   sync(render=true){for(const listener of this.listeners)listener();if(render)this.onRender?.();}
@@ -56,6 +59,14 @@ export class OnionController {
     this.session=null;this.sync();
   }
   change(owner,patch){this.begin(owner);this.preview(owner,patch);this.commit(owner);}
+  isFixed(tick){return this.fixed.includes(tick);}
+  /** Fixes the frame at `tick` as an onion skin, or lets it go. Fixing one shows the onion skins when they are off. */
+  setFixed(tick,value=!this.isFixed(tick)){
+    if(!Number.isInteger(tick)||tick<0||value===this.isFixed(tick))return;
+    this.fixed=value?[...this.fixed,tick].sort((a,b)=>a-b):this.fixed.filter(held=>held!==tick);
+    if(value&&!this.getEnabled())this.toggle();else this.sync();
+  }
+  clearFixed(){if(this.fixed.length){this.fixed=[];this.sync();}}
   toggle(){this.cancel();this.onToggle();this.sync();}
   destroy(){this.cancel();this.events.abort();this.listeners.clear();}
 }

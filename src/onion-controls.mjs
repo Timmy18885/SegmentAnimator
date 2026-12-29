@@ -1,6 +1,6 @@
 import {t as interfaceText} from './localization.mjs';
 
-import {localizedAttribute, localizedMarkup, messageHTML, messageAttributes, appendLocalized} from './localization-bindings.mjs';
+import {localizedAttribute, localizedMarkup, localizedText, replaceLocalized, messageHTML, messageAttributes, appendLocalized} from './localization-bindings.mjs';
 import {icon} from './icons.mjs';
 import {OnionFrameField} from './onion-frame-field.mjs';
 import {setAttr, setFlag, setProp, setVar} from './ui/dom-write.mjs';
@@ -18,9 +18,10 @@ export class OnionControls {
     panel.classList.add('ui-popover');
     localizedMarkup(panel, `<header class="ui-popover-head"><strong class="ui-popover-title">${icon('onion')}${messageHTML("onionControls.onionSkin", {})}</strong><input type="checkbox" class="ui-switch onion-power" data-onion-toggle role="switch" aria-label="Show onion skin" data-i18n-aria-label="onionControls.showOnionSkin"><button type="button" class="ui-popover-close onion-close" aria-label="Close onion settings" data-i18n-aria-label="onionControls.closeOnionSettings">${icon('close')}</button></header>
       <div class="ui-popover-body onion-body"><div class="onion-frame-pair"></div>
+      <div class="onion-fixed"><span class="ui-row-label" data-i18n="onionControls.fixed">${messageHTML("onionControls.fixed", {})}</span><span class="onion-fixed-list"></span><p class="onion-fixed-hint" data-i18n="onionControls.fixedHint">${messageHTML("onionControls.fixedHint", {})}</p></div>
       <div class="ui-slider-row onion-opacity"><span class="ui-slider-label" data-i18n="onionControls.opacity">${messageHTML("onionControls.opacity", {})}</span><input class="ui-slider onion-slider" type="range" data-onion="onionOpacity" min="0" max="100" step="1" aria-label="Onion opacity slider" data-i18n-aria-label="onionControls.onionOpacitySlider"><label class="onion-value"><input type="number" data-onion="onionOpacity" min="0" max="100" step="1" aria-label="Onion opacity" data-i18n-aria-label="onionControls.onionOpacity"><small>%</small></label></div>
       <div class="ui-segmented onion-scope" data-size="sm" data-fill role="group" aria-label="Onion figures" data-i18n-aria-label="onionControls.onionFigures"><button type="button" class="ui-segmented-item" data-onion-scope="all" data-i18n="onionControls.allFigures">${messageHTML("onionControls.allFigures", {})}</button><button type="button" class="ui-segmented-item" data-onion-scope="selected" data-i18n="onionControls.selected">${messageHTML("onionControls.selected", {})}</button></div>
-      <div class="onion-looks">${toggle('onionTint',interfaceText("onionControls.tint"),interfaceText("onionControls.tintEarlierAndLaterPosesWithTheirColors"), {label: {key: "onionControls.tint", params: {}}, hint: {key: "onionControls.tintEarlierAndLaterPosesWithTheirColors", params: {}}})}${toggle('onionFade',interfaceText("onionControls.fade"),interfaceText("onionControls.fadePosesFurtherFromTheCurrentFrame"), {label: {key: "onionControls.fade", params: {}}, hint: {key: "onionControls.fadePosesFurtherFromTheCurrentFrame", params: {}}})}${toggle('onionTimelineMarkers',interfaceText("onionControls.timelineMarkers"),interfaceText("onionControls.showTheRangeAsMarkersYouCanDrag"), {label: {key: "onionControls.timelineMarkers", params: {}}, hint: {key: "onionControls.showTheRangeAsMarkersYouCanDrag", params: {}}})}</div>
+      <div class="onion-looks">${toggle('onionTint',interfaceText("onionControls.tint"),interfaceText("onionControls.tintEarlierAndLaterPosesWithTheirColors"), {label: {key: "onionControls.tint", params: {}}, hint: {key: "onionControls.tintEarlierAndLaterPosesWithTheirColors", params: {}}})}${toggle('onionFade',interfaceText("onionControls.fade"),interfaceText("onionControls.fadePosesFurtherFromTheCurrentFrame"), {label: {key: "onionControls.fade", params: {}}, hint: {key: "onionControls.fadePosesFurtherFromTheCurrentFrame", params: {}}})}</div>
       <details class="onion-more"><summary data-i18n="onionControls.more">${messageHTML("onionControls.more", {})}</summary><div class="onion-more-body"><div class="ui-row onion-row"><span class="ui-row-label" data-i18n="onionControls.sample">${messageHTML("onionControls.sample", {})}</span><span class="ui-select" data-size="sm"><select data-onion="onionMode" aria-label="Onion sampling" data-i18n-aria-label="onionControls.onionSampling"><option value="keyframes" data-i18n="onionControls.poses">${messageHTML("onionControls.poses", {})}</option><option value="frames" data-i18n="onionControls.everyFrame">${messageHTML("onionControls.everyFrame", {})}</option></select>${icon('chevron-down')}</span></div><div class="ui-row onion-row"><span class="ui-row-label" data-i18n="onionControls.every">${messageHTML("onionControls.every", {})}</span><label class="onion-value"><input class="onion-spacing" type="number" data-onion="onionStep" min="1" max="20" step="1" aria-label="Sample spacing" data-i18n-aria-label="onionControls.sampleSpacing"></label></div>
         ${toggle('onionShowOnTop',interfaceText("onionControls.showOnTop"), undefined, {label: {key: "onionControls.showOnTop", params: {}}})}${toggle('onionJoined',interfaceText("onionControls.joinedFigures"), undefined, {label: {key: "onionControls.joinedFigures", params: {}}})}${toggle('onionCamera',interfaceText("onionControls.cameraOutline"), undefined, {label: {key: "onionControls.cameraOutline", params: {}}})}</div></details></div>`);
     this.fields=['before','after'].map(direction=>{
@@ -30,6 +31,7 @@ export class OnionControls {
       appendLocalized(panel.querySelector('.onion-frame-pair'), field.root);return field;
     });
     appendLocalized(document.body, panel);button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+    this.fixedList=panel.querySelector('.onion-fixed-list');
     const on=(target,type,fn)=>target.addEventListener(type,fn,{signal:this.events.signal});
     on(button,'click',event=>{event.stopPropagation();this.sync(true);panel.togglePopover();});
     // A right-click, or a press and hold on a touch screen (src/touch/long-press.mjs), on Onion opens its settings.
@@ -38,6 +40,7 @@ export class OnionControls {
     on(panel,'beforetoggle',event=>{if(event.newState==='closed'){controller.cancel(this);for(const field of this.fields)field.finish(false);}});
     on(panel,'keydown',event=>{event.stopPropagation();if(event.key!=='Escape')this.blockNative=false;if(event.key==='Escape'){event.preventDefault();const editing=controller.session;if(editing){controller.cancel();this.sync(true);}else{panel.hidePopover();button.focus();}}});
     on(panel,'click',event=>{event.stopPropagation();const scope=event.target.closest('[data-onion-scope]');if(scope)controller.change(this,{onionScope:scope.dataset.onionScope});if(event.target.closest('[data-onion-toggle]'))controller.toggle();if(event.target.closest('.onion-close')){panel.hidePopover();button.focus();}});
+    on(this.fixedList,'click',event=>{const fix=event.target.closest('button');if(!fix)return;if(fix.dataset.tick==='all')controller.clearFixed();else controller.setFixed(Number(fix.dataset.tick));this.sync(true);});
     on(panel,'pointerdown',event=>{this.blockNative=false;if(event.target.matches('[data-onion][type=range]')){this.nativePointer=true;controller.begin(this);}});
     on(document,'pointerup',()=>{this.nativePointer=false;});
     on(panel,'input',event=>{
@@ -81,10 +84,22 @@ export class OnionControls {
     const unit={messageKey:settings.onionMode==='frames'?'motionPathControls.frames':'onionControls.poses'};
     // The count follows the playhead; it is read only while the popover shows, and opening it syncs first.
     if(force||this.panel.matches(':popover-open'))setAttr(this.panel,'title',interfaceText('onionControls.countEarlierAndCount2LaterUnitShownAtThis', {count: range.before.count, count2: range.after.count, unit: unit}));
+    if(force||this.panel.matches(':popover-open'))this.syncFixed();
     for(const button of this.panel.querySelectorAll('[data-onion-scope]'))setAttr(button,'aria-pressed',String(button.dataset.onionScope===settings.onionScope));
     setVar(this.panel,'--onion-before',settings.onionBeforeColor);setVar(this.panel,'--onion-after',settings.onionAfterColor);
     setAttr(this.panel,'data-enabled',String(enabled));
     const toggle=this.panel.querySelector('[data-onion-toggle]');setProp(toggle,'checked',enabled);localizedAttribute(toggle, 'title', (enabled ? "onionControls.hideOnionSkinO" : "onionControls.showOnionSkinO"), (enabled ? {} : {}));
+  }
+  /** The fixed frames as chips that let them go, then the one under the playhead to fix. */
+  syncFixed(){
+    const {fixed,editor}=this.controller,now=Math.floor(editor.tick),key=[...fixed,'at',now].join();
+    if(key===this.fixedKey)return;this.fixedKey=key;
+    const chip=(tick,labelKey,params,content)=>{const button=document.createElement('button');button.type='button';button.className='ui-button onion-fixed-chip';button.dataset.size='sm';button.dataset.tick=tick;
+      if(content){button.textContent=content;button.insertAdjacentHTML('beforeend',icon('close'));localizedAttribute(button,'aria-label',labelKey,params);localizedAttribute(button,'title',labelKey,params);}
+      else{button.dataset.variant='ghost';localizedText(button,labelKey,params);}
+      return button;};
+    replaceLocalized(this.fixedList,...fixed.map(tick=>chip(tick,'onionControls.releaseFrame',{frame:tick+1},String(tick+1))),
+      ...(fixed.includes(now)?[]:[chip(now,'onionControls.fixThis',{frame:now+1})]),...(fixed.length>1?[chip('all','onionControls.releaseAll',{})]:[]));
   }
   destroy(){this.controller.cancel(this);for(const field of this.fields)field.destroy();this.unsubscribe();this.events.abort();this.panel.remove();}
 }

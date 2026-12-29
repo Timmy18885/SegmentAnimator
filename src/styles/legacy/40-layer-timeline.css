@@ -188,16 +188,3 @@
 .timeline-mode-switch button:focus-visible{outline:2px solid var(--theme-action,#0d99ff)}
 .sheet-header-tools.audio-selection .sheet-frame-tools{display:none}
 /* Fixed distances follow the playhead directly in the existing ruler. */
-.onion-range-overlay[hidden]{display:none}
-.onion-range-overlay{position:absolute;left:0;right:0;top:0;height:32px;pointer-events:none;z-index:2;overflow:hidden}
-.onion-range-band{position:absolute;top:28px;height:3px;opacity:.6}
-.onion-range-band.before{background:var(--onion-before)}
-.onion-range-band.after{background:var(--onion-after)}
-.onion-range-end{position:absolute;top:18px;width:16px;min-width:0;height:14px;padding:0;border:0;border-radius:0;background:transparent;pointer-events:auto;cursor:ew-resize;touch-action:none}
-.onion-range-end.before{transform:translateX(-100%);color:var(--onion-before)}
-.onion-range-end.after{color:var(--onion-after)}
-.onion-range-end::after{content:"";position:absolute;bottom:1px;width:7px;height:9px;border:2px solid currentColor;background:var(--sheet-surface);border-radius:2px;box-sizing:border-box}
-.onion-range-end.before::after{right:0}
-.onion-range-end.after::after{left:0}
-.onion-range-end:hover::after,.onion-range-end:focus-visible::after{background:currentColor}
-.onion-range-end:focus-visible{outline:1px solid var(--sheet-accent);outline-offset:-1px}

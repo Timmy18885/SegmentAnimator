@@ -349,7 +349,7 @@ test('each workspace offers its presets; Build folds Structure to its strip on t
   assert.deepEqual(animate.panels.map(record => [record.id, record.dock, record.order, record.active ?? false]),
     [['properties', 'right', 0, true], ['vfx', 'right', 1, false], ['library', 'right', 2, false], ['timeline', 'bottom', 0, true]]);
   assert.equal(animate.rail, 'left');
-  assert.equal(animate.bottomSpan, 'full');
+  assert.equal(animate.bottomSpan, 'stage');
   assert.ok(sameArrangement(defaultArrangement('draw'), animate));
   const build = defaultArrangement('rig');
   assert.equal(place(build, 'structure'), 'strip@left');

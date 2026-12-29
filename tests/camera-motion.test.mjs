@@ -40,12 +40,12 @@ test('motions that never play together share a timeline lane; overlapping ones s
   assert.deepEqual(lanes([clip('late',12,4),clip('early',0,12),clip('long',6,40),clip('third',10,3)]),[['early','late'],['long'],['third']]);
 });
 test('the Motion row is a content row for one lane and grows a 14px sub-lane per overlapping motion',()=>{
-  assert.equal(motionRowSize(1),32);assert.equal(motionRowSize(1,{row:28}),28);assert.equal(motionRowSize(3),50);assert.equal(motionRowSize(2,{touch:true}),60);
+  assert.equal(motionRowSize(1),40);assert.equal(motionRowSize(1,{row:28}),28);assert.equal(motionRowSize(3),50);assert.equal(motionRowSize(2,{touch:true}),60);
   // Sub-lanes split the row between 4px margins with a 2px gap; one lane keeps today's inset pill.
   assert.deepEqual(motionLaneBox(100,50,0,3),{top:104,height:12});assert.deepEqual(motionLaneBox(100,50,2,3),{top:132,height:12});
   assert.deepEqual(motionLaneBox(0,32,0,1),{top:5,height:22});assert.deepEqual(motionLaneBox(0,48,0,1),{top:8,height:32});
   const layout=sheetRowLayout([{kind:'camera'},{kind:'motion',laneCount:3},{kind:'scene'},{kind:'layer'}],{viewport:400});
-  assert.equal(layout.size(1),50);assert.equal(layout.top(2),74);assert.equal(layout.at(30),1);assert.equal(layout.pinned,true);
+  assert.equal(layout.size(1),50);assert.equal(layout.top(2),76);assert.equal(layout.at(30),1);assert.equal(layout.pinned,true);
 });
 test('seeded motion seeks identically, overlaps add, and boundaries return neutral',()=>{
   const e=fixture(),id=e.addCameraMotion('shake',{start:10,duration:48}),clip=e.getCameraMotions().find(c=>c.id===id);validateCameraMotion({version:1,clips:[clip]});

@@ -41,7 +41,7 @@ export const SHELL_CONTRACT = Object.freeze({
     // localization-bindings (#fps, #timeline-zoom, #play-button, #loop-button).
     transport: ['play-button', 'loop-button', 'time-display', 'fps', 'timeline-zoom', 'range-edit',
       'onion-button', 'onion-settings-button', 'timeline-audio', 'expand-timeline',
-      'timeline-workflow', 'timeline-summary', 'selection-summary'],
+      'timeline-summary', 'selection-summary'],
     // Controllers constructed with these elements in app.mjs (the stage header's view cluster and the Grid
     // split's settings chevron, CanvasGuides' trigger); studio-shell (#open-insert); localization-bindings
     // (#zoom-label); the crumb's background chip (the colour picker's resolver in app.mjs).
@@ -99,9 +99,7 @@ export const SHELL_CONTRACT = Object.freeze({
   // studio-shell binds every [data-workspace-mode] once at startup, including #builder-done.
   workspaceModes: ['animate', 'draw', 'rig'],
   // app.mjs queries [data-app-menu] once at module evaluation.
-  appMenus: ['file', 'edit', 'view', 'editor', 'animation', 'help'],
-  // studio-shell listens for [data-timeline-mode] clicks on #timeline-workflow.
-  timelineModes: ['simple', 'advanced'],
+  appMenus: ['file', 'edit', 'view', 'animation', 'window', 'help'],
   // Static accessible names that tests query with getByRole.
   accessibleNames: ['Onion skin settings', 'Audio', 'Timeline zoom', 'Undo', 'Redo', 'Play'],
   // Changing the policy is a security review, never a side effect of a redesign.
@@ -159,13 +157,11 @@ test('Tool, mode, menu and timeline values are unchanged', () => {
   same('data-shift-action', SHELL_CONTRACT.shiftActions);
   same('data-workspace-mode', SHELL_CONTRACT.workspaceModes);
   same('data-app-menu', SHELL_CONTRACT.appMenus);
-  same('data-timeline-mode', SHELL_CONTRACT.timelineModes);
   const dock = one('.tool-dock');
   for (const tool of SHELL_CONTRACT.tools) assert.equal(find(`[data-tool="${tool}"]`, dock).length, 1, `.tool-dock has [data-tool="${tool}"]`);
   assert.deepEqual([...new Set(values('data-tool'))].sort(), [...SHELL_CONTRACT.tools].sort());
   assert.equal(one('#builder-done').attrs['data-workspace-mode'], 'animate');
-  const workflow = one('#timeline-workflow');
-  for (const mode of SHELL_CONTRACT.timelineModes) assert.equal(find(`[data-timeline-mode="${mode}"]`, workflow).length, 1, `#timeline-workflow has ${mode}`);
+  assert.equal(values('data-timeline-mode').length, 0, 'the timeline has one mode');
 });
 
 test('Structural hooks that modules dereference without null checks are intact', () => {
@@ -252,7 +248,7 @@ test('Structural hooks that modules dereference without null checks are intact',
     assert.equal(element.parent, toolbar, `[data-slot="${name}"] is a direct child of .timeline-toolbar`);
     return element;
   };
-  one('#timeline-workflow', slot('start'));
+  slot('start');
   for (const id of ['#play-button', '#loop-button', '#time-display', '#fps']) one(id, slot('transport'));
   for (const id of ['#range-edit', '#onion-button', '#onion-settings-button', '#timeline-audio']) one(id, slot('end'));
   for (const id of ['#expand-timeline', '#timeline-zoom']) one(id, slot('ruler-tools'));
@@ -291,7 +287,10 @@ test('Structural hooks that modules dereference without null checks are intact',
     assert.equal(one(selector, dock).attrs['data-rail-menu'], menu, `${selector} lists ${menu}`);
   assert.equal(find('[data-action="toggle-isolate"]', dock).length, 0);
   // The floating tool bar holds tools only.
-  assert.equal(find('.rail-order').length, 0, 'no stacking buttons in the tool bar');
+  // The selected figure's commands sit under them, hidden until one is selected.
+  const figure = one('.rail-figure');
+  assert.ok('hidden' in figure.attrs);
+  assert.deepEqual(figure.children.map(node => node.attrs?.['data-action']).filter(Boolean), ['mirror', 'mirror-vertical', 'layer-front', 'layer-up', 'layer-down', 'layer-back', 'duplicate', 'delete']);
   // The canvas toolbar and the floating view pill are gone: the stage header holds their controls.
   for (const selector of ['.canvas-toolbar', '.canvas-view-controls']) assert.equal(find(selector).length, 0, `no ${selector}`);
   // Modals are native dialogs: hotkeys and startup prompts key off dialog[open].

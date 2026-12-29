@@ -248,8 +248,10 @@ export function createAppDialogs(ctx) {
     void dialog.showModal();
   }
   /** Recent files (desktop): pick one to open it (after the list closes); Clear history empties the list in place. */
-  async function showRecentFiles() {
+  async function showRecentFiles(id) {
     pause();
+    // A file chosen in File › Open recent.
+    if (typeof id === 'string') return acceptNativeFile(await desktop.openRecentFile(id));
     const entries = await desktop.listRecentFiles();
     const empty = () => translatedElement(paragraph(interfaceText("appDialogs.noRecentFiles")), "appDialogs.noRecentFiles", {});
     const list = entries.length

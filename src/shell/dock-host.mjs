@@ -31,7 +31,7 @@ import {icon} from '../icons.mjs';
 import {PANEL_CATALOG, createPanelRegistry} from './panel-registry.mjs';
 import {createDockStore, desktopDockBackend, storageDockBackend} from './dock-store.mjs';
 import {
-  STAGE, activatePanel, closePanel, dockFloat, findPanel, findGroup, groupsOf, moveGroup, movePanel, panelsOf, placeFloat,
+  STAGE, TOOL_SIDES, activatePanel, closePanel, dockFloat, findPanel, findGroup, groupsOf, moveGroup, movePanel, panelsOf, pinFloat, placeFloat,
   reopenPanel, repairLayout, resizeChildren, setCollapsed, setTools, walk,
 } from './dock-model.mjs';
 import {
@@ -43,6 +43,7 @@ import {SHELL_METRICS} from './layout-solver.mjs';
 import {MENUBAR_FOLD, watchBand} from './topbar.mjs';
 import {COLLECTIONS} from './dock-keyboard.mjs';
 import {groupHeaderAt} from './dock-tabs.mjs';
+import {createIslandTools} from './island-tools.mjs';
 import {setAttr, setFlag, setHidden} from '../ui/dom-write.mjs';
 
 const DEFAULT_ROOTS = Object.freeze({properties: '#properties-panel', vfx: '#vfx-panel', library: '#user-library',
@@ -232,9 +233,23 @@ export function createDockHost({document: doc = globalThis.document, window: win
     origin = {x: s.rects.workspace.x, y: touchState() ? 0 : s.rects.workspace.y};
     applyGrid(s);
     applyPanels(s, layout);
+    applyTools(s);
     applyDividers(s);
     applyControls(s);
     applyVisibility(s);
+  }
+
+  /** The window buttons at the end of every docked or floating group's header (the timeline's own header has them too). */
+  let islandTools = null;
+  function applyTools(s) {
+    islandTools ??= createIslandTools({document: doc, workspace: workspaceApi, show: id => showPanel(id), signal,
+      glyphOf: id => descriptor(id)?.icon ?? 'panel-right', nameKeyOf: id => descriptor(id)?.titleKey});
+    for (const group of s.groups) {
+      if (group.state !== 'docked') continue;
+      if (group.timeline) islandTools.sync(timeline, {group: group.id, tabs: group.tabs, active: 'timeline'}, timeline.querySelector('.timeline-toolbar > [data-slot="end"]') ?? timeline);
+      else if (islands.get(group.id)) islandTools.sync(islands.get(group.id), {group: group.id, tabs: group.tabs, active: group.active});
+    }
+    for (const float of s.floats) if (islands.get(float.group)) islandTools.sync(islands.get(float.group), {...float, float: float.id});
   }
 
   function applyBand(s) {
@@ -489,6 +504,7 @@ export function createDockHost({document: doc = globalThis.document, window: win
       if (island.parentElement !== workspace) workspace.insertBefore(island, parking);
       setAttr(island, 'data-state', float.collapsed ? 'header' : 'docked');
       setAttr(island, 'data-floating', float.id);
+      setAttr(island, 'data-pinned', float.pinned ? '' : null);
       setAttr(island, 'role', 'dialog');
       setHidden(island, false);
       fill(island, float.tabs, float.active, {roots: !float.collapsed});
@@ -500,7 +516,7 @@ export function createDockHost({document: doc = globalThis.document, window: win
         grip.setAttribute('aria-hidden', 'true');
         appendLocalized(island, grip);
       } else if (island.lastElementChild !== grip) island.append(grip);
-      setHidden(grip, float.collapsed);
+      setHidden(grip, float.collapsed || float.pinned);
       place(island, float.rect);
     }
     // The open flyout keeps its panel; a flyout whose group is no longer folded closes.
@@ -1205,10 +1221,14 @@ export function createDockHost({document: doc = globalThis.document, window: win
       if (!panel) return false;
       onBeforeChange?.();
       const s = solution ?? commit();
-      const width = Math.min(320, s.stage.width - 32), height = Math.max(120, Math.min(520, s.stage.height - s.stageHead - 24));
+      const wide = panel === 'timeline';
+      const width = Math.min(wide ? 760 : 320, s.stage.width - 32), height = Math.max(120, Math.min(wide ? 320 : 520, s.stage.height - s.stageHead - 24));
       const at = rect ?? {x: Math.round(s.stage.x + s.stage.width - width - 24), y: Math.round(s.viewport.y - origin.y + 12), w: width, h: height};
       return edit(layout => movePanel(layout, id, {kind: 'float', rect: at}, options()));
     },
+    /** Keeps a floating window in front and in place, or lets it go. */
+    pinFloat(floatId, pinned) { return edit(layout => pinFloat(layout, floatId, pinned)); },
+    pinPanel(id, pinned) { const place = findPanel(layoutNow(), id); return place?.float ? edit(layout => pinFloat(layout, place.float.id, pinned)) : false; },
     placeFloat(floatId, rect) { return edit(layout => placeFloat(layout, floatId, rect)); },
     /** Docks a float back where it came from (its panels' home when that place is gone). */
     dockFloat(floatId) {
@@ -1260,7 +1280,7 @@ export function createDockHost({document: doc = globalThis.document, window: win
     },
     presetLayout: id => presetLayout(id, mode(), {catalog: catalog(), state: store.state}),
     setRail(side) {
-      if (side !== 'left' && side !== 'right') return false;
+      if (!TOOL_SIDES.includes(side)) return false;
       onBeforeChange?.();
       return edit(layout => setTools(layout, side));
     },

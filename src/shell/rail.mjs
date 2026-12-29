@@ -8,7 +8,9 @@ import {appendLocalized, localizedMarkup, localizedAttribute} from '../localizat
  * workspace's, names the tools that differ by workspace (Select and pose in
  * Animate, Select figure in Build) and marks the active tool.
  *
- *   Animate  + (the Add menu) · Select and pose · Tweener · Pan
+ *   Animate  Select and pose · Tweener · Pan, and + (the Add menu) in the touch
+ *            interface: with a pointer, the Library panel holds what it adds
+ *            (library-project.mjs)
  *   Draw     + (New drawing layer) · Brush · Eraser · Fill · Select pixels · Shapes · Transform · Pan
  *   Build    Edit joints · Select figure · Line · Chain · Circle · Polygon · Pan
  *
@@ -20,9 +22,8 @@ import {appendLocalized, localizedMarkup, localizedAttribute} from '../localizat
  * is focused asks `openMenu(kind, tool)` for its list, two clicks as today.
  * A long press never also runs the tool's click.
  *
- * Until the figure's quick actions (To front, To back, M4) exist, Animate
- * keeps today's two stacking buttons (.rail-order) under its tools; Draw and
- * Build do not show them (Build's parts have Arrange in their own menus).
+ * In Animate, `.rail-figure` shows the selected figure's own commands (flip,
+ * order, duplicate, delete) under the tools for as long as one is selected.
  *
  * Build uses two columns, with part creation tools followed by branch scope,
  * Split, Duplicate branch, horizontal/vertical flips and Delete part.
@@ -112,12 +113,13 @@ export function installRail(rail, {openMenu, signal} = {}) {
 
 /**
  * Shows `mode`'s tools (animate, draw or rig), names the ones that differ by
- * workspace, marks `tool` pressed and shows the stacking buttons in Animate
- * only. Every write compares first, so an unchanged rail writes nothing.
+ * workspace, marks `tool` pressed and, in Animate with a `figure` selected,
+ * shows the figure's commands. `touch` keeps Animate's +. Every write compares first, so an unchanged rail writes nothing.
  */
-export function syncRail(rail, {mode = 'animate', tool = null} = {}) {
+export function syncRail(rail, {mode = 'animate', tool = null, figure = false, touch = false} = {}) {
   if (!rail) return;
   const shown = new Set(RAIL_TOOLS[mode] ?? RAIL_TOOLS.animate);
+  if (mode === 'animate' && !touch) shown.delete('add');
   const names = WORKSPACE_NAMES[mode] ?? {};
   for (const button of rail.querySelectorAll('#open-insert, .tool-dock [data-tool]')) {
     const key = keyOf(button), host = hostOf(button);
@@ -151,8 +153,8 @@ export function syncRail(rail, {mode = 'animate', tool = null} = {}) {
     if (button.classList.contains('active') !== (key === tool)) button.classList.toggle('active', key === tool);
     if (host !== button && host.hasAttribute('data-active') !== (key === tool)) host.toggleAttribute('data-active', key === tool);
   }
-  const order = rail.querySelector('.rail-order');
-  if (order && order.hidden !== (mode !== 'animate')) order.hidden = mode !== 'animate';
+  const own = rail.querySelector('.rail-figure'), shownOwn = mode === 'animate' && figure && !touch;
+  if (own && own.hidden === shownOwn) own.hidden = !shownOwn;
   const quick = rail.querySelector('.rail-quick');
   if (quick && quick.hidden !== (mode !== 'rig')) quick.hidden = mode !== 'rig';
 }

@@ -13,7 +13,7 @@ group('Project & editing', [
   ['save', 'Save project', ['Mod+KeyS']], ['save-as', 'Save project as', ['Mod+Shift+KeyS']],
   ['export', 'Export', ['Mod+Shift+KeyE']], ['import', 'Import figures'],
   ['settings', 'Settings', ['Mod+Comma']], ['help', 'Keyboard shortcuts', ['Shift+Slash']],
-  ['command-palette', 'Search commands', ['Mod+KeyP', 'Mod+Shift+KeyP', 'F1']],
+  ['command-palette', 'Search commands', ['Mod+Shift+KeyP', 'F1']],
   ['undo', 'Undo', ['Mod+KeyZ']], ['redo', 'Redo', ['Mod+Shift+KeyZ', 'Mod+KeyY']],
   ['copy', 'Copy selection / frames', ['Mod+KeyC']], ['cut', 'Cut selection / frames', ['Mod+KeyX']],
   ['paste', 'Paste selection / frames', ['Mod+KeyV']],
@@ -64,7 +64,7 @@ group('Filmstrip', [
 group('View & camera', [
   ['zoom-in', 'Zoom in', ['Equal', 'Shift+Equal']], ['zoom-out', 'Zoom out', ['Minus']],
   ['zoom-reset', 'Fit canvas', ['Shift+Digit1']], ['zoom-selection', 'Fit selection', ['Shift+Digit2']],
-  ['toggle-handles', 'Show / hide joints', ['Shift+KeyJ']],
+  ['toggle-handles', 'Show / hide joints', ['Mod+KeyP', 'Shift+KeyJ']],
   ['toggle-motion-paths', 'Show / hide motion paths', ['KeyM']],
   ['toggle-grid', 'Show / hide grid', ['Mod+Quote']],
   ['toggle-unselected-handles', 'Show / hide unselected handles', ['Mod+KeyH']],
@@ -192,7 +192,12 @@ export function normalizeHotkeys(value, mac = isMacPlatform()) {
   // Old full preference snapshots stored J for visibility. Only migrate that
   // exact old default; preserve custom assignments and explicit unassignments.
   if (!Object.hasOwn(input, 'join-figure') && JSON.stringify(input['toggle-handles']) === '["KeyJ"]')
-    migrated['toggle-handles'] = ['Shift+KeyJ'];
+    migrated['toggle-handles'] = ['Mod+KeyP', 'Shift+KeyJ'];
+  // Ctrl+P moved from the command search to the joints; keep customized keys.
+  if (JSON.stringify(input['command-palette']) === '["Mod+KeyP","Mod+Shift+KeyP","F1"]') {
+    migrated['command-palette'] = ['Mod+Shift+KeyP', 'F1'];
+    if (JSON.stringify(input['toggle-handles']) === '["Shift+KeyJ"]') migrated['toggle-handles'] = ['Mod+KeyP', 'Shift+KeyJ'];
+  }
   if (legacy && (!Array.isArray(input['add-frame']) || JSON.stringify(input['add-frame']) === '["F6"]'))
     migrated['add-frame'] = input['duplicate-frame-after'];
   const result = {}, customized = new Set();

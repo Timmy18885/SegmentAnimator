@@ -16,7 +16,6 @@
 .drawing-pose>.property-context-heading{display:none}
 .sheet-layer[data-drawing=true] .sheet-layer-name>.icon{color:var(--theme-accent,#0d99ff)}
 .sheet-layer[data-drawing=true] .sheet-layer-name>span::after{content:'DRAW';font-size:8px;font-weight:600;letter-spacing:.4px;color:var(--muted);margin-left:8px}
-.workspace[data-mode=draw] .rail-order{display:none}
 
 .workspace[data-mode=draw] .tweener-tool{display:none}
 .workspace[data-mode=draw] #inspector .inspector-section{padding-block:12px}

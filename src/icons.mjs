@@ -50,6 +50,7 @@
  */
 const shapes = Object.freeze({
   pin: '<path d="m16 3 5 5-4 1-3 5v3l-7-7h3l5-3zM9 15l-6 6"/>',
+  "stretch-vertical": '<path d="M12 4v16M9 7l3-3 3 3m-6 10 3 3 3-3M5 2h14M5 22h14"/>',
   "stretch-horizontal": '<path d="M4 12h16M7 9l-3 3 3 3m10-6 3 3-3 3M2 5v14M22 5v14"/>',
   // Builder glyphs depict the actual operation on a joint or segment.
  "builder-chain": '<path d="M4 17l6-11 5 9 5-10"/><circle cx="4" cy="17" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="15" r="2"/>',
@@ -242,6 +243,8 @@ const shapes = Object.freeze({
     '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" />',
   "panel-right":
     '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M15 3v18" />',
+  "panel-top":
+    '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" />',
   "panel-bottom":
     '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 15h18" />',
   // The shell's panels (visual-system §10): Properties, VFX, Library, Structure, Timeline… and Layout.

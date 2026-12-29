@@ -769,7 +769,7 @@ async function createWindow(storageCleared = Promise.resolve()) {
   window = new BrowserWindow({
     width: 1560, height: 1000, minWidth: 1000, minHeight: 680,
     ...(backgroundWindow ? { x: -20000, y: -20000, skipTaskbar: true } : {}),
-    backgroundColor: '#0a0b0f', show: false,
+    backgroundColor: '#161616', show: false,
     title: 'SegmentAnimator',
     icon: path.join(__dirname, 'assets', 'stykanimate.png'),
     frame: process.platform === 'darwin',

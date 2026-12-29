@@ -3,23 +3,24 @@ import {replaceLocalized, translatedElement, localizedAttribute, messageAttribut
 import {t as interfaceText, messageText as sayTimeline} from './localization.mjs';
 
 /**
- * The timeline header (architecture.md §3.14, experience.md §5.6): one header
- * for Simple and Advanced in three clusters, laid out in the static slots of
- * `.timeline-toolbar` (index.html):
+ * The timeline header (architecture.md §3.14, experience.md §5.6) in three
+ * clusters, laid out in the static slots of `.timeline-toolbar` (index.html):
  *
- *   start      Simple │ Advanced, Add frame (one button for both modes), in
- *              Advanced on a drawing layer the Next copy split, and Edit
- *              together (#range-edit: shown with its word and count only while
- *              it can apply, the command palette reaches it any time; not on
- *              a one-frame file, and in Simple it is the frame bar's switch)
- *   transport  First frame, previous, Play, next, Loop, the readout (a click
- *              opens Go to frame) and the frame rate (#fps, an inline field)
- *   end        the view tools (the ruler-tools slot: #timeline-zoom, Fit
- *              timeline, #expand-timeline), then after a hairline Onion (a
- *              split button), Audio (a dot while the animation has sound) and
- *              Timeline ⋯ (#timeline-menu-button) with the rare rows
+ *   start      on a drawing layer the Next copy split, and Edit together
+ *              (#range-edit: shown with its word and count only while it can
+ *              apply, the command palette reaches it any time; not on a
+ *              one-frame file)
+ *   transport  in the middle: Play, Loop, the readout (a click opens Go to
+ *              frame) and the frame rate (#fps, an inline field)
+ *   end        Layer height and Frame width (timeline-size-controls.mjs), Fit
+ *              timeline, then after a hairline Auto key, Onion (a split
+ *              button) and Timeline ⋯ (#timeline-menu-button) with the rare
+ *              rows
  *
- * so the Advanced grid and Simple's cards take the island's whole width.
+ * The touch interface has no keys for the rest, so there it adds Add frame,
+ * First frame, previous, next, Audio, the zoom slider and #expand-timeline.
+ *
+ * The grid takes the island's whole width.
  *
  * The clusters never touch: the grid keeps a gap between them and slides the
  * transport right into free space; when the header is still too narrow the
@@ -48,15 +49,16 @@ import {openMenu, menuFor} from './ui/ui-menu.mjs';
 import {createPopover} from './ui/ui-popover.mjs';
 import {setAttr, setHidden, setProp, setText, setVar} from './ui/dom-write.mjs';
 import {bandBottom} from './shell/topbar.mjs';
+import {createSizeControls} from './timeline-size-controls.mjs';
 import {normalizePlaybackRange, playbackRangeFromFrames} from './playback-window.mjs';
 
 /**
  * What folds, in order (experience.md §1.8, revision 4.3): the zoom slider (Ctrl + wheel and Fit still zoom), Edit
  * together's word, Next copy's word and Auto key's word. Auto key and Playback range then move into
- * Timeline ⋯ before Add frame loses its word; Next copy and finally the timeline mode switch follow. The same commands and
- * radio values remain available there, including with expanded translated captions.
+ * Timeline ⋯ before Add frame loses its word; Next copy follows. The same commands and
+ * values remain available there, including with expanded translated captions.
  */
-export const HEADER_FOLDS = Object.freeze(['zoom', 'together', 'cel', 'autokey', 'autokeymenu', 'playbackrangemenu', 'add', 'celmenu', 'modemenu']);
+export const HEADER_FOLDS = Object.freeze(['zoom', 'together', 'cel', 'autokey', 'autokeymenu', 'playbackrangemenu', 'add', 'celmenu']);
 const WORDS = 7;
 
 /** Which folds a header applies: the first `count` of HEADER_FOLDS; at the minimal tier every word from the start. */
@@ -109,16 +111,12 @@ export function createTimelineHeader(ctx, host) {
   rulerTools.setAttribute('role', 'group');
   localizedAttribute(rulerTools, 'aria-label', "timeline.zoomTools", {});
 
-  // ---- Start: the mode switch, Add frame, Next copy and Edit together ----
-  const modes = $('timeline-workflow');
-  modes.classList.add('tl-mode');
-  kit(modes, ['ui-segmented'], {size: 'sm'});
-  for (const item of modes.querySelectorAll('[data-timeline-mode]')) kit(item, ['ui-segmented-item']);
+  // ---- Start: Add frame, Next copy and Edit together ----
   // .sheet-header-tools > .sheet-frame-tools: the hooks tests and hotkey hints find Add frame by, and
   // the class an audio clip's selection sets to hide the frame commands (layer-timeline's headerTools).
   const frameWrap = element('div', null, 'sheet-header-tools tl-frame-wrap');
   const frameTools = element('div', frameWrap, 'sheet-frame-tools tl-frame-tools');
-  modes.after(frameWrap);
+  start.prepend(frameWrap);
   const addFrame = element('button', frameTools, 'ui-button sheet-add-button sheet-add-frame tl-add');
   addFrame.type = 'button';
   addFrame.dataset.variant = 'ghost';
@@ -256,6 +254,9 @@ export function createTimelineHeader(ctx, host) {
   localizedAttribute(tall, 'data-tooltip', "timeline.tall", {});
   localizedMarkup(tall, icon('panel-bottom'));
   appendLocalized(rulerTools, tall);
+  // The pointer interface: Layer height and Frame width as two buttons that open their slider, in place of the zoom slider.
+  const sizes = createSizeControls({parent: rulerTools, before: fit, iconButton, menuOptions: () => menuOptions(), say,
+    timeline: () => host.timeline, rowHeight: () => ctx.state.settings.timelineRowHeight, setRowHeight: value => host.setRowHeight?.(value)});
 
   // ---- Menus ----
   const menuOptions = () => ({
@@ -274,14 +275,10 @@ export function createTimelineHeader(ctx, host) {
   function timelineMenuItems() {
     const tier = document.documentElement.dataset.tier;
     const items = [];
-    // A phone's touch interface folds Simple │ Advanced and Onion's settings into this menu (features/touch.css).
+    // A phone's touch interface folds Onion's settings into this menu (features/touch.css).
     const root = document.documentElement.dataset;
-    if ((root.input === 'touch' && root.form === 'phone') || (toolbar.dataset.fold ?? '').split(' ').includes('modemenu')) {
-      const current = modes.querySelector('[aria-pressed="true"]')?.dataset.timelineMode;
-      for (const item of modes.querySelectorAll('[data-timeline-mode]'))
-        items.push({label: say(item.dataset.timelineMode === 'simple' ? 'chrome.simple' : 'chrome.advanced'), labelKey: item.dataset.timelineMode === 'simple' ? 'chrome.simple' : 'chrome.advanced', icon: item.dataset.timelineMode === 'simple' ? 'frame' : 'timeline', radio: true, group: 'timeline-mode',
-          checked: item.dataset.timelineMode === current, run: () => item.click()});
-      items.push(null, {label: say("timeline.onionSettings"), labelKey: "timeline.onionSettings", labelParams: {}, icon: 'onion', run: () => $('onion-settings-button').click()}, null);
+    if (root.input === 'touch' && root.form === 'phone') {
+      items.push({label: say("timeline.onionSettings"), labelKey: "timeline.onionSettings", labelParams: {}, icon: 'onion', run: () => $('onion-settings-button').click()}, null);
     }
     // The touch timeline's action bar needs the header's room: Auto key is a row here (features/touch.css).
     if (!simple && (root.input === 'touch' || (toolbar.dataset.fold ?? '').split(' ').includes('autokeymenu'))) {
@@ -437,11 +434,19 @@ export function createTimelineHeader(ctx, host) {
 
   // ---- Tier and workspace folds (the header's buttons carry the kit's display, so it hides them itself) ----
   const first = controls.querySelector('[data-action="first-frame"]');
+  const previous = controls.querySelector('[data-action="previous-frame"]'), next = controls.querySelector('[data-action="next-frame"]');
   const workspace = document.querySelector('.workspace');
   let oneFrame = false, simple = false;
   function syncFolds() {
+    // The pointer interface keeps its bar slim: stepping is on the keys (, and .), adding frames and music in the menus,
+    // and the timeline has one mode. The touch interface, without keys, keeps those buttons.
+    const pointer = document.documentElement.dataset.input !== 'touch';
+    toolbar.toggleAttribute('data-slim', pointer);
+    for (const node of [addFrame, previous, next, tall, zoomTools]) setHidden(node, pointer);
+    sizes.setShown(pointer);
     const minimal = document.documentElement.dataset.tier === 'minimal', mode = workspace?.dataset.mode;
-    for (const button of [first, loop, playbackLimits, audio]) setHidden(button, minimal);
+    for (const button of [first, audio]) setHidden(button, minimal || pointer);
+    for (const button of [loop, playbackLimits]) setHidden(button, minimal);
     // Without the timeline stylesheet the header keeps today's sizes, which leave no room for Timeline ⋯ at the
     // minimal width; its rows are the Animation menu's there (Last frame, the key jumps, and the folded buttons).
     setHidden(menuButton, minimal && !styled);
@@ -470,7 +475,7 @@ export function createTimelineHeader(ctx, host) {
   // A tier change folds or restores controls without resizing the header, and so does a new language (the
   // root's lang changes before the words do; the fold measures them on the next frame).
   const tiers = new MutationObserver(() => { syncFolds(); requestFold(); });
-  tiers.observe(document.documentElement, {attributes: true, attributeFilter: ['data-tier', 'lang']});
+  tiers.observe(document.documentElement, {attributes: true, attributeFilter: ['data-tier', 'data-input', 'lang']});
   if (workspace) tiers.observe(workspace, {attributes: true, attributeFilter: ['data-mode']});
   syncFolds();
 
@@ -530,6 +535,7 @@ export function createTimelineHeader(ctx, host) {
     setZoom(value) {
       setProp(zoom, 'value', String(value));
       const min = Number(zoom.min) || 0, max = Number(zoom.max) || 100;
+      sizes.sync();
       setVar(zoom, '--_p', `${Math.round((Number(zoom.value) - min) / Math.max(1, max - min) * 1000) / 10}%`);
     },
     /** State the header shows from the app (the transport surface): Loop's pressed state. Writes nothing unchanged. */

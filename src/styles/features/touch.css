@@ -147,7 +147,6 @@
   /* ---- The timeline's header on a phone: Add frame, the steps and Play, the readout, Onion and ⋯ ----
    * Simple │ Advanced and Onion's settings are rows of Timeline ⋯ (timeline-header.mjs); a press and hold on Onion
    * opens its settings too. */
-  :where(:root[data-form="phone"]) .tl-head .tl-mode { display: none; }
   /* The timeline zooms with two fingers; Fit timeline is a row of Timeline ⋯. */
   :where(:root[data-form="phone"]) .tl-end > .tl-ruler-tools { display: none; }
   :where(:root[data-form="phone"]) .tl-head .tl-onion > .ui-split-more { display: none; }
@@ -173,7 +172,7 @@
   :where(:root[data-input="touch"]) .shell-rail :where(.ui-tool-tick-button, .tweener-arrow) { inline-size: 24px; block-size: 24px; }
 
   /* ---- An upright phone's tool bar: its tools and Build's quick options in one row (layout/touch.css places it) ---- */
-  :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.tool-dock, .rail-quick, .rail-order) { flex-direction: row; }
+  :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.tool-dock, .rail-quick) { flex-direction: row; }
   :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.rail-add) { margin-block-end: 0; margin-inline-end: var(--space-1-5); }
   :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.rail-add)::after {
     inset: 8px calc(-1 * var(--space-1-5) - 2px) 8px auto; inline-size: 1px; block-size: auto;
@@ -185,7 +184,6 @@
   :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.rail-quick)::before {
     inset: calc(50% - 10px) auto auto 0; inline-size: 1px; block-size: 20px;
   }
-  :where(.workspace[data-rail-orientation="horizontal"]) > .shell-rail :where(.rail-order) { display: flex; margin: 0 0 0 var(--space-2); }
 
   /* ---- The modifier buttons: a column of labelled toggles over one round button that shows what is on ---- */
   .touch-modifiers-list {

@@ -15,6 +15,7 @@ import {normalizePlaybackQuality, playbackQualityOptions} from './preview-qualit
 import { normalizeSectionMemory } from './inspector-kit.mjs';
 import {normalizeExportPreferences} from './export-request.mjs';
 
+import { ROW, ROW_RANGE } from './timeline-rows.mjs';
 import { normalizeFingerDraw, normalizeTouchSetting } from './touch/touch-mode.mjs';
 
 export const EDITOR_SETTINGS_KEY = "stykanimate.editor.settings.v1";
@@ -30,6 +31,8 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   fingerDraw: "auto",
   hotkeys: DEFAULT_HOTKEYS,
   timelineMode: "advanced",
+  timelineRowHeight: ROW,
+  libraryView: "list",
   replaceKeyframesOnDrop: true,
   showHandles: true,
   showCamera: false,
@@ -84,7 +87,6 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   onionMode: 'keyframes',
   onionCamera: false,
   onionShowOnTop: false,
-  onionTimelineMarkers: true,
   autoKey: false,
   loopPlayback: true,
   fitViewOnPlayback: true,
@@ -127,8 +129,8 @@ export function normalizeEditorSettings(value = {}) {
   if (['same', 'front'].includes(value?.pasteDepth)) result.pasteDepth = value.pasteDepth;
   if (['instance', 'unique'].includes(value?.altDragDuplicate))
     result.altDragDuplicate = value.altDragDuplicate;
-  if (value?.timelineMode === "simple" || value?.timelineMode === "advanced")
-    result.timelineMode = value.timelineMode;
+  // The timeline has one mode; preferences saved with the retired Simple mode open it too.
+  result.timelineMode = "advanced";
   for (const key of [
     "replaceKeyframesOnDrop",
     "showHandles",
@@ -153,7 +155,6 @@ export function normalizeEditorSettings(value = {}) {
     "onionTint",
     "onionCamera",
     "onionShowOnTop",
-    "onionTimelineMarkers",
     "autoKey",
     "loopPlayback",
     "fitViewOnPlayback",
@@ -166,6 +167,7 @@ export function normalizeEditorSettings(value = {}) {
     ["canvasGridSpacing", 4, 1000], ["canvasGridOpacity", 0.05, 0.6],
     ["canvasGuideX", 0, 1], ["canvasGuideY", 0, 1],
     ["handleSize", 3, 10],
+    ["timelineRowHeight", ROW_RANGE.min, ROW_RANGE.max],
     ["onionCount", 0, 9],
     ["onionOpacity", 0, 1],
     ["onionBefore", 0, Number.MAX_SAFE_INTEGER],
@@ -181,6 +183,7 @@ export function normalizeEditorSettings(value = {}) {
   for(const key of ['onionRangeBefore','onionRangeAfter'])
     if(Number.isFinite(value?.[key]))result[key]=Math.max(0,Math.min(10000000,Math.round(value[key])));
   result.onionCount = Math.round(result.onionCount);
+  result.timelineRowHeight = Math.round(result.timelineRowHeight);
   result.motionPathRange = Math.round(result.motionPathRange);
   result.motionPathFalloffRadius = Math.round(result.motionPathFalloffRadius);
   for (const key of ['onionBefore','onionAfter','onionStep']) result[key] = Math.round(result[key]);
@@ -192,6 +195,7 @@ export function normalizeEditorSettings(value = {}) {
   if (['keyframes','frames'].includes(value?.onionMode)) result.onionMode = value.onionMode;
   result.inspectorSections = normalizeSectionMemory(value?.inspectorSections);
   if (value?.exportPreferences && typeof value.exportPreferences === 'object') result.exportPreferences = normalizeExportPreferences(value.exportPreferences);
+  if (['grid', 'list'].includes(value?.libraryView)) result.libraryView = value.libraryView;
   if (['grid', 'list'].includes(value?.homeLayout)) result.homeLayout = value.homeLayout;
   if (['recent', 'name', 'modified'].includes(value?.homeSort)) result.homeSort = value.homeSort;
   result.tutorialsDone = normalizeTutorialsDone(value?.tutorialsDone);
@@ -229,33 +233,6 @@ const themeArt = (theme) =>
   theme === "system"
     ? `<span class="styk-settings-mini" data-mini="light">${MINI_WINDOW}</span><span class="styk-settings-mini" data-mini="dark" data-half>${MINI_WINDOW}</span>`
     : `<span class="styk-settings-mini" data-mini="${theme}">${MINI_WINDOW}</span>`;
-
-/** Three layer rows with keys and a playhead (Advanced), or a strip of poses (Simple). */
-const TIMELINE_ART = {
-  advanced: `<svg viewBox="0 0 160 64" aria-hidden="true" focusable="false">${[6, 25, 44]
-    .map(
-      (y, row) =>
-        `<rect class="t-track" x="0" y="${y}" width="160" height="14" rx="4"/>${[
-          [18, 62, 118],
-          [30, 92, 140],
-          [18, 78],
-        ][row]
-          .map((x) => `<path class="t-key" d="M${x} ${y + 2}l5 5-5 5-5-5z"/>`)
-          .join("")}`,
-    )
-    .join("")}<path class="t-head" d="M70 2v60"/><rect class="t-head-cap" x="66" y="0" width="8" height="5" rx="1.5"/></svg>`,
-  simple: `<svg viewBox="0 0 160 64" aria-hidden="true" focusable="false">${[
-    "M17 27l-6 10m6-10 6 10M17 19l-7 3m7-3 7-3",
-    "M17 27l-8 8m8-8 3 11M17 19l-8-2m8 2 7 4",
-    "M17 27l-2 11m2-11 8 7M17 19l-6 6m6-6 5-7",
-    "M17 27l-6 10m6-10 6 10M17 19l-7-5m7 5 7-5",
-  ]
-    .map(
-      (limbs, index) =>
-        `<g transform="translate(${4 + index * 39} 8)"><rect class="t-frame${index === 1 ? " is-current" : ""}" width="34" height="48" rx="5"/><circle class="t-figure" cx="17" cy="12" r="3.2"/><path class="t-limb" d="M17 15v12${limbs}"/></g>`,
-    )
-    .join("")}</svg>`,
-};
 
 /** The settings this browser saved (the desktop app keeps them in its main process instead); {} when none can be read. */
 export function storedEditorSettings() {
@@ -615,10 +592,6 @@ export class EditorSettings {
       const themes = `<div class="styk-settings-row styk-settings-block"><span class="styk-settings-label" ${messageAttributes('settings.theme', {})}>${escape(this.t('settings.theme'))}</span><div class="styk-settings-tiles" data-columns="3" role="radiogroup" aria-label="${escape(this.t('settings.theme'))}" ${messageAttributes('settings.theme', {}, "aria-label")}>${['system', 'light', 'dark'].map(theme => `<label class="styk-settings-tile"><input type="radio" name="editor-theme" data-setting="theme" value="${theme}" ${value.theme === theme ? 'checked' : ''}><span class="styk-settings-art styk-settings-theme-art">${themeArt(theme)}</span><span class="styk-settings-tile-name" ${messageAttributes('settings.' + theme, {})}>${escape(this.t('settings.' + theme))}</span></label>`).join('')}</div></div>`;
       const language = this.select(this.t('settings.language'), 'locale', SUPPORTED_LOCALES.map(locale => [locale.id, locale.nativeName]));
       const coverage = this.localization.hasFallback ? `<p class="styk-settings-note">${icon('alert')}<span data-locale-coverage ${messageAttributes('settings.partialLanguage', {})}>${escape(this.t('settings.partialLanguage'))}</span></p>` : '';
-      const timeline = `<div class="styk-settings-row styk-settings-block"><div class="styk-settings-tiles" data-columns="2" role="radiogroup" aria-label="${escape(this.t('settings.timelineMode'))}" ${messageAttributes('settings.timelineMode', {}, "aria-label")}>${[
-        ["advanced", this.t("timeline.advanced"), this.t("settings.advancedDescription")],
-        ["simple", this.t("timeline.simple"), this.t("settings.simpleDescription")],
-      ].map((_tuple) => {const [id, label, description] = _tuple; const _messages = tupleMessages(_tuple); return `<label class="styk-settings-tile styk-settings-mode"><input type="radio" name="timeline-mode" data-setting="timelineMode" value="${id}" ${value.timelineMode === id ? "checked" : ""}><span class="styk-settings-art styk-settings-timeline-art" data-art="${id}">${TIMELINE_ART[id]}</span><strong class="styk-settings-tile-name"${_messages[1] ? ' ' + messageAttributes(_messages[1].key, _messages[1].params) : ''}>${escape(label)}</strong><small class="styk-settings-hint"${_messages[2] ? ' ' + messageAttributes(_messages[2].key, _messages[2].params) : ''}>${escape(description)}</small></label>`;}).join("")}</div></div>`;
       const workspace = this.onResetWorkspace
         ? this.group(this.t('settings.workspace'), `<div class="styk-settings-row">${this.text(say("settings.panelLayouts"), say("settings.panelLayoutsNote"))}<button type="button" class="ui-button" data-size="sm" data-settings-reset>${icon("undo")}${escape(this.t('settings.resetPanels'))}</button></div>`)
         : "";
@@ -628,7 +601,6 @@ export class EditorSettings {
       return this.group(this.t("settings.appearance"), themes + language + coverage + this.scaleControl())
         + this.group(say("settings.startup"), this.checkbox(say("settings.showHomeOnStartup"), 'showHomeOnStartup', say("settings.showHomeOnStartupNote")))
         + touch
-        + this.group(this.t('timeline.title'), timeline)
         + workspace;
     }
     if (tab === "canvas") {
@@ -739,7 +711,6 @@ export class EditorSettings {
     this.pendingRevision = (this.pendingRevision || 0) + 1;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.flush(), patch.locale !== undefined ? 0 : 200);
-    if (patch.timelineMode !== undefined) this.render();
     if (patch.builderCanvasColor !== undefined) {
       const toggle = this.content.querySelector('[data-setting="useBuilderCanvasColor"]');
       if (toggle) toggle.checked = next.useBuilderCanvasColor;
