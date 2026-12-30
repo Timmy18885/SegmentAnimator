@@ -37,6 +37,8 @@ export async function paintedDocument(base = 'sheet-layers', colors = [11, 22]) 
     const layer = editor.createDrawingLayer('Ink');
     const cels = [];
     for (const [index, color] of colors.entries()) {
+      // Each drawing lasts until the next one: a frame nobody made between them would stay free.
+      if (index) editor.extendDrawing([layer.id], 2);
       editor.seek(index * 3);
       if (index) editor.drawingKey([layer.id], index * 3, {blank: true});
       const target = editor.prepareDrawingCel({pixelsPerUnit: 1, world: {x: 100 + index * 10, y: 100}});

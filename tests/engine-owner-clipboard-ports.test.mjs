@@ -5,7 +5,7 @@ import '../engine/tools/v8-pin.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Editor} from '../src/editor.mjs';
-import {drawingMetadata} from '../src/drawing-model.mjs';
+import {drawingMetadata, isGap} from '../src/drawing-model.mjs';
 import {installEngineOwner} from '../src/engine/engine-owner.mjs';
 import {engineBuilt} from './support/engine-node.mjs';
 import {bothWays, recordedDocument} from './support/owned-vs-plain.mjs';
@@ -109,15 +109,23 @@ refs.test('moving or copying frames of a drawing layer onto another layer is one
   }
 });
 
-refs.test('copying drawing keys along their layer makes cels of their own', opts, async take => {
+// The editor alone stretched the last drawing up to the copy; a drawing now leaves the frames between free (docs/DRAWING.md).
+test('copying drawing keys along their layer makes cels of their own and leaves the frames between free', opts, async () => {
   const {document, layer, cels: original} = await paintedDocument();
-  const {owned} = await bothWays(take, document, editor => {
+  const editor = new Editor({demo: false, layerTimeline: true, propertyChannels: true}).load(structuredClone(document)), owner = installEngineOwner(editor);
+  try {
+    const track = () => editor.report._styk.layerSheet.tracks[layer], before = structuredClone(track()), entries = editor._undo.length;
     editor.sheetMoveFrames([layer], 0, 5, 12, {copy: true});
     assert.equal(editor.undoLabel, 'Copy frames');
-    const made = cels(editor.report).filter(id => !original.includes(id));
-    assert.equal(made.length, original.length, 'every copied cel is a new one');
-  }, {expectEntries: 1});
-  assert.ok(owned.states.length);
+    assert.equal(editor._undo.length, entries + 1, 'one step');
+    assert.deepEqual(track().keys.map(key => key.tick + (isGap(key) ? ' free' : '')), ['0', '3', '4 free', '12', '15']);
+    assert.equal(track().end, 16);
+    assert.equal(cels(editor.report).filter(id => !original.includes(id)).length, original.length, 'every copied cel is a new one');
+    const after = structuredClone(track());
+    editor.undo(); assert.deepEqual(track(), before);
+    editor.redo(); assert.deepEqual(track(), after);
+    assert.deepEqual(Object.keys(owner.refused), [], 'the session refused nothing');
+  } finally { owner.release(); }
 });
 
 refs.test('pasting frames with the parts of a broken-apart movieclip keeps them with their instance', opts, async take => {

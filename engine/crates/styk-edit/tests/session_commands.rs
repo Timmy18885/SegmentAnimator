@@ -320,3 +320,73 @@ fn a_key_or_a_frame_after_on_a_drawing_layer_is_a_cel() {
     assert_eq!(cels(&session).len(), 2);
     assert_eq!(undo_label(&mut session), "Next copied drawing");
 }
+
+/// Each key of a drawing layer as its tick and what it opens: a drawing, a blank drawing or a gap.
+fn frames_of(session: &Session, id: &str) -> (Vec<(f64, &'static str)>, f64) {
+    let track = session.report().path(&["_styk", "layerSheet", "tracks", id]).unwrap();
+    let keys = track.get("keys").and_then(Value::elements).unwrap().iter().map(|key| {
+        let empty = key.get("empty") == Some(&Value::Bool(true));
+        let gap = key.get("interpolation").and_then(Value::as_str) == Some("hold");
+        (key.get("tick").and_then(Value::as_f64).unwrap(), if !empty { "drawing" } else if gap { "gap" } else { "blank" })
+    }).collect();
+    (keys, track.get("end").and_then(Value::as_f64).unwrap())
+}
+
+#[test]
+fn a_drawing_made_in_free_frames_takes_one_frame_and_the_rest_stay_free() {
+    let mut session = with_a_cel();
+    // Past the end: the first cel keeps its ten frames.
+    assert_eq!(ok(&mut session, "addDrawingFrame", r#"["layer-2",14]"#), Value::Bool(true));
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (14.0, "blank")], 15.0));
+    // Between two drawings.
+    assert_eq!(ok(&mut session, "openDrawingFrame", r#"["layer-2",12]"#), Value::Bool(true));
+    assert_eq!(frames_of(&session, "layer-2").0, vec![(0.0, "drawing"), (10.0, "gap"), (12.0, "blank"), (13.0, "gap"), (14.0, "blank")]);
+    assert_eq!(ok(&mut session, "openDrawingFrame", r#"["layer-2",12]"#), Value::Bool(false), "the frame has a drawing already");
+    // At the frame the gap starts on, and after a drawing: the free frame is taken, nothing moves.
+    assert_eq!(ok(&mut session, "addDrawingFrame", r#"["layer-2",0]"#), Value::Bool(true));
+    assert_eq!(frames_of(&session, "layer-2").0, vec![(0.0, "drawing"), (10.0, "blank"), (11.0, "gap"), (12.0, "blank"), (13.0, "gap"), (14.0, "blank")]);
+    // A copy in a gap is of the last drawing before it.
+    assert_eq!(draw(&mut session, "drawingKey", r#"[["layer-2"],11]"#, "").get("status").and_then(Value::as_str), Some("ok"));
+    assert_eq!(frames_of(&session, "layer-2").0[2], (11.0, "blank"));
+}
+
+#[test]
+fn deleting_a_drawing_leaves_its_frames_free_and_nothing_grows() {
+    let mut session = with_a_cel();
+    ok(&mut session, "addDrawingFrame", r#"["layer-2",12]"#);
+    ok(&mut session, "addDrawingFrame", r#"["layer-2",15]"#);
+    let before = frames_of(&session, "layer-2");
+    assert_eq!(before, (vec![(0.0, "drawing"), (10.0, "gap"), (12.0, "blank"), (13.0, "gap"), (15.0, "blank")], 16.0));
+    assert_eq!(ok(&mut session, "clearDrawings", r#"[["layer-2"],12,12]"#), Value::Bool(true));
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (15.0, "blank")], 16.0));
+    assert_eq!(undo_label(&mut session), "Delete drawings");
+    assert_eq!(ok(&mut session, "clearDrawings", r#"[["layer-2"],11,11]"#), Value::Bool(false), "a free frame has nothing to delete");
+    // The last drawing takes the free frames before it along.
+    ok(&mut session, "clearDrawings", r#"[["layer-2"],15,15]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing")], 10.0));
+    // A range is exactly its frames; the held drawing goes on after it.
+    ok(&mut session, "clearDrawings", r#"[["layer-2"],3,5]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (3.0, "gap"), (6.0, "drawing")], 10.0));
+    ok(&mut session, "undo", "[]");
+    // Any frame of a drawing names it whole, the first one included; a layer without drawings starts again.
+    ok(&mut session, "clearDrawings", r#"[["layer-2"],4,4]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "blank")], 1.0));
+    ok(&mut session, "undo", "[]");
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing")], 10.0));
+}
+
+#[test]
+fn a_drawing_moves_with_its_length_and_leaves_its_frames_free() {
+    let mut session = with_a_cel();
+    ok(&mut session, "addDrawingFrame", r#"["layer-2",12]"#);
+    ok(&mut session, "sheetSetDuration", r#"[2,"layer-2",12]"#);
+    ok(&mut session, "addDrawingFrame", r#"["layer-2",20]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (12.0, "blank"), (14.0, "gap"), (20.0, "blank")], 21.0));
+    ok(&mut session, "sheetMoveFrames", r#"[["layer-2"],12,12,3]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (15.0, "blank"), (17.0, "gap"), (20.0, "blank")], 21.0));
+    // Held longer, it takes free frames first and only then moves what follows.
+    ok(&mut session, "sheetSetDuration", r#"[4,"layer-2",15]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (15.0, "blank"), (19.0, "gap"), (20.0, "blank")], 21.0));
+    ok(&mut session, "sheetSetDuration", r#"[7,"layer-2",15]"#);
+    assert_eq!(frames_of(&session, "layer-2"), (vec![(0.0, "drawing"), (10.0, "gap"), (15.0, "blank"), (22.0, "blank")], 23.0));
+}

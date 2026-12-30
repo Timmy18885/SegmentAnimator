@@ -170,7 +170,15 @@ impl Editor {
             Ok(())
         };
         if written.is_some() {
-            self.movieclip_batch(&label, commit)?;
+            // A frame the stroke opened for itself goes with it.
+            self.begin_batch_from(crate::drawing_structure::OPENED_FRAME, &label)?;
+            match commit(self) {
+                Ok(()) => self.end_batch()?,
+                Err(error) => {
+                    self.abort_batch()?;
+                    return Err(error);
+                }
+            }
         } else {
             commit(self)?;
         }

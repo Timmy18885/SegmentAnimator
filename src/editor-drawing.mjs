@@ -17,8 +17,9 @@ export const editorDrawingMethods={
     if(figure&&!drawingMetadata(figure))throw messageError(new Error(''), "errors.editorDrawing.convertThisImageToADrawingBeforePainting", {});
     return {id,key,end:next?.tick??track.end,object,figure};
   },
-  prepareDrawingCel({pixelsPerUnit=1,world={x:0,y:0}}={}) {
-    const target=this.drawingTarget();if(target.figure)return target;
+  prepareDrawingCel({pixelsPerUnit=1,world={x:0,y:0},open=true}={}) {
+    // Where the layer has no drawing, painting takes that one frame.
+    if(open)this.openDrawingFrame();const target=this.drawingTarget();if(target.figure)return target;
     const figure=createDrawingFigure({pixelsPerUnit,figureTypeId:nextFigureTypeId(this.report.figure_types)});
     const uid=this.getLayerFigureUids(target.id)[0]??this._nextUid;
     const object=createObject(figure,uid,world.x,world.y,{scale:1/pixelsPerUnit});
