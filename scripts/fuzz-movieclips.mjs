@@ -133,7 +133,7 @@ const gestures = {
     let target;
     try { target = editor.prepareDrawingCel(where); } catch { editor.createDrawingLayer(); target = editor.prepareDrawingCel(where); }
     const surface = await drawings().surface(target.figure);
-    const brush = new DrawingStroke(surface.store, {size: 8, pressureSize: false, seed: ++strokes});
+    const brush = new DrawingStroke(surface.store, {size: 8, seed: ++strokes});
     brush.sample({x: int(5, 55), y: int(5, 55)}); brush.sample({x: int(5, 55), y: int(5, 55)});
     editor.commitDrawingPixels(target, brush.finish());
   },

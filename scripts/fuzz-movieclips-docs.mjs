@@ -161,7 +161,7 @@ async function runSeed(docName, seed) {
     drawingLayer() { e().createDrawingLayer(); },
     drawFrame() { e().addDrawingFrame?.(); },
     async draw() { const w = {pixelsPerUnit: 1, world: {x: int(0, 60), y: int(0, 60)}}; logging = false; try { let target; try { target = e().prepareDrawingCel(w); } catch { e().createDrawingLayer(); target = e().prepareDrawingCel(w); } const surface = await e().drawingResources.surface(target.figure);
-      const b = new DrawingStroke(surface.store, {size: 8, pressureSize: false, seed: ++stroke}); const pts = [{x: int(5, 55), y: int(5, 55)}, {x: int(5, 55), y: int(5, 55)}]; b.sample(pts[0]); b.sample(pts[1]); e().commitDrawingPixels(target, b.finish()); OPS.push({op: 'draw', i: cur.id, w, pts: pts, seed: stroke}); } finally { logging = true; } },
+      const b = new DrawingStroke(surface.store, {size: 8, seed: ++stroke}); const pts = [{x: int(5, 55), y: int(5, 55)}, {x: int(5, 55), y: int(5, 55)}]; b.sample(pts[0]); b.sample(pts[1]); e().commitDrawingPixels(target, b.finish()); OPS.push({op: 'draw', i: cur.id, w, pts: pts, seed: stroke}); } finally { logging = true; } },
     // The gestures that edit a figure's segments act on the joint of any figure, a drawing cel included (a cel refuses what would break it), with arguments they take.
     addSegment() { oneJoint(); e().addSegment?.(); }, delSegment() { oneJoint(); e().deleteSegment?.(); }, splitSeg() { oneJoint(); e().splitSegment?.(0.1 + rnd() * 0.8); },
     segValues() { oneJoint(); e().setSegmentValues?.(rnd() < 0.5 ? {length: int(10, 60)} : {angle: int(-170, 170)}); }, mirror() { oneJoint(); e().mirrorSegment?.(); },

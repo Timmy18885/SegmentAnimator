@@ -27,7 +27,7 @@ try{
   check('normal brush drawing defaults to 2x pixels',await page.evaluate(()=>styk.editor.drawingTarget().figure._styk.drawing.pixelsPerUnit===2));
   check('Properties contains no exposure or frame creation controls',await page.locator('#inspector [data-draw-action="blank"],#inspector [data-draw-action="copy-key"],#inspector [data-draw-action^="next-"],#inspector [data-property="draw:length"]').count()===0);
   check('brush preview paints a live stroke sample',await page.locator('canvas.drawing-preview').isVisible()&&await page.evaluate(()=>{const c=document.querySelector('canvas.drawing-preview'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let i=3;i<d.length;i+=4)a+=d[i];return a>0;}));
-  check('dynamics toggles render as property switches',await page.locator('.property-toggle input[data-draw-setting="pressureSize"]').count()===1&&await page.locator('.property-toggle input[data-draw-setting="pressureOpacity"]').count()===1);
+  check('the painting toggles render as property switches',await page.locator('.property-toggle input[data-draw-setting="alphaLock"]').count()===1&&await page.locator('.property-toggle input[data-draw-setting="colorize"]').count()===1);
   check('drawing eyedropper is fully removed',await page.locator('[data-tool="drawing-eyedropper"],[data-draw-action="eyedropper"],[data-icon="pipette"]').count()===0);
   await page.locator('#viewport').focus();await page.keyboard.press('i');
   check('i does not activate a drawing eyedropper',await page.evaluate(()=>styk.drawing.tool==='brush'));
@@ -36,11 +36,12 @@ try{
   const inspectorBox=await page.locator('#inspector').boundingBox();await page.mouse.move(inspectorBox.x+inspectorBox.width/2,inspectorBox.y+inspectorBox.height/2);
   check('brush ring clears when the pointer leaves the canvas',await page.evaluate(()=>styk.drawing.cursor===null));
   check('copied drawing action is available in the timeline',await page.getByRole('button',{name:'Next copied drawing',exact:true}).isVisible());
-  await page.locator('[data-draw-preset="pencil"]').click();await page.waitForSelector('[data-draw-preset="pencil"][aria-pressed="true"]');
-  check('the active preset shows its pressed state',await page.locator('[data-draw-preset="pencil"][aria-pressed="true"]').isVisible());
+  await page.locator('[data-draw-preset="classic/pencil"]').click();await page.waitForSelector('[data-draw-preset="classic/pencil"][aria-pressed="true"]');
+  check('the active preset shows its pressed state',await page.locator('[data-draw-preset="classic/pencil"][aria-pressed="true"]').isVisible());
+  await page.evaluate(()=>{window.pencilSize=styk.drawing.settings.size;});
   await page.locator('[data-tool="drawing-eraser"]').click();await page.evaluate(()=>styk.drawing.propertySet('draw:size',42));await page.locator('[data-tool="drawing-brush"]').click();
-  check('Brush remembers its preset and size independently of Eraser',await page.evaluate(()=>styk.drawing.settings.size===2&&styk.drawing.settings.preset==='pencil'));
-  await page.locator('[data-tool="drawing-eraser"]').click();check('Eraser remembers its own size',await page.evaluate(()=>styk.drawing.settings.size===42));await page.locator('[data-tool="drawing-brush"]').click();await page.locator('[data-draw-preset="ink"]').click();
+  check('Brush remembers its preset and size independently of Eraser',await page.evaluate(()=>styk.drawing.settings.size===pencilSize&&styk.drawing.settings.preset==='classic/pencil'));
+  await page.locator('[data-tool="drawing-eraser"]').click();check('Eraser remembers its own size',await page.evaluate(()=>styk.drawing.settings.size===42));await page.locator('[data-tool="drawing-brush"]').click();await page.locator('[data-draw-preset="classic/pen"]').click();
   await page.evaluate(async()=>{await styk.drawing.barrier();const e=styk.editor,d=styk.drawing,t=e.drawingTarget(),{drawingPixelMatrix}=await import('/src/drawing-model.mjs'),s=await d.owner.surface(t.figure);window.oldDrawing={id:t.figure._styk.drawing.celId,figure:t.figure,object:structuredClone(t.object),snap:pix(s.store),matrix:drawingPixelMatrix(d.geometryItem(t)),revision:e.revision};});
   await page.mouse.move(x,y);await page.mouse.down({button:'middle'});await page.mouse.move(x-600,y,{steps:12});await page.mouse.up({button:'middle'});
   const strokeStart=performance.now();await stroke(x+80,y+80);const strokeMs=performance.now()-strokeStart;
@@ -124,12 +125,12 @@ try{
       e.createDrawingLayer('Budget probe');e.selectSheetLayer(e.layers.at(-1).id);
       out.tick0=e.tick;
       const t0=e.prepareDrawingCel({pixelsPerUnit:1,world:{x:32,y:32}}),s0=await owner.surface(t0.figure);
-      const dot=new DrawingStroke(s0.store,{size:12,pressureSize:false});dot.sample({x:40,y:40});
+      const dot=new DrawingStroke(s0.store,{size:12});dot.sample({x:40,y:40});
       e.commitDrawingPixels(t0,dot.finish());await d.barrier();
       out.fig0=t0.figure;out.tick1=null;
       e.nextDrawing([e.activeLayerId],{blank:true,length:1});out.tick1=e.tick;
       const t1=e.prepareDrawingCel({pixelsPerUnit:1,world:{x:32,y:32}}),s1=await owner.surface(t1.figure);
-      const band=new DrawingStroke(s1.store,{size:48,pressureSize:false});
+      const band=new DrawingStroke(s1.store,{size:48});
       band.sample({x:32,y:32});band.sample({x:230,y:32});
       try{e.commitDrawingPixels(t1,band.finish());out.evicted=!owner.entry(out.fig0).store;}
       catch(error){out.error=String(error?.message??error);}

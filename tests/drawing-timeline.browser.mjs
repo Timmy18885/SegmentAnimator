@@ -42,7 +42,7 @@ try{
     const e=styk.editor,d=styk.drawing,{DrawingStroke}=await import('/tests/support/sketch-stroke.mjs'),id=e.drawingTarget().id;
     for(let i=1;i<60;i++)e.nextDrawing([id],{blank:true,length:1});
     for(let i=0;i<60;i++){e.seek(i);const target=e.prepareDrawingCel({pixelsPerUnit:1,world:{x:32,y:32}}),surface=await d.owner.surface(target.figure);
-      const s=new DrawingStroke(surface.store,{size:8,pressureSize:false});s.sample({x:10+(i%8)*8,y:10+i});e.commitDrawingPixels(target,s.finish());}
+      const s=new DrawingStroke(surface.store,{size:8});s.sample({x:10+(i%8)*8,y:10+i});e.commitDrawingPixels(target,s.finish());}
     await d.barrier();e.seek(0);
     return {ticks:e.totalTicks,entries:d.owner.stats.entries,workers:d.owner.stats.workers};
   });
@@ -79,7 +79,7 @@ try{
   const thumb=await page.evaluate(async()=>{
     const e=styk.editor,owner=styk.drawing.owner,{DrawingStroke}=await import('/tests/support/sketch-stroke.mjs');
     e.seek(30);const target=e.drawingTarget(),surface=await owner.surface(target.figure);
-    const s=new DrawingStroke(surface.store,{size:16,pressureSize:false});
+    const s=new DrawingStroke(surface.store,{size:16});
     for(let x=0;x<=600;x+=40)s.sample({x,y:10});
     e.commitDrawingPixels(target,s.finish());
     const figure=target.figure,sourceWidth=surface.store.bounds.width;

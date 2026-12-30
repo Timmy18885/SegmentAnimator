@@ -107,22 +107,22 @@ try{
     const jit=[{x:20,y:20}];let x=20,y=20;
     for(let i=1;i<=20;i++)jit.push({x:x+=4,y:y+(i%2?1.6:-1.6)});
     const cx=x,cy=y;for(let i=1;i<=20;i++)jit.push({x:cx,y:cy+i*4});
-    const a=new DrawingStroke(new TileStore(),{size:8,pressureSize:false,stabilization:0,spacingRatio:.2});
+    const a=new DrawingStroke(new TileStore(),{size:8});
     for(const p of jit)a.sample(p);a.finish();
     let gaps=0;for(let i=1;i<jit.length;i++){const p=jit[i-1],q=jit[i],n=Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/2));for(let j=0;j<=n;j++)if(!near(a.store,p.x+(q.x-p.x)*j/n,p.y+(q.y-p.y)*j/n,8))gaps++;}
-    // A slow small circle at stabilization .95 must follow the curve, not stall.
-    const circ=[];for(let i=0;i<=120;i++){const t=i/120*Math.PI*2;circ.push({x:200+20*Math.cos(t),y:200+20*Math.sin(t),time:i*50});}
-    const b=new DrawingStroke(new TileStore(),{size:10,pressureSize:false,stabilization:.95,spacingRatio:.1,pixelsPerUnit:1});
-    for(const p of circ)b.sample(p);b.finish();
+    // A slow small circle through the stabilizer at 100 % must follow the curve, not stall.
+    const {Stabilizer}=await import('/src/drawing-stabilizer.mjs'),circ=[];for(let i=0;i<=120;i++){const t=i/120*Math.PI*2;circ.push({x:200+20*Math.cos(t),y:200+20*Math.sin(t),pressure:1,tiltX:0,tiltY:0,twist:0,time:i*50});}
+    const b=new DrawingStroke(new TileStore(),{size:10}),steady=new Stabilizer({amount:1,emit:p=>b.sample(p)});
+    for(const p of circ)steady.push(p);steady.finish();b.finish();
     let covered=0;for(const p of circ)if(near(b.store,p.x,p.y,24))covered++;
     let painted=0,bb=b.store.bounds;for(let py=bb.y;py<bb.y+bb.height;py++)for(let px=bb.x;px<bb.x+bb.width;px++)if(b.store.pixel(px,py)[3]>100)painted++;
-    // The final dab lands exactly on the last sample at both stabilizations.
-    const end=stab=>{const store=new TileStore(),s=new DrawingStroke(store,{size:6,pressureSize:false,stabilization:stab,pixelsPerUnit:1});s.sample({x:10,y:10});s.sample({x:30,y:16});s.sample({x:47.3,y:22.6});s.finish();return Math.max(store.pixel(47,22)[3],store.pixel(47,23)[3],store.pixel(48,22)[3],store.pixel(48,23)[3]);};
-    return {gaps,covered:covered/circ.length,painted,end0:end(0),end95:end(.95)};
+    // The final dab lands exactly on the last sample with the stabilizer off and full.
+    const end=amount=>{const store=new TileStore(),s=new DrawingStroke(store,{size:6}),steady=new Stabilizer({amount,emit:p=>s.sample({...p,pressure:1})});[[10,10],[30,16],[47.3,22.6]].forEach(([x,y],i)=>steady.push({x,y,pressure:1,tiltX:0,tiltY:0,twist:0,time:i*60}));steady.finish();s.finish();return Math.max(store.pixel(47,22)[3],store.pixel(47,23)[3],store.pixel(48,22)[3],store.pixel(48,23)[3]);};
+    return {gaps,covered:covered/circ.length,painted,end0:end(0),end100:end(1)};
   });
   check('a jittery unstabilized stroke paints a continuous curve through its corner',quality.gaps===0);
   check('a heavily stabilized slow stroke follows its curve instead of stalling',quality.covered>.9&&quality.painted>120);
-  check('stroke endpoints land exactly on the final sample',quality.end0>200&&quality.end95>200);
+  check('stroke endpoints land exactly on the final sample',quality.end0>200&&quality.end100>200);
   const fill=await page.evaluate(async()=>{
     const d=styk.drawing,start=performance.now();
     const result=await d.owner.worker.request('fill',{bounds:{x:-2048,y:-2048,width:4096,height:4096},tiles:[],options:{x:-2048,y:-2048,color:[20,40,60,255],tolerance:16,expansion:1,gap:0},maxBytes:64*1024*1024});

@@ -17,7 +17,6 @@ import {paintCSS} from '../../src/paint.mjs';
 import {cameraValues} from '../../src/pivot/model.mjs';
 import {builderDrawables} from '../../src/editor-builder-style.mjs';
 import {resolveInstanceFigure} from '../../src/animation-style.mjs';
-import {BRUSH_BLEND_LABELS} from '../../src/drawing-view.mjs';
 import {sheetKeyAt} from '../../src/layer-sheet.mjs';
 import {isStatic} from '../../src/pivot/read-view.mjs';
 
@@ -324,7 +323,7 @@ export function layerInspector(editor) {
   };
 }
 
-/** Draw's brush: the stroke preview, recent colours, and the Painting section (Blend, Lock alpha). */
+/** Draw's brush: the stroke preview, recent colours, and the Painting section (Smoothing, Lock alpha). */
 export function brushInspector(drawing) {
   const settings = drawing.settings, recent = drawing.library?.recent ?? [];
   return {
@@ -337,8 +336,8 @@ export function brushInspector(drawing) {
         }))},
       ]},
       {id: 'painting', title: 'Painting', rows: [{kind: 'grid', rows: [
-        {kind: 'select', label: 'Blend', data: {'draw-setting': 'blend', 'draw-text': true}, value: settings.blend,
-          options: BRUSH_BLEND_LABELS.map(([value, label]) => ({value, label}))},
+        {kind: 'select', label: 'Smoothing', data: {'draw-setting': 'stabilizerMode', 'draw-text': true}, value: settings.stabilizerMode,
+          options: [{value: 'average', label: 'Average'}, {value: 'string', label: 'Pulled string'}]},
         {kind: 'field-switch', id: 'draw-alphaLock', label: 'Lock alpha', checked: Boolean(settings.alphaLock), data: {'draw-setting': 'alphaLock'}},
       ]}]},
     ],

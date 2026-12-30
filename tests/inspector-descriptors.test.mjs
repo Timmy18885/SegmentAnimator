@@ -11,6 +11,8 @@
  * key state, within the inspector's budget.
  */
 import test from 'node:test';
+import {BrushLibrary} from '../src/drawing-brush-library.mjs';
+import {STARTER_BRUSH} from '../src/drawing-brush.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parse} from '../vendor/text/opentype.mjs';
@@ -303,11 +305,9 @@ test('fills, long palettes, 3D rigs and the drawing tools keep every control', (
   assertNothingLost({editor: rig, builder: true}, 'a 3D rig in the builder');
 
   const {editor: drawing} = ownedEditorWithDrawings({layerTimeline: true, propertyChannels: true});
-  const settings = {color: '#223344', color2: '#ffffff', blend: 'multiply', alphaLock: true, preset: 'ink', hardness: 0.5, roundness: 1, angle: 0, spacingRatio: 0.08,
-    taperIn: 0, taperOut: 0, stabilizerMode: 'average', tip: 'round', angleMode: 'fixed', grain: 'noise', texture: 0, grainScale: 1, pressureSize: true,
-    pressureOpacity: false, pressureFlow: false, sizeCurve: 1, opacityCurve: 1, sizeJitter: 0, opacityJitter: 0, angleJitter: 0, scatter: 0, mirrorY: false,
-    resolution: 1, filter: 'smooth'};
-  const session = {active: true, editor: drawing, tool: 'brush', settings, library: {recent: ['#ff0000', '#223344'], presets: []}, state: {view: {}}};
+  const settings = {brush: STARTER_BRUSH.settings, preset: STARTER_BRUSH.id, size: 5, color: '#223344', color2: '#ffffff', alphaLock: true, colorize: false,
+    hardness: 0.5, opacity: 1, stabilization: 0, stabilizerMode: 'average', mirrorY: false, resolution: 1, filter: 'smooth'};
+  const session = {active: true, editor: drawing, tool: 'brush', settings, library: Object.assign(new BrushLibrary({storage: null}), {recent: ['#ff0000', '#223344']}), state: {view: {}}};
   assertNothingLost({editor: drawing, drawing: session, hotkeyLabel: id => id}, 'the brush');
   drawing.select(1);
   assertNothingLost({editor: drawing, drawing: {...session, tool: 'transform'}, hotkeyLabel: id => id}, 'transforming a drawing');

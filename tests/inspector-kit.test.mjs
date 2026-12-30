@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {BrushLibrary} from '../src/drawing-brush-library.mjs';
+import {STARTER_BRUSH} from '../src/drawing-brush.mjs';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {engineEditor, ownedEditorWithDrawings} from './support/owned-editor.mjs';
@@ -47,18 +49,16 @@ test('drawing layer inspector: name, visibility, lock and parallax keep their ho
   assertBudget(descriptor, {headerControls: 4});
 });
 
-test('drawing brush inspector: preview, recent colours, Blend and Lock alpha keep their hooks', () => {
+test('drawing brush inspector: preview, recent colours, Lock alpha and the stabilizer keep their hooks', () => {
   const {editor} = ownedEditorWithDrawings({layerTimeline: true, propertyChannels: true});
-  const settings = {color: '#223344', color2: '#ffffff', blend: 'multiply', alphaLock: true, preset: 'ink', hardness: 0.5, roundness: 1, angle: 0, spacingRatio: 0.08,
-    taperIn: 0, taperOut: 0, stabilizerMode: 'average', tip: 'round', angleMode: 'fixed', grain: 'noise', texture: 0, grainScale: 1, pressureSize: true,
-    pressureOpacity: false, pressureFlow: false, sizeCurve: 1, opacityCurve: 1, sizeJitter: 0, opacityJitter: 0, angleJitter: 0, scatter: 0, mirrorY: false,
-    resolution: 1, filter: 'smooth'};
-  const drawing = {active: true, editor, tool: 'brush', settings, library: {recent: ['#ff0000', '#223344'], presets: []}, state: {view: {}}};
+  const settings = {brush: STARTER_BRUSH.settings, preset: STARTER_BRUSH.id, size: 5, color: '#223344', color2: '#ffffff', alphaLock: true, colorize: false,
+    hardness: 0.5, opacity: 1, stabilization: 0, stabilizerMode: 'average', mirrorY: false, resolution: 1, filter: 'smooth'};
+  const drawing = {active: true, editor, tool: 'brush', settings, library: Object.assign(new BrushLibrary({storage: null}), {recent: ['#ff0000', '#223344']}), state: {view: {}}};
   const descriptor = brushInspector(drawing), today = legacyInspectorView({editor, drawing}), kit = kitHTML(descriptor);
   assertParity(today, kit, {'data-brush-preview': true}, ['data-section', 'aria-label']);
   assert.ok('data-inspector-owned' in tag(kit, {'data-brush-preview': true}).attrs, 'the preview stays an owned host');
-  assertParity(today, kit, {'data-draw-setting': 'blend'}, ['aria-label', 'data-draw-text']);
-  assertOptions(today, kit, {'data-draw-setting': 'blend'});
+  assertParity(today, kit, {'data-draw-setting': 'stabilizerMode'}, ['aria-label', 'data-draw-text']);
+  assertOptions(today, kit, {'data-draw-setting': 'stabilizerMode'});
   assertSwitchParity(today, kit, {id: 'draw-alphaLock'}, ['type', 'role', 'checked', 'data-draw-setting']);
   for (const color of ['#ff0000', '#223344']) {
     assertParity(today, kit, {'data-draw-color': color}, ['aria-label', 'aria-pressed']);

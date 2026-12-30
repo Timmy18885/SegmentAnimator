@@ -27,7 +27,7 @@ try{
       styk.editor.load(report);styk.drawing.bind();styk.editor.createDrawingLayer();
       styk.state.settings.autosaveSeconds=0;
       Object.assign(styk.state.view,{x:0,y:0,scale:zoom,rotation:0});
-      Object.assign(styk.drawing.settings,{size:4,stabilization:.95,color:'#d01878'});
+      Object.assign(styk.drawing.settings,{size:4,stabilization:1,color:'#d01878'});
       styk.drawing.onRender();
       window.zoomBench={frames:[],renders:[],roundTrips:[],longTasks:[],running:true};
       const b=zoomBench;
@@ -45,7 +45,7 @@ try{
     await page.mouse.move(rect.x+rect.width*.35,rect.y+rect.height*.4);await page.mouse.down();
     await page.waitForFunction(()=>styk.drawing.gesture?.kind==='stroke');
     await page.mouse.move(rect.x+rect.width*.65,rect.y+rect.height*.6,{steps:180});
-    await page.waitForFunction(()=>styk.drawing.gesture.session.outstanding===0&&!styk.drawing.gesture.session.pending.length);
+    await page.waitForFunction(()=>styk.drawing.gesture.session.outstanding===0&&!styk.drawing.gesture.session.input.waiting);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const live=await page.evaluate(()=>{
       const r=styk.state.renderer,s=styk.drawing.gesture.surface;

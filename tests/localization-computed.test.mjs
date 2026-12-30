@@ -12,6 +12,8 @@ import {motionRows} from '../src/camera-motion-timeline.mjs';
 import {motionTypeMessages,motionParameterMessages,motionDescriptionMessages} from '../src/camera-motion-localization.mjs';
 import {CAMERA_MOTION_TYPES,MOTION_PARAMETERS,motionParameterKeys,validateCameraMotion} from '../src/camera-motion.mjs';
 import {createCameraMotion} from './support/camera-motion.mjs';
+import {BrushLibrary} from '../src/drawing-brush-library.mjs';
+import {STARTER_BRUSH} from '../src/drawing-brush.mjs';
 import {presetSummary,presetTile} from '../src/vfx-preset-ui.mjs';
 import {VFX_REGISTRY,vfxProperty,validateVfxValue} from '../src/vfx.mjs';
 import {errorMessageData,restoreMessageError,messageError} from '../src/localized-error.mjs';
@@ -298,17 +300,16 @@ test('owned codec display notes translate without rewriting capability diagnosti
  }finally{interfaceLocalization.setLocale(originalLocale);await service.dispose();}
 });
 
-test('new saved brushes use current captions while existing artist names and saved preset data stay literal',async()=>{
- const originalLocale=interfaceLocalization.locale,artist={id:'custom-artist',name:'Artist ink العربية',description:'Artist note',size:17};
- const bytes=JSON.stringify(artist),controller=Object.create(DrawingController.prototype);let saves=0;
- Object.assign(controller,{editor:{activeLayerId:'drawing'},library:{presets:[artist]},settings:{preset:'ink',size:23},settle:()=>null,applySelection:async()=>null,saveLibrary:()=>saves++,onUI:()=>{},onStatus:()=>{}});
+test('new saved brushes use current captions while existing artist names and saved brushes stay literal',async()=>{
+ const originalLocale=interfaceLocalization.locale,library=new BrushLibrary({storage:{getItem:()=>null,setItem(){}}}),artist=library.add({name:'Artist ink العربية',settings:{hardness:.4}});
+ const bytes=JSON.stringify(artist),controller=Object.create(DrawingController.prototype);
+ Object.assign(controller,{editor:{activeLayerId:'drawing'},library,settings:{brush:STARTER_BRUSH.settings,preset:null,size:23,hardness:.9},settle:()=>null,applySelection:async()=>null,onUI:()=>{},onStatus:()=>{}});
  try{
   interfaceLocalization.setLocale('fr');await controller.action('save-preset');
-  assert.equal(controller.library.presets[1].name,interfaceLocalization.t('drawingPresets.ink')+' 2');
-  assert.equal(controller.library.presets[1].description,interfaceLocalization.t('drawingController.savedBrush'));
-  const saved=JSON.stringify(controller.library.presets[1]);
-  interfaceLocalization.setLocale('ar');controller.settings.preset=null;await controller.action('save-preset');
-  assert.equal(controller.library.presets[2].name,interfaceLocalization.t('drawingView.custom')+' 3');
-  assert.equal(JSON.stringify(controller.library.presets[1]),saved);assert.equal(JSON.stringify(artist),bytes);assert.equal(saves,2);
+  assert.equal(library.custom[1].name,interfaceLocalization.t('drawingView.custom'));
+  const saved=JSON.stringify(library.custom[1]);
+  interfaceLocalization.setLocale('ar');controller.settings.preset=artist.id;await controller.action('save-preset');
+  assert.equal(library.custom[2].name,'Artist ink العربية 2');
+  assert.equal(JSON.stringify(library.custom[1]),saved);assert.equal(JSON.stringify(library.custom[0]),bytes);
  }finally{interfaceLocalization.setLocale(originalLocale);}
 });
