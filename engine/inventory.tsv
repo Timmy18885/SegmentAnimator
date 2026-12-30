@@ -348,6 +348,7 @@ src/media-image-worker.mjs	engine	styk-edit	js
 src/message-error-core.mjs	ui	-	stays	
 src/motion-path-controls.mjs	ui	-	stays	
 src/motion-path-falloff.mjs	engine	styk-edit	ported	the falloff weights the overlay draws. Rust: falloffWeight (the sharp shape cubed as V8 does) and the falloff plan (styk-edit/src/motion_path.rs)
+src/motion-path-layer.mjs	ui	-	stays	the picture of the trails nobody is touching, kept between paints of the overlay
 src/motion-path.mjs	ui	-	stays	trails and the pose at a trail point are sampled by styk-edit trails.rs; targets, the held trails, projection, hit testing and drawing stay, and keyTicksForTarget for editor-motion-path.mjs
 src/movieclip-drawings-view.mjs	ui	-	stays	
 src/movieclip-drawings.mjs	engine	styk-eval::movieclips	partial	Rust: the drawing a rotated head shows (geometry.rs); the JavaScript keeps validateDrawingSets and drawingSelection

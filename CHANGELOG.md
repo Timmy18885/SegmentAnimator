@@ -27,8 +27,13 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
 
+### Performance
+
+- Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
+
 ### Fixed
 
+- Onion skin no longer repeats the pose already on screen when you stand in the middle of a held pose.
 - Fixed some older Pivot figures (.stk) failing to import with “Unsupported STK layout”.
 - Fixed deep or long folder paths in the Library pushing the panel off the screen.
 

@@ -152,7 +152,8 @@ import {
   imageFileToBackground,
 } from "./media-authoring.mjs";
 import { icon, hydrateIcons } from "./icons.mjs";
-import { MotionTrails, motionPathTargets, motionPathTargetKey, pickMotionPathPoint, drawMotionPath, drawMotionPathGhost, affineProjection } from "./motion-path.mjs";
+import { MotionTrails, motionPathTargets, motionPathTargetKey, pickMotionPathPoint, drawMotionPathGhost, affineProjection } from "./motion-path.mjs";
+import { MotionPathLayer } from "./motion-path-layer.mjs";
 import { MOTION_PATH_FALLOFF_MAX } from "./motion-path-falloff.mjs";
 import { CanvasGuides } from "./canvas-guides.mjs";
 import { MotionPathControls } from "./motion-path-controls.mjs";
@@ -1091,7 +1092,7 @@ function worldPoint(event) {
 function cameraSelected() {
   return state.inspectorContext === 'camera' && state.selectedTrackId === 'camera';
 }
-const trails = new MotionTrails(editor);
+const trails = new MotionTrails(editor), trailLayer = new MotionPathLayer({invalidate: () => requestOverlayRender()});
 const PATH_COLORS = ['#0d99ff', '#e8590c', '#12b886', '#7048e8', '#e64980', '#f08c00', '#0ca678', '#1098ad'];
 /** Every active trail: the camera, each selected figure, or every figure when
  * "all targets" is on — with limb tips per figure when that is chosen. Each
@@ -1376,31 +1377,19 @@ function pathInfluence(tick, falloff) {
  * frame: the ghost shows what a drag will change without seeking. */
 function drawMotionPaths() {
   const motionPaths = activeMotionPaths();
-  if (!motionPaths.length) return;
-  const project = affineProjection(screenPoint), relative = Boolean(state.settings.motionPathRelative);
-  const dragPath = state.drag?.kind === "motion-path" ? state.drag : null;
-  const focus = dragPath ?? state.hoverPathPoint;
-  const bounds = {width: viewport.clientWidth, height: viewport.clientHeight};
-  const falloff = editor.motionPathFalloff();
+  if (!motionPaths.length) return trailLayer.clear();
+  const matrix = affineProjection(screenPoint), {settings} = state, relative = Boolean(settings.motionPathRelative), {tick} = editor;
+  const dragPath = state.drag?.kind === "motion-path" ? state.drag : null, focus = dragPath ?? state.hoverPathPoint;
   let ghost = null;
-  for (const motionPath of motionPaths) {
-    const key = motionPathTargetKey(motionPath.target);
-    if (focus?.key === key && focus.tick !== editor.tick) ghost = motionPath;
-    const influence = focus?.key === key ? pathInfluence(focus.tick, dragPath ? falloff : null) : null;
-    drawMotionPath(ctx, motionPath.entry, project, {
-      tick: editor.tick, relative, bounds, strong: motionPath.strong, currentBadge: motionPath.lead,
-      influence, badgeSuffix: influence ? `· ±${influence.radius}` : '',
-      hover: state.hoverPathPoint?.key === key ? state.hoverPathPoint : null,
-      dragging: dragPath?.key === key ? {tick: dragPath.tick} : null,
-      color: motionPath.color,
-      labels: Boolean(state.settings.motionPathLabels) && motionPath.lead,
-      dots: state.settings.motionPathDots !== false,
-      speed: Boolean(state.settings.motionPathSpeed),
-      faint: motionPaths.length > 1 && focus && focus.key !== key,
-    });
-  }
-  if (ghost) drawMotionPathGhost(ctx, trails.ghost(ghost.target, focus.tick), project,
-    {color: ghost.color, entry: ghost.entry, relative, tick: editor.tick});
+  const paths = motionPaths.map(({target, entry, color, strong, lead}) => {
+    const key = motionPathTargetKey(target), held = focus?.key === key;
+    if (held && focus.tick !== tick) ghost = {target, entry, color};
+    return {key, entry, color, strong, lead, hover: state.hoverPathPoint?.key === key ? state.hoverPathPoint : null, dragging: dragPath && held ? {tick: dragPath.tick} : null,
+      influence: held ? pathInfluence(focus.tick, dragPath ? editor.motionPathFalloff() : null) : null};
+  });
+  trailLayer.draw(ctx, paths, {matrix, bounds: {width: viewport.clientWidth, height: viewport.clientHeight}, dpr: window.devicePixelRatio || 1, tick, relative,
+    dots: settings.motionPathDots !== false, speed: Boolean(settings.motionPathSpeed), labels: Boolean(settings.motionPathLabels), editing: Boolean(state.drag)});
+  if (ghost) drawMotionPathGhost(ctx, trails.ghost(ghost.target, focus.tick), matrix, {color: ghost.color, entry: ghost.entry, relative, tick});
 }
 /** Paints the overlay; `geometry()` is read only by what needs the objects' geometry (the highlight, the handles), so a workspace that shows neither does not have it built after each edit. */
 function overlayRender(geometry) {
@@ -5406,7 +5395,7 @@ async function init() {
       state.motionPaths = next.motionPaths;
       pathControls?.sync();
       canvasGuides?.sync();
-      if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); trails.clear(); }
+      if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); trails.clear(); trailLayer.clear(); }
       if (patch.motionPathFalloffRadius !== undefined || patch.motionPathFalloffShape !== undefined || patch.motionPaths !== undefined) syncPathFalloff();
       appLocalization.setLocale(next.locale);
       canvasHandleView.repaint();

@@ -5,7 +5,8 @@
 //! shows it) and kept per target. The ticks sampled are planned from the animation's length, the playhead and the target's
 //! keys, bounded however long the animation is; a read samples some of what is missing (until the time it is given has
 //! passed, the interface thread does not wait, D7) and answers what it has, with `complete` saying whether more is to
-//! come. A trail whose document changed keeps its points, nearest the playhead first replaced, so that an edit morphs it
+//! come. A trail follows the playhead without being planned again, and keeps its version while an edit moves none of its
+//! points, so a reader is sent only what moved. A trail whose document changed keeps its points, nearest the playhead first replaced, so that an edit morphs it
 //! instead of clearing it. The ticks an open edit changes are sampled first, and again from the document when it ends.
 //!
 //! Every target that needs the same tick is read from one evaluation of it, and only the figures joined together with
@@ -93,6 +94,9 @@ struct Trail {
     stamp: Option<(u64, u64)>,
     /// Unique among all trails and all their changes: a reader that holds a version holds exactly this.
     version: u64,
+    /// The playhead, when it is at a tick the plan leaves out: the tick, where the target is there, and the edit state it was sampled
+    /// for. It moves with the playhead without a new plan, and is sent beside the points.
+    playhead: Option<(f64, Sampled, Option<(u64, u64)>)>,
 }
 
 impl Trail {
@@ -312,7 +316,8 @@ impl Editor {
     /// `{entries: [{key, version, complete, ticks, points}, …]}`. `held` names the version of each trail the reader
     /// already has: of those only `key`, `version` and `complete` come back. `points` is a flat list of
     /// `tick, x, y, flags, bodyX, bodyY` per sampled tick; the flags are 1 for a keyed tick, 2 for a tick the target is
-    /// missing at and 4 when the body's position is given.
+    /// missing at and 4 when the body's position is given. `playhead`, one such point, comes with every answer while the playhead is
+    /// at a tick the plan leaves out (a long animation's plan strides over most of them).
     pub(crate) fn interface_trails(&self, args: &Value) -> Result<String, EditError> {
         let prepared = self.prepared()?;
         let mut targets: Vec<Target> = Vec::new();
@@ -349,7 +354,6 @@ impl Editor {
                     || trail.range != range
                     || trail.max_points != max_points
                     || (range > 0.0 && trail.center != self.tick)
-                    || (self.tick < total && trail.index_of(self.tick).is_none())
             });
             if !stale {
                 let trail = cache.trails.remove(at.expect("a fresh trail exists"));
@@ -373,7 +377,14 @@ impl Editor {
             let mut order: Vec<usize> = (0..ticks.len()).filter(|&i| pending[i]).collect();
             // The playhead's surroundings matter most.
             order.sort_by(|&a, &b| (ticks[a] - self.tick).abs().total_cmp(&(ticks[b] - self.tick).abs()));
-            cache.version += 1;
+            // A trail planned again as it was is the one its readers hold, until a point of it moves.
+            let version = match old.as_ref().filter(|old| old.ticks == ticks && old.points == points && old.keys == keys) {
+                Some(old) => old.version,
+                None => {
+                    cache.version += 1;
+                    cache.version
+                }
+            };
             cache.trails.push(Trail {
                 key,
                 target: *target,
@@ -390,7 +401,8 @@ impl Editor {
                 keys,
                 live: old.as_ref().and_then(|old| old.live),
                 stamp: old.as_ref().and_then(|old| old.stamp),
-                version: cache.version,
+                version,
+                playhead: None,
             });
         }
         while cache.trails.len() > MAX_TRAILS {
@@ -400,7 +412,6 @@ impl Editor {
 
         // An open edit changes the ticks in its range: they are sampled first; when it ends they are read from the document again.
         for &at in &active {
-            let version = cache.version + 1;
             let trail = &mut cache.trails[at];
             let change = match &live {
                 Some(live) if trail.stamp != Some(live.stamp) => Some((live.range, live.tick, Some(live.stamp))),
@@ -411,8 +422,6 @@ impl Editor {
                 trail.resample(range, center);
                 trail.live = stamp.and(live.as_ref().map(|live| live.range));
                 trail.stamp = stamp;
-                trail.version = version;
-                cache.version = version;
             }
         }
 
@@ -424,7 +433,25 @@ impl Editor {
         };
         let deadline = budget.zip(self.clock.as_ref()).map(|(ms, clock)| clock() + ms);
         let mut sampled = false;
-        let records = if active.iter().any(|&at| cache.trails[at].waiting > 0) { Some(source.records()?) } else { None };
+        // The playhead at a tick no plan holds: one evaluation for every trail, whatever the budget, as a planned playhead is sampled first.
+        let stamp = live.as_ref().map(|live| live.stamp);
+        let mut unplanned: Vec<usize> = Vec::new();
+        for &at in &active {
+            let trail = &mut cache.trails[at];
+            if self.tick >= total || trail.index_of(self.tick).is_some() {
+                trail.playhead = None;
+            } else if !trail.playhead.is_some_and(|(tick, _, held)| tick == self.tick && held == stamp) {
+                unplanned.push(at);
+            }
+        }
+        let records = if !unplanned.is_empty() || active.iter().any(|&at| cache.trails[at].waiting > 0) { Some(source.records()?) } else { None };
+        if let Some(records) = records.as_ref().filter(|_| !unplanned.is_empty()) {
+            let wanted: Vec<Target> = unplanned.iter().map(|&at| cache.trails[at].target).collect();
+            let found = sample_tick(&mut cache.frames, records, source.prepared, canvas, self.tick, &wanted)?;
+            for (at, point) in unplanned.into_iter().zip(found) {
+                cache.trails[at].playhead = Some((self.tick, point, stamp));
+            }
+        }
         loop {
             let mut lead = None;
             for n in 0..active.len() {
@@ -446,12 +473,15 @@ impl Editor {
             let wanted: Vec<Target> = needers.iter().map(|&(trail, _)| cache.trails[trail].target).collect();
             let found = sample_tick(&mut cache.frames, records.as_ref().expect("something waits"), source.prepared, canvas, tick, &wanted)?;
             for (&(trail, i), point) in needers.iter().zip(found) {
-                cache.version += 1;
                 let trail = &mut cache.trails[trail];
-                trail.points[i] = point;
                 trail.pending[i] = false;
                 trail.waiting -= 1;
-                trail.version = cache.version;
+                // A point sampled again where it was leaves the trail as its readers hold it.
+                if trail.points[i] != point {
+                    cache.version += 1;
+                    trail.points[i] = point;
+                    trail.version = cache.version;
+                }
             }
         }
 
@@ -548,6 +578,11 @@ fn write_number(out: &mut Vec<u8>, value: f64) {
 /// A trail as the reader takes it (see [`Editor::interface_trails`]); without its ticks and points when it holds `held`.
 fn write_trail(out: &mut Vec<u8>, trail: &Trail, held: Option<u64>) {
     out.extend_from_slice(format!("{{\"key\":\"{}\",\"version\":{},\"complete\":{}", trail.key, trail.version, trail.waiting == 0).as_bytes());
+    if let Some((tick, point, _)) = trail.playhead {
+        out.extend_from_slice(b",\"playhead\":[");
+        write_point(out, trail, tick, point);
+        out.push(b']');
+    }
     if held != Some(trail.version) {
         out.extend_from_slice(b",\"ticks\":[");
         for (i, &tick) in trail.ticks.iter().enumerate() {
@@ -559,27 +594,34 @@ fn write_trail(out: &mut Vec<u8>, trail: &Trail, held: Option<u64>) {
         out.extend_from_slice(b"],\"points\":[");
         let mut first = true;
         for (&tick, point) in trail.ticks.iter().zip(&trail.points) {
-            let (x, y, flags, body) = match *point {
-                Sampled::Waiting => continue,
-                Sampled::Missing => (0.0, 0.0, 2, None),
-                Sampled::At { x, y, body } => (x, y, 0, body),
-            };
+            if *point == Sampled::Waiting {
+                continue;
+            }
             if !first {
                 out.push(b',');
             }
             first = false;
-            let flags = flags | u8::from(trail.is_key(tick)) | if body.is_some() { 4 } else { 0 };
-            let [bx, by] = body.unwrap_or([0.0, 0.0]);
-            for (n, value) in [tick, x, y, flags as f64, bx, by].into_iter().enumerate() {
-                if n > 0 {
-                    out.push(b',');
-                }
-                write_number(out, value);
-            }
+            write_point(out, trail, tick, *point);
         }
         out.push(b']');
     }
     out.push(b'}');
+}
+
+/// `tick, x, y, flags, bodyX, bodyY` of a sampled point (see [`Editor::interface_trails`]).
+fn write_point(out: &mut Vec<u8>, trail: &Trail, tick: f64, point: Sampled) {
+    let (x, y, flags, body) = match point {
+        Sampled::Waiting | Sampled::Missing => (0.0, 0.0, 2, None),
+        Sampled::At { x, y, body } => (x, y, 0, body),
+    };
+    let flags = flags | u8::from(trail.is_key(tick)) | if body.is_some() { 4 } else { 0 };
+    let [bx, by] = body.unwrap_or([0.0, 0.0]);
+    for (n, value) in [tick, x, y, flags as f64, bx, by].into_iter().enumerate() {
+        if n > 0 {
+            out.push(b',');
+        }
+        write_number(out, value);
+    }
 }
 
 /// The segments of the figures `slots` of `scene` that a ghost draws, as the reader takes them (see [`Editor::interface_trail_ghost`]).
