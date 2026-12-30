@@ -18,10 +18,8 @@
 //    another Electron app (VS Code, several agent hosts) export it, and Electron
 //    then runs main.cjs as plain Node where `app` is undefined.
 //
-//  - A page starts in the editor, not on Home (src/home/home.mjs): tests and
-//    profiling scripts drive the editor. Every browser context gets
-//    `window.stykStartupView = 'editor'` and Electron STYK_STARTUP_VIEW=editor; a
-//    test of Home at startup defines the value itself ('home') before the page loads.
+//  - Every browser context gets `window.stykStartupView = 'editor'` and Electron
+//    STYK_STARTUP_VIEW=editor, which StykAnimate reads; here every page starts in the editor.
 //
 // Overrides: STYK_BROWSER_PATH (executable), STYK_BROWSER_CHANNEL (for example
 // "chromium" or "chrome-beta"), STYK_BROWSER_GPU=1 (add the Linux GPU switches).

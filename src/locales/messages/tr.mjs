@@ -1878,7 +1878,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Çalışma alanı tercihleri bir JSON nesnesi olmalıdır.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Çalışma alanı tercihleri {value} KB sınırını aşıyor.",
   "desktop.preload.errors.aCallbackIsRequired": "Geri çağırma işlevi gerekir.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Arayüz ölçeği, 5 birimlik adımlarla 75–200 arasında olmalıdır.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Arayüz ölçeği, 5 birimlik adımlarla 75–250 arasında olmalıdır.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Yerel proje erişim yetkisi sınırları pozitif olmalıdır.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": ".styk uzantılı bir proje dosyası adı seçin. Pivot kaynak dosyaları Dışa aktar ile kaydedilir.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Masaüstündeki bu proje açma oturumu artık etkin değil. Özgün konumuna kaydetmek için dosyayı yeniden açın.",

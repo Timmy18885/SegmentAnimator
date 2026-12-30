@@ -1815,7 +1815,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Жұмыс кеңістігінің баптаулары JSON объектісі болуы керек.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Жұмыс кеңістігінің баптаулары {value} KB шегінен асады.",
   "desktop.preload.errors.aCallbackIsRequired": "Кері шақыру функциясы қажет.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Интерфейс масштабы 75–200 аралығында, қадамы 5 болуы керек.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Интерфейс масштабы 75–250 аралығында, қадамы 5 болуы керек.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Жергілікті жобаға қолжетімділік шектері оң болуы керек.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": ".styk жоба файлының атауын таңдаңыз. Бастапқы Pivot файлдары «Экспорттау» арқылы сақталады.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Бұл жергілікті жобаны ашу сеансы енді белсенді емес. Бастапқы орнына сақтау үшін файлды қайта ашыңыз.",

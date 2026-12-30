@@ -30,9 +30,9 @@ Everything (decoding, editing, saving and rendering) runs locally.
 
 ## Privacy
 
-Local projects stay on your computer. If your school runs the optional [private course workspace](docs/COURSES.md), signing in and starting a course project or choosing **Save to my files** saves that copy to the course service. The instructor can see it. Use [supervised first sign-in](docs/COURSES.md#teacher-controls) for classroom batches. Other students see only class templates or their group's shared copies. Signing in does not upload unrelated files.
+Local projects stay on your computer.
 
-SegmentAnimator sends no usage statistics ([docs/STATISTICS.md](docs/STATISTICS.md)). The community library, Feedback and course accounts are still StykAnimate's online services: using one of them contacts stykanimate.com.
+SegmentAnimator sends no usage statistics ([docs/STATISTICS.md](docs/STATISTICS.md)). The community library and Feedback are still StykAnimate's online services: using one of them contacts stykanimate.com.
 
 ## Build from source
 

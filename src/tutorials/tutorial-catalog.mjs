@@ -43,7 +43,7 @@ const HAND = Object.freeze({canvas: 'joint', segment: PRACTICE_HAND});
 
 export const TUTORIALS = Object.freeze([
   {
-    id: 'tour', icon: 'home', tint: 'select', minutes: 2,
+    id: 'tour', icon: 'learn', tint: 'select', minutes: 2,
     titleKey: 'tutorials.tour.title', lineKey: 'tutorials.tour.line',
     setup: {selection: 'figure'},
     steps: [
@@ -128,7 +128,6 @@ export const TUTORIALS = Object.freeze([
         sayKey: app => (app.shortcut('command-palette') ? 'tutorials.panels.palette.say' : 'tutorials.panels.palette.sayMenu'),
         done: now => now.palette, doneKey: 'tutorials.panels.palette.done', demo: {kind: 'keys', command: 'command-palette'}},
       {id: 'layout', target: {selector: '.app-menubar [data-app-menu="view"], .titlebar .brand'}, sayKey: 'tutorials.panels.layout.say', moreKey: 'tutorials.panels.layout.more'},
-      {id: 'home', target: {selector: '.titlebar [data-action="home"]'}, sayKey: 'tutorials.panels.home.say', moreKey: 'tutorials.panels.home.more'},
     ],
   },
 ].map(tutorial => Object.freeze({...tutorial, setup: Object.freeze(tutorial.setup), steps: Object.freeze(tutorial.steps.map(step => Object.freeze(step)))})));

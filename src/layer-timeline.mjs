@@ -21,7 +21,7 @@ import {motionRows,paintMotionRow,paintMotionRibbon,MOTION_COLORS,cameraMotionTi
 import {attachTimelineHotkeys} from './timeline-hotkeys.mjs';
 import {pasteSheetClipboard} from './shared-clipboard.mjs';
 import {sheetKeyAt} from './layer-sheet.mjs';
-import {drawingMetadata} from './drawing-model.mjs';
+import {drawingMetadata,isGap} from './drawing-model.mjs';
 import {LayerThumbnails} from './layer-thumbnails.mjs';
 import {icon} from './icons.mjs';
 import {showTimelineMenu, timelineLayerMenuGroups} from './timeline-menu.mjs';
@@ -31,6 +31,7 @@ import {openMenu,menuFor} from './ui/ui-menu.mjs';
 
 import {ROW,HEADER,sheetRowLayout,shortSheet} from './timeline-rows.mjs';
 import {EASE_BADGE,FIXED_STRIP,easeBadgeAt,paintEaseBadges,paintExposureMarks,paintFixedStrip} from './timeline-marks.mjs';
+import {beginRulerMark,cancelRulerMark,endRulerMark,moveRulerMark,paintRangeBand,paintRulerMarks,rulerMarkAt} from './timeline-ruler-marks.mjs';
 import {TOUCH_ZOOM,timelineTouchMethods} from './touch/timeline-scrubber.mjs';
 import {findFigureType} from './figure-types.mjs';
 
@@ -400,6 +401,7 @@ export class Timeline{
       else{
         for(let i=from;i<track.keys.length;i++){
           const key=track.keys[i],next=track.keys[i+1],end=next?.tick??track.end;if(key.tick>last)break;if(end<=first)continue;
+          if(isGap(key))continue; // Frames nobody drew are free cells.
           const blank=blankOf(key);
           // A cel: a neutral block over its exposure (the one under the playhead outlined), its drawing inside when wide enough.
           const left=key.tick*step-sx+1.5,right=end*step-sx-1.5;if(right-left<1)continue;
@@ -415,7 +417,7 @@ export class Timeline{
       const dot=this._touch()?Math.max(3,Math.min(size>=40?7:5.5,step*.3)):Math.max(2.5,Math.min(size<=24?3.5:4.5,step*.34)),rowSelected=this.selectedLayers.has(layer.id),picked=tick=>rowSelected&&tick>=this.start&&tick<=this.end;
       const filled=new Path2D(),hollow=new Path2D();
       for(let i=from;i<track.keys.length;i++){
-        const key=track.keys[i];if(key.tick>last)break;if(key.tick<first)continue;const x=(key.tick+.5)*step-sx;
+        const key=track.keys[i];if(key.tick>last)break;if(key.tick<first||layer.drawing&&isGap(key))continue;const x=(key.tick+.5)*step-sx;
         if(layer.drawing||blankOf(key)){hollow.moveTo(x+dot*.85,cy);hollow.arc(x,cy,dot*.85,0,Math.PI*2);}
         // A pose that moves on to the next is a diamond, a held one a dot.
         else if(!this._touch()&&track.keys[i+1]&&!blankOf(track.keys[i+1])&&!['hold','constant'].includes(key.interpolation)){const d=dot*1.15;filled.moveTo(x,cy-d);filled.lineTo(x+d,cy);filled.lineTo(x,cy+d);filled.lineTo(x-d,cy);filled.closePath();}
@@ -443,6 +445,7 @@ export class Timeline{
   _paintRuler(ctx,{first,last,interval,sx,w,ruler,endX}){
     const c=this.colors,step=this.pxPerTick,playX=(Math.floor(this.pendingScrub??this.editor.tick)+.5)*step-sx;
     // The ruler shares the grid's backdrop (its numbers sit on the shaded columns); a tick at each frame's edge.
+    paintRangeBand(ctx,this,{sx,ruler});
     ctx.fillStyle=c.line;ctx.fillRect(0,ruler-1,w,1);
     if(step>=6){ctx.fillStyle=c.tick;for(let tick=Math.max(1,first);tick<=last;tick++)ctx.fillRect(Math.round(tick*step-sx),ruler-5,1,4);}
     ctx.textAlign='center';ctx.textBaseline='middle';
@@ -454,6 +457,7 @@ export class Timeline{
       ctx.font=`${tick<total?500:400} 11px ${this.font}`;ctx.fillStyle=c.muted;ctx.fillText(label,x,cy);
     }
     if(this._fixedStrip())paintFixedStrip(ctx,this.onionController,{step,sx,w,endX,colors:c,hover:this.hover?.row===-1&&this.hover.y<FIXED_STRIP?this.hover.tick:null});
+    paintRulerMarks(ctx,this,{sx,w,ruler});
     const g=this.gesture;let timing=null;
     if(g?.kind==='move'&&g.delta)timing=`${this.start+1} → ${this.start+g.delta+1}`;
     else if(g?.kind==='resize'&&g.delta)timing=`${g.span.end} → ${g.span.end+g.delta}`;
@@ -464,9 +468,9 @@ export class Timeline{
       ctx.fillStyle=c['accent-text'];ctx.fillText(timing,x+6,cy);
     }
   }
-  /** The ruler shows the onion skins' fixed frames: it is painted again when they change, not at every sync. */
+  /** The ruler shows the onion skins' reach and fixed frames: it is painted again when they change, not at every sync. */
   _syncOnion(){
-    const {fixed,settings}=this.onionController,key=[this.onionController.getEnabled(),settings.onionBeforeColor,settings.onionAfterColor,...fixed].join();
+    const {fixed,settings}=this.onionController,{before,after}=this.onionController.snapshot(),key=[this.onionController.getEnabled(),settings.onionBeforeColor,settings.onionAfterColor,before.span,after.span,...fixed].join();
     if(key!==this._onionKey){this._onionKey=key;this.update();}
   }
   /** The ruler's top edge fixes frames as onion skins, one per click, while the onion skins are on. */
@@ -638,7 +642,7 @@ export class Timeline{
   _doubleClick(event){
     const hit=this._hit(event),layer=this.tracks[hit.row];if(!layer)return;if(layer.kind==='folder')return this.toggleLayerFolder(layer.id);if(layer.kind.startsWith('vfx'))return this._selectVfxRow(layer);if(layer.kind==='motion')return this._selectMotionRow(layer,hit.tick);
     const track=this.editor.report._styk.layerSheet.tracks[layer.id],{key,next}=sheetKeyAt(track,hit.tick);
-    if(key?.tick!==hit.tick){this._selectCell(hit);this.addTrackKey();}
+    if(key?.tick!==hit.tick||layer.drawing&&isGap(key)){this._selectCell(hit);if(layer.drawing)this.addFrameCell();else this.addTrackKey();}
     else{if(!this._contains(hit))this._selectCell(hit);this.showEasingPopover(event);}
   }
   captureEasingSelection(){return this.ids.map(id=>({id,start:this.start,end:this.end}));}
@@ -673,6 +677,7 @@ export class Timeline{
     if(event.button!==0)return;this.onSeek?.();const hit=this._hit(event,bounds);if(hit.row>=this.tracks.length)return;
     try{this.scroll.setPointerCapture(event.pointerId);}catch{/* a replayed tap's finger has already lifted (touch/timeline-touch.mjs) */}this.scroll.focus({preventScroll:true});
     if(this._fixedHit(hit)){this.onionController.setFixed(hit.tick);this.update();event.preventDefault();return;}
+    const mark=hit.row<0&&rulerMarkAt(this,hit);if(mark){this.gesture=beginRulerMark(this,mark,event);this.update();event.preventDefault();return;}
     if(hit.row<0){this.gesture={kind:'scrub',pointer:event.pointerId};this.onScrubStart?.();this.pendingScrub=hit.tick;this.update(false);event.preventDefault();return;}
     this.audio?.clearSelection();
     if(this.tracks[hit.row]?.kind==='folder'){this.toggleLayerFolder(this.tracks[hit.row].id);event.preventDefault();return;}
@@ -697,11 +702,12 @@ export class Timeline{
     }
     const hit=this._hit(event,bounds),g=this.gesture;
     if(!g){
-      const resize=this._resizeHit(hit),motion=this._motionCursor(hit),ease=this._easeHit(hit);this.scroll.style.cursor=ease||this._fixedHit(hit)?'pointer':hit.row<0?'ew-resize':resize?'ew-resize':motion??'default';this._syncMotionTip(hit);
+      const resize=this._resizeHit(hit),motion=this._motionCursor(hit),ease=this._easeHit(hit),mark=rulerMarkAt(this,hit)?.kind??null;if(mark!==this.hoverMark){this.hoverMark=mark;this.update();}this.scroll.style.cursor=ease||this._fixedHit(hit)?'pointer':hit.row<0?'ew-resize':resize?'ew-resize':motion??'default';this._syncMotionTip(hit);
       if(this.hover?.tick!==hit.tick||this.hover?.row!==hit.row||Boolean(resize)!==this.hoverResize||ease?.start!==this.hoverEase?.start||ease?.id!==this.hoverEase?.id||hit.row<0&&hit.y<FIXED_STRIP!==this.hover?.y<FIXED_STRIP){this.hover=hit;this.hoverEase=ease;this.hoverResize=Boolean(resize);this.update();}return;
     }
     if(g.kind==='ease')return;
-    if(g.kind==='scrub'){this.pendingScrub=hit.tick;this.update(false);}
+    if(g.kind==='ruler-mark')moveRulerMark(this,g,hit);
+    else if(g.kind==='scrub'){this.pendingScrub=hit.tick;this.update(false);}
     else if(g.kind==='select'){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};this.update();}}
     else if(g.kind==='resize'){g.delta=Math.max(g.span.start+1-g.span.end,Math.round((event.clientX-g.x)/this.pxPerTick));this.update();}
     else if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){g.delta=Math.max(-this.start,hit.tick-g.hit.tick);g.rowDelta=clamp(hit.row,0,this.tracks.length-1)-g.hit.row;this.update();}
@@ -716,7 +722,7 @@ export class Timeline{
     const g=this.gesture,toward=(value,start,sign)=>start===undefined||sign*(value-start)>0;
     const dx=x>right-EDGE&&toward(x,g?.x,1)?edgeSpeed(x-right+EDGE):x<bounds.left+EDGE&&toward(x,g?.x,-1)?-edgeSpeed(bounds.left+EDGE-x):0;
     // The ruler scrubs time only; rows scroll while the pointer is over the grid's foot or just under the pinned rows.
-    const dy=g?.kind==='scrub'?0:y>bottom-EDGE&&toward(y,g?.y,1)?edgeSpeed(y-bottom+EDGE):y<top+EDGE&&y>=top&&toward(y,g?.y,-1)?-edgeSpeed(top+EDGE-y):0;
+    const dy=['scrub','ruler-mark'].includes(g?.kind)?0:y>bottom-EDGE&&toward(y,g?.y,1)?edgeSpeed(y-bottom+EDGE):y<top+EDGE&&y>=top&&toward(y,g?.y,-1)?-edgeSpeed(top+EDGE-y):0;
     this._edge=dx||dy?{dx,dy,event}:null;
     if(this._edge&&!this._edgeFrame){this._edgeClock??={x:{},y:{}};this._edgeFrame=requestAnimationFrame(now=>this._edgeStep(now));}
     else if(!this._edge)this._edgeClock=null;
@@ -735,6 +741,7 @@ export class Timeline{
     const g=this.gesture;if(!g)return;
     if(g.kind==='select'&&Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){const hit=this._hit(event);this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};}
     this._flushScrub({force:true});this.gesture=null;
+    if(g.kind==='ruler-mark'){endRulerMark(this,g);if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);this.update();return;}
     if(g.kind==='ease'){
       if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);
       const at=this._easeHit(this._hit(event));if(at?.id!==g.id||at.start!==g.start)return;
@@ -757,7 +764,7 @@ export class Timeline{
     if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);
     this.onRangeChange?.(this.selectedFrameIndices);this.update();this._centerSoon();
   }
-  _cancelGesture(){this._edge=this._edgeClock=null;if(this.motionTip)this.motionTip.hidden=true;if(this.gesture?.kind==='scrub')this.onScrubEnd?.();if(this.gesture?.kind==='camera-motion')this.onCameraMotionPreview?.(null);this.gesture=null;this.pendingScrub=null;this.pendingCell=null;this.update();}
+  _cancelGesture(){this._edge=this._edgeClock=null;if(this.motionTip)this.motionTip.hidden=true;if(this.gesture?.kind==='scrub')this.onScrubEnd?.();if(this.gesture?.kind==='camera-motion')this.onCameraMotionPreview?.(null);if(this.gesture?.kind==='ruler-mark')cancelRulerMark(this);this.gesture=null;this.pendingScrub=null;this.pendingCell=null;this.update();}
   /** `evaluate: false`: a step of a run of steps in a dense scene, which shows prepared frames (docs/TIMELINE.md). */
   seek(tick,{evaluate=true}={}){if(!Number.isInteger(tick)||tick<0)throw messageError(new Error(''), "errors.layerTimeline.chooseAValidFrame", {});this.onSeek?.();this.start=this.end=tick;this.editor.seek(tick,{allowBeyondEnd:true,evaluate});this.update();}
   revealPlayhead(){if(this._touch())return this.centerTick(undefined,{smooth:true});const x=this.editor.tick*this.pxPerTick,left=this._offsetX();if(x<left)this._scrollToX(x);else if(x>left+this.width-30)this._scrollToX(x-this.width+60);}
@@ -780,7 +787,12 @@ export class Timeline{
   duplicateFrameAfter(){return this._run(()=>{const result=this.editor.sheetDuplicateFrameAfter(this.ids);this.start=this.end=this.editor.tick;this.revealPlayhead();return result;});}
   insertFrames(){return this._run(()=>this.editor.sheetInsertFrames(this.ids,this.start,this.end-this.start+1));}
   extendKeyframe(){return this._run(()=>this.editor.movieclipBatch(interfaceText("layerTimeline.extendKeyframe"),()=>{for(const id of this.ids){const {start,end}=this.editor.sheetSpan(id,this.start);this.editor.sheetSetDuration(end-start+1,id,this.start);}}));}
-  clearKeys(){if(this.editor._selectedCameraMotion)return this._run(()=>this.editor.deleteCameraMotion(this.editor._selectedCameraMotion));return this.end>0?this._run(()=>this.editor.sheetClearKeys(this.ids,Math.max(1,this.start),this.end)):false;}
+  clearKeys(){if(this.editor._selectedCameraMotion)return this._run(()=>this.editor.deleteCameraMotion(this.editor._selectedCameraMotion));return this._run(()=>{
+    // Deleting a drawing frees its frames; deleting a pose lets the one before it last.
+    const {editor,start,end}=this,drawings=this.ids.filter(id=>editor.getLayer(id)?.drawing),poses=end>0?this.ids.filter(id=>!editor.getLayer(id)?.drawing):[];
+    const clear=()=>{const drawn=drawings.length&&editor.clearDrawings(drawings,start,end),posed=poses.length&&editor.sheetClearKeys(poses,Math.max(1,start),end);return Boolean(drawn||posed);};
+    return drawings.length&&poses.length?editor.movieclipBatch(interfaceText('layerTimeline.deleteSelectedKeys'),clear):clear();
+  });}
   removeFrames(){return this._run(()=>this.editor.sheetRemoveFrames(this.ids,this.start,this.end));}
   copySelection(){if(this.editor._selectedCameraMotion)return this._copyMotion();this.editor._cameraMotionClipboard=null;const ids=this.ids,start=this.start,end=this.end;return this._clipboard('copy',()=>this.editor.sheetCopyFrames(ids,start,end));}
   cutSelection(){if(this.editor._selectedCameraMotion)return this._copyMotion(true);this.editor._cameraMotionClipboard=null;const ids=this.ids,start=this.start,end=this.end;return this._clipboard('copy',()=>{this.editor.sheetCopyFrames(ids,start,end);this.editor.sheetRemoveFrames(ids,start,end);return this.editor._sheetClipboard;});}
@@ -826,7 +838,11 @@ export class Timeline{
       locked&&{disabled:editor.isLayerFocusLocked('camera'),label:interfaceText("layerTimeline.unlockCamera"), labelKey: "layerTimeline.unlockCamera",symbol:'unlock',action:()=>editor.setLayerLocked('camera',false)},
     ],[!locked&&{label:interfaceText("layerTimeline.deleteMotion"), labelKey: "layerTimeline.deleteMotion",symbol:'trash',danger:true,action:()=>editor.deleteCameraMotion(motion.id)}]]);
     if(layer)return showTimelineMenu(this,event,timelineLayerMenuGroups(this));
-    const hasKey=this.ids.some(id=>editor.layerFrameKeys(id).some(k=>k.tick>0&&k.tick>=this.start&&k.tick<=this.end)),
+    // A drawing is deleted from any of its frames, the first included; its frames stay free.
+    const drawn=this.ids.some(id=>{const track=editor.getLayer(id)?.drawing&&editor.report._styk.layerSheet.tracks[id];
+      return track&&this.start<track.end&&track.keys.some((key,index)=>!isGap(key)&&key.tick<=this.end&&(track.keys[index+1]?.tick??track.end)>this.start);}),
+      deleteKey=!drawn?'layerTimeline.deleteSelectedKeys':this.end>this.start?'layerTimeline.deleteDrawings':'layerTimeline.deleteDrawing';
+    const hasKey=drawn||this.ids.some(id=>!editor.getLayer(id)?.drawing&&editor.layerFrameKeys(id).some(k=>k.tick>0&&k.tick>=this.start&&k.tick<=this.end)),
       hasFrames=this.ids.some(id=>this.start<(editor.report._styk.layerSheet.tracks[id]?.end??0)),
       clipboard=editor._sheetClipboard,order=editor.getLayers().filter(l=>l.kind==='layer').map(l=>l.id).reverse(),
       destinations=clipboard&&(this.ids.length===clipboard.rows.length?this.ids:this.ids.length===1?order.slice(order.indexOf(this.ids[0]),order.indexOf(this.ids[0])+clipboard.rows.length):[]),
@@ -843,7 +859,7 @@ export class Timeline{
       [hasFrames&&!locked&&{label:interfaceText("layerTimeline.copyFrames"), labelKey: "layerTimeline.copyFrames",shortcut:this.shortcut('copy'),symbol:'duplicate',action:()=>this.copySelection()},
        hasFrames&&!locked&&{label:interfaceText("layerTimeline.cutFrames"), labelKey: "layerTimeline.cutFrames",shortcut:this.shortcut('cut'),symbol:'cut',action:()=>this.cutSelection()},
        canPaste&&!locked&&{label:interfaceText("layerTimeline.pasteFrames"), labelKey: "layerTimeline.pasteFrames",shortcut:this.shortcut('paste'),symbol:'clipboard',action:()=>this.pasteSelection()}],
-      [hasKey&&!locked&&{label:interfaceText("layerTimeline.deleteSelectedKeys"), labelKey: "layerTimeline.deleteSelectedKeys",shortcut:this.shortcut('delete'),symbol:'minus',action:()=>this.clearKeys()},
+      [hasKey&&!locked&&{label:interfaceText(deleteKey),labelKey:deleteKey,shortcut:this.shortcut('delete'),symbol:'minus',action:()=>this.clearKeys()},
        hasFrames&&!locked&&{label:interfaceText("layerTimeline.removeFrames"), labelKey: "layerTimeline.removeFrames",shortcut:this.shortcut('remove-frames'),symbol:'trash',danger:true,action:()=>this.removeFrames()},
        locked&&{disabled:this.ids.some(id=>editor.isLayerFocusLocked(id)),label:interfaceText("layerTimeline.unlockLayers"), labelKey: "layerTimeline.unlockLayers",symbol:'unlock',action:()=>{for(const id of this.ids)editor.setLayerLocked(id,false);}}],
     ]);

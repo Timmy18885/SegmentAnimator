@@ -1878,7 +1878,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Arbeidsområdeinnstillingene må være et JSON-objekt.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Arbeidsområdeinnstillingene overskrider grensen på {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "En tilbakeringingsfunksjon kreves.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Grensesnittskalaen må være 75–200 i trinn på 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Grensesnittskalaen må være 75–250 i trinn på 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Tilgangsgrensene for prosjektfiler i skrivebordsappen må være positive.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Velg et filnavn for et .styk-prosjekt. Pivot-kildefiler lagres via Eksporter.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Denne prosjektåpningen i skrivebordsappen er ikke lenger aktiv. Åpne filen igjen for å lagre til opprinnelig plassering.",

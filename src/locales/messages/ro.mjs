@@ -1900,7 +1900,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Preferințele spațiului de lucru trebuie să fie un obiect JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Preferințele spațiului de lucru depășesc limita de {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Este necesară o funcție de apel invers.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Scara interfeței trebuie să fie între 75 și 200, în pași de 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Scara interfeței trebuie să fie între 75 și 250, în pași de 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Limitele de acces la proiectele native trebuie să fie pozitive.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Alege un nume de fișier .styk pentru proiect. Fișierele sursă Pivot se salvează prin Export.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Această sesiune de deschidere a proiectului nativ nu mai este activă. Redeschide fișierul pentru a salva în locația sa inițială.",

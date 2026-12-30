@@ -52,9 +52,9 @@ for subsequent normal pastes. On macOS, use Command instead of Ctrl. Both comman
 are available in the Edit and canvas context menus and can be remapped in
 Settings → Shortcuts. With timeline focus, both paste frames at the playhead.
 
-Settings → Canvas → Zoom gesture saves a choice of **Ctrl + scroll to zoom**
-(the default) or **Scroll to zoom**. In the default mode, plain scrolling pans
-and Shift + scroll pans horizontally. Ctrl or Command + scroll zooms around the
+Settings → Canvas → Zoom gesture saves a choice of **Scroll to zoom** (the
+default) or **Ctrl + scroll to zoom**, where plain scrolling pans and Shift +
+scroll pans horizontally. Ctrl or Command + scroll zooms around the
 pointer in either mode. Middle-button drag and Space + drag remain available
 for panning. This preference changes the workspace view, not the document.
 

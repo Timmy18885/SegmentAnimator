@@ -1,5 +1,8 @@
 # Private course workspace
 
+> **SegmentAnimator:** this workspace isn't reachable. Its only way in was StykAnimate's Home page, which
+> SegmentAnimator doesn't have. The modules and the Worker stay in the repository; the guide below describes StykAnimate.
+
 The classroom is opt-in. Home, tabs, playback, native Save, recovery and local
 files still work without an account. No file is sent when a user opens Home.
 The first request is the login they explicitly submit.

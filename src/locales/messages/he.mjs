@@ -1807,7 +1807,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "העדפות סביבת העבודה חייבות להיות אובייקט JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "העדפות סביבת העבודה חורגות ממגבלת {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "נדרשת פונקציית קריאה חוזרת.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "קנה המידה של הממשק חייב להיות 75–200 בצעדים של 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "קנה המידה של הממשק חייב להיות 75–250 בצעדים של 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "מגבלות יכולות הפרויקט באפליקציה למחשב חייבות להיות חיוביות.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "יש לבחור שם קובץ פרויקט עם הסיומת .styk. קובצי מקור של Pivot נשמרים דרך ייצוא.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "פתיחת פרויקט זו באפליקציה למחשב כבר אינה פעילה. יש לפתוח שוב את הקובץ כדי לשמור במיקומו המקורי.",

@@ -1805,7 +1805,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Preferensi ruang kerja harus berupa objek JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Preferensi ruang kerja melebihi batas {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Fungsi callback diperlukan.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Skala antarmuka harus 75–200 dengan kelipatan 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Skala antarmuka harus 75–250 dengan kelipatan 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Batas kapabilitas proyek native harus positif.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Pilih nama file proyek .styk. File sumber Pivot disimpan melalui Ekspor.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Sesi pembukaan proyek native ini sudah tidak aktif. Buka kembali file untuk menyimpan ke lokasi aslinya.",

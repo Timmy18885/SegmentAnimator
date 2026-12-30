@@ -57,7 +57,6 @@ const build = {modes: ['rig']};
 const draw = {modes: ['draw']};
 
 group('file', [
-  ['home', english["commands.home"], 'home', {labelKey: "commands.home", keywords: ['projects', 'start', 'welcome', 'recent']}],
   ['new', english["menu.newAnimation"], 'new-file', {labelKey: 'menu.newAnimation', keywords: ['create', 'blank', 'project']}],
   ['new-window', english["commands.newWindow"], 'plus', {labelKey: "commands.newWindow", requires: ['desktop:newWindow']}],
   ['open', english["menu.openProject"], 'folder', {labelKey: 'menu.openProject', keywords: ['load', 'piv', 'stk']}],

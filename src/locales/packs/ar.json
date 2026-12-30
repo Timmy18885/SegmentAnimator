@@ -1731,7 +1731,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "يجب أن تكون تفضيلات مساحة العمل كائن JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "تتجاوز تفضيلات مساحة العمل حد {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "يلزم توفير دالة استدعاء راجع.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "يجب أن يكون حجم الواجهة بين 75 و200 بخطوات قدرها 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "يجب أن يكون حجم الواجهة بين 75 و250 بخطوات قدرها 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "يجب أن تكون حدود صلاحيات المشروع الأصلي موجبة.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "اختر اسم ملف مشروع .styk. تُحفظ ملفات مصدر Pivot من خلال التصدير.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "لم تعد صلاحية فتح هذا المشروع الأصلي نشطة. أعد فتح الملف للحفظ في موضعه الأصلي.",

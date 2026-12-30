@@ -2,8 +2,8 @@
 
 A tutorial teaches by having the person do things in the real editor, one step at a time. It runs in Animate,
 with the Advanced timeline, on a practice animation of its own. It adds no row to the window: its strip takes
-the stage header's start, where the scene's name is. The design is the Home concept's lesson,
-moved into the stage header so it costs no height on small screens.
+the stage header's start, where the scene's name is. The strip lives in the stage
+header so it costs no height on small screens. Help > Tutorials opens the list, with a check on the finished ones.
 
 ## The five tutorials
 
@@ -13,7 +13,7 @@ moved into the stage header so it costs no height on small screens.
 | `canvas` | Move around the canvas | zoom, pan, Fit, 100%, the grid |
 | `posing` | Pose a figure | select, bend a joint, move the origin, Undo, Flip |
 | `timeline` | Make it move | scrub, Add frame, a second pose, Play, Stop, onion skin |
-| `panels` | Panels and commands | the Library and Properties tabs, Search commands, View › Layout, Home |
+| `panels` | Panels and commands | the Library and Properties tabs, Search commands, View › Layout |
 
 ## How it shows
 
@@ -22,7 +22,7 @@ moved into the stage header so it costs no height on small screens.
 - **The strip** (`stageHead.setLesson`): the title and step count (it opens the details), the step dots, the
   step's one sentence, Back, Show me, Next and Leave. A step that waits for the person shows Skip instead of
   Next, so nobody is held on a step they cannot do. When the step is done the strip turns green, says so,
-  and moves on after 1.3 s. At the end it offers the next tutorial not done yet and Back to Home.
+  and moves on after 1.3 s. At the end it offers the next tutorial not done yet.
 - **The caption**: where the sentence does not fit the strip on one line (a narrow stage, a small window) it
   shows whole on a line of its own just under the header, over the stage's margin. It is never cut.
 - **The details**: a popover with every step, the current one's longer explanation and its shortcut,
@@ -50,7 +50,7 @@ moved into the stage header so it costs no height on small screens.
 - **Reading the editor**: the engine reads the editor only when something happens (a press, a key, the wheel,
   an edit, a command, an overlay opening or closing): one reading per frame at most, and twice more at 320 ms
   and 1.2 s for what settles late (playback starting, a zoom gliding). Nothing polls between events.
-- **Ending**: Leave, Home, another document coming to the front, or starting another tutorial. Finishing
+- **Ending**: Leave, another document coming to the front, or starting another tutorial. Finishing
   records the tutorial's id in `tutorialsDone`.
 
 `src/tutorials/tutorial-engine.mjs` is pure. A step is done by what the person changed since it began: the

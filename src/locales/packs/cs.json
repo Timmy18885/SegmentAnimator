@@ -1931,7 +1931,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Předvolby pracovního prostoru musí být objekt JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Předvolby pracovního prostoru překračují limit {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Je vyžadována funkce zpětného volání.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Měřítko rozhraní musí být 75–200 v krocích po 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Měřítko rozhraní musí být 75–250 v krocích po 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Limity nativního zpracování projektu musí být kladné.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Zvolte název souboru projektu s příponou .styk. Zdrojové soubory Pivot se ukládají pomocí exportu.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Toto nativní otevření projektu již není aktivní. Znovu otevřete soubor, chcete-li jej uložit do původního umístění.",

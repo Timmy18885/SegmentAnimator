@@ -28,6 +28,7 @@ const TEXT = Object.freeze({
   'timeline.sheet': 'Timeline…',
   'timeline.firstFrame': 'First frame',
   'timeline.loop': 'Loop playback',
+  'timeline.size': 'Layer height and frame width',
   'timeline.playbackRange': 'Playback range',
   'timeline.playbackRangeActive': 'Playback range: frames {first}–{last}',
   'timeline.playbackRangeFrom': 'First frame',

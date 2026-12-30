@@ -10,8 +10,6 @@ export function applicationMenuItems(name, editor, desktop) {
   const segment = (action, symbol, label, shortcut = '') => [action, symbol, label, shortcut, noJoint];
   const menus = {
     file: [
-      messageTuple(['home', 'home', interfaceText("commands.home")], {2: {key: "commands.home", params: {}}}),
-      null,
       messageTuple(['new', 'plus', interfaceText("applicationMenu.newAnimation"), 'Ctrl N'], {2: {key: "applicationMenu.newAnimation", params: {}}}),
       messageTuple(['new-window', 'plus', interfaceText("applicationMenu.newWindow"), '', !desktop?.newWindow], {2: {key: "applicationMenu.newWindow", params: {}}}),
       messageTuple(['open', 'folder', interfaceText("applicationMenu.openProject"), 'Ctrl O'], {2: {key: "applicationMenu.openProject", params: {}}}),

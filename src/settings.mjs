@@ -9,7 +9,7 @@ import { PIVOT_HANDLE_COLORS } from "./canvas-interactions.mjs";
 
 import { DEFAULT_HOTKEYS, normalizeHotkeys } from './hotkeys.mjs';
 import { HotkeySettings } from './hotkey-settings.mjs';
-import { applyUIScale, autoUIScale, effectiveUIScale, normalizeUIScale, normalizeUIScaleMode, UI_SCALE } from './ui-scale.mjs';
+import { applyUIScale, autoUIScale, effectiveUIScale, normalizeUIScale, normalizeUIScaleMode, rebasedUIScale, UI_SCALE } from './ui-scale.mjs';
 import { applyEditorTheme, normalizeTheme } from './theme.mjs';
 import {normalizePlaybackQuality, playbackQualityOptions} from './preview-quality.mjs';
 import { normalizeSectionMemory } from './inspector-kit.mjs';
@@ -19,7 +19,10 @@ import { ROW, ROW_RANGE } from './timeline-rows.mjs';
 import { normalizeFingerDraw, normalizeTouchSetting } from './touch/touch-mode.mjs';
 
 export const EDITOR_SETTINGS_KEY = "stykanimate.editor.settings.v1";
+/** Which defaults saved settings were written under: 2 = the wheel zooms, the onion skins after are green and a 100% interface is what 80% was. */
+export const SETTINGS_REVISION = 2;
 export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
+  revision: SETTINGS_REVISION,
   locale: "en",
   theme: "system",
   uiScale: 100,
@@ -38,7 +41,7 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   showCamera: false,
   showUnselectedHandles: true,
   canvasGrid: false,
-  canvasZoomGesture: "ctrl-scroll",
+  canvasZoomGesture: "scroll",
   // Wheel zoom glides between levels. Automatic glides except on the WebGL2 backend (canvas-wheel-zoom.mjs).
   smoothZoom: "auto",
   marqueeSelection: "origins",
@@ -82,7 +85,7 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   onionFade: true,
   onionTint: true,
   onionBeforeColor: '#e76b70',
-  onionAfterColor: '#549de7',
+  onionAfterColor: '#43b57a',
   onionScope: 'all',
   onionMode: 'keyframes',
   onionCamera: false,
@@ -96,10 +99,6 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   inspectorSections: Object.freeze({}),
   // The export dialog's remembered choices (export-request.mjs); null until the first export.
   exportPreferences: null,
-  // Home (docs/HOME.md): whether the app starts on it, and how its project list is shown and ordered.
-  showHomeOnStartup: true,
-  homeLayout: "grid",
-  homeSort: "recent",
   // The tutorials a person finished (docs/TUTORIALS.md), by id.
   tutorialsDone: Object.freeze([]),
 });
@@ -112,6 +111,12 @@ export function normalizeTutorialsDone(value) {
 }
 export function normalizeEditorSettings(value = {}) {
   const result = { ...DEFAULT_EDITOR_SETTINGS };
+  // Settings saved before the revision hold the old default gesture and percentages of the old, larger 100%.
+  if (value && typeof value === 'object' && Object.keys(value).length && !(value.revision >= 2)) {
+    value = {...value, canvasZoomGesture: 'scroll', uiScaleMode: normalizeUIScaleMode(value.uiScaleMode, value.uiScale)};
+    if (value.onionAfterColor?.toLowerCase?.() === '#549de7') delete value.onionAfterColor;
+    if (Number.isFinite(value.uiScale)) value.uiScale = rebasedUIScale(value.uiScale);
+  }
   result.locale = normalizeLocale(value?.locale);
   result.theme = normalizeTheme(value?.theme);
   result.uiScale = normalizeUIScale(value?.uiScale);
@@ -158,7 +163,6 @@ export function normalizeEditorSettings(value = {}) {
     "autoKey",
     "loopPlayback",
     "fitViewOnPlayback",
-    "showHomeOnStartup",
   ])
     if (typeof value?.[key] === "boolean") result[key] = value[key];
   if (typeof value?.builderCanvasColor === 'string' && /^#[0-9a-f]{6}$/i.test(value.builderCanvasColor))
@@ -196,8 +200,6 @@ export function normalizeEditorSettings(value = {}) {
   result.inspectorSections = normalizeSectionMemory(value?.inspectorSections);
   if (value?.exportPreferences && typeof value.exportPreferences === 'object') result.exportPreferences = normalizeExportPreferences(value.exportPreferences);
   if (['grid', 'list'].includes(value?.libraryView)) result.libraryView = value.libraryView;
-  if (['grid', 'list'].includes(value?.homeLayout)) result.homeLayout = value.homeLayout;
-  if (['recent', 'name', 'modified'].includes(value?.homeSort)) result.homeSort = value.homeSort;
   result.tutorialsDone = normalizeTutorialsDone(value?.tutorialsDone);
   return result;
 }
@@ -599,7 +601,6 @@ export class EditorSettings {
         this.select(say("settings.touchInterface"), 'touchInterface', [messageTuple(['auto', say("settings.touchAuto")], {1: {key: "settings.touchAuto", params: {}}}), messageTuple(['on', say("settings.touchOn")], {1: {key: "settings.touchOn", params: {}}}), messageTuple(['off', say("settings.touchOff")], {1: {key: "settings.touchOff", params: {}}})], say("settings.touchInterfaceNote"))
         + this.select(say("settings.fingerDraw"), 'fingerDraw', [messageTuple(['auto', say("settings.fingerDrawAuto")], {1: {key: "settings.fingerDrawAuto", params: {}}}), messageTuple(['always', say("settings.fingerDrawAlways")], {1: {key: "settings.fingerDrawAlways", params: {}}}), messageTuple(['never', say("settings.fingerDrawNever")], {1: {key: "settings.fingerDrawNever", params: {}}})], say("settings.fingerDrawNote")));
       return this.group(this.t("settings.appearance"), themes + language + coverage + this.scaleControl())
-        + this.group(say("settings.startup"), this.checkbox(say("settings.showHomeOnStartup"), 'showHomeOnStartup', say("settings.showHomeOnStartupNote")))
         + touch
         + workspace;
     }
