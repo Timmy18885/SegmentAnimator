@@ -8,24 +8,10 @@ import {t as interfaceText} from './localization.mjs';
  * the quick bar, and every slider for a key updates live without a re-render. */
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const SLIDERS={
-  size:{label:interfaceText("drawingSliders.size"), labelKey: "drawingSliders.size", labelParams: {},min:.5,max:2048,unit:'px',log:true},
+  size:{label:interfaceText("drawingSliders.size"), labelKey: "drawingSliders.size", labelParams: {},min:.5,max:2000,unit:'px',log:true},
   opacity:{label:interfaceText("drawingSliders.opacity"), labelKey: "drawingSliders.opacity", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  flow:{label:interfaceText("drawingSliders.flow"), labelKey: "drawingSliders.flow", labelParams: {},min:1,max:100,unit:'%',scale:100},
   hardness:{label:interfaceText("drawingSliders.hardness"), labelKey: "drawingSliders.hardness", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  stabilization:{label:interfaceText("drawingSliders.smooth"), labelKey: "drawingSliders.smooth", labelParams: {},min:0,max:95,unit:'%',scale:100},
-  spacingRatio:{label:interfaceText("drawingSliders.spacing"), labelKey: "drawingSliders.spacing", labelParams: {},min:1,max:100,unit:'%',scale:100},
-  roundness:{label:interfaceText("drawingSliders.roundness"), labelKey: "drawingSliders.roundness", labelParams: {},min:5,max:100,unit:'%',scale:100},
-  angle:{label:interfaceText("drawingSliders.angle"), labelKey: "drawingSliders.angle", labelParams: {},min:0,max:360,unit:'°'},
-  scatter:{label:interfaceText("drawingSliders.scatter"), labelKey: "drawingSliders.scatter", labelParams: {},min:0,max:400,unit:'%',scale:100},
-  texture:{label:interfaceText("drawingSliders.strength"), labelKey: "drawingSliders.strength", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  grainScale:{label:interfaceText("drawingSliders.grainScale"), labelKey: "drawingSliders.grainScale", labelParams: {},min:.25,max:8,unit:'×',log:true},
-  taperIn:{label:interfaceText("drawingSliders.taperStart"), labelKey: "drawingSliders.taperStart", labelParams: {},min:0,max:400,unit:'px'},
-  taperOut:{label:interfaceText("drawingSliders.taperEnd"), labelKey: "drawingSliders.taperEnd", labelParams: {},min:0,max:400,unit:'px'},
-  sizeJitter:{label:interfaceText("drawingSliders.sizeJitter"), labelKey: "drawingSliders.sizeJitter", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  opacityJitter:{label:interfaceText("drawingSliders.opacityJitter"), labelKey: "drawingSliders.opacityJitter", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  angleJitter:{label:interfaceText("drawingSliders.angleJitter"), labelKey: "drawingSliders.angleJitter", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  smudgeLength:{label:interfaceText("drawingSliders.smudgeLength"), labelKey: "drawingSliders.smudgeLength", labelParams: {},min:0,max:100,unit:'%',scale:100},
-  colorRate:{label:interfaceText("drawingSliders.colorMix"), labelKey: "drawingSliders.colorMix", labelParams: {},min:0,max:100,unit:'%',scale:100},
+  stabilization:{label:interfaceText("drawingView.stabilizer"), labelKey: "drawingView.stabilizer", labelParams: {},min:0,max:100,unit:'%',scale:100},
   tolerance:{label:interfaceText("drawingSliders.tolerance"), labelKey: "drawingSliders.tolerance", labelParams: {},min:0,max:255,unit:''},
   gap:{label:interfaceText("drawingSliders.closeGaps"), labelKey: "drawingSliders.closeGaps", labelParams: {},min:0,max:8,unit:'px',integer:true},
   expansion:{label:interfaceText("drawingSliders.expand"), labelKey: "drawingSliders.expand", labelParams: {},min:0,max:16,unit:'px',integer:true},
@@ -35,8 +21,6 @@ export const SLIDERS={
   lightness:{label:interfaceText("drawingSliders.lightness"), labelKey: "drawingSliders.lightness", labelParams: {},min:-100,max:100,unit:'%'},
   brightness:{label:interfaceText("drawingSliders.brightness"), labelKey: "drawingSliders.brightness", labelParams: {},min:-100,max:100,unit:'%'},
   contrast:{label:interfaceText("drawingSliders.contrast"), labelKey: "drawingSliders.contrast", labelParams: {},min:-100,max:300,unit:'%'},
-  sizeCurve:{label:interfaceText("drawingSliders.sizeCurve"), labelKey: "drawingSliders.sizeCurve", labelParams: {},min:.1,max:4,unit:'',decimals:2},
-  opacityCurve:{label:interfaceText("drawingSliders.opacityCurve"), labelKey: "drawingSliders.opacityCurve", labelParams: {},min:.1,max:4,unit:'',decimals:2},
 };
 /** Setting value → the number the slider shows (percent settings ×100). */
 export const displayValue=(key,value)=>Number(value??0)*(SLIDERS[key]?.scale??1);

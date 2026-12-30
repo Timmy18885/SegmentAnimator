@@ -299,6 +299,7 @@ group('drawing', [
   ['drawing-brush', english["commands.drawingBrush"], 'brush', {...draw, labelKey: "commands.drawingBrush"}],
   ['drawing-eraser', english["commands.drawingEraser"], 'eraser', {...draw, labelKey: "commands.drawingEraser"}],
   ['drawing-fill', english["commands.drawingFill"], 'paint-bucket', {labelKey: "commands.drawingFill", ...draw, keywords: ['bucket', 'paint']}],
+  ['drawing-lasso-fill', english["commands.drawingLassoFill"], 'lasso-fill', {labelKey: "commands.drawingLassoFill", ...draw, keywords: ['lasso', 'fill']}],
   ['drawing-lasso', english["commands.drawingLasso"], 'lasso', {labelKey: "commands.drawingLasso", ...draw, keywords: ['lasso', 'marquee']}],
   ['drawing-shape', english["commands.drawingShape"], 'polygon', {labelKey: "commands.drawingShape", ...draw, keywords: ['rectangle', 'ellipse']}],
   ['drawing-smaller', english["commands.drawingSmaller"], 'minus', {...draw, labelKey: "commands.drawingSmaller"}],

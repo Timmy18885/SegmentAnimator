@@ -4,10 +4,10 @@
  *
  * The bar: the tool as a chip (its glyph in Draw's orange and its name),
  * scrub fields for Size, Opacity, Flow and Smooth (a quiet well whose value
- * fills from the left in Styk blue with a line at the value), the preset and
- * the tool's choices as soft buttons, the colour pair, and hairlines between
+ * fills from the left in Styk blue with a line at the value), the brush and the
+ * tool's choices as soft buttons, the colour pair, and hairlines between
  * groups. The panel: the drawing-view sections as kit sections (an orange
- * badge and an ink title), the presets as tiles, the sliders as the same scrub
+ * badge and an ink title), the brushes as pictures in groups, the sliders as the same scrub
  * fields, switches for its toggles, fields for its selects and titled
  * disclosures with a chevron. */
 @layer features {
@@ -92,14 +92,60 @@
   .inspector-bare:where([data-section="drawing"]) > .inspector-disclosure { padding-block: var(--space-1-5); padding-inline: var(--island-pad); box-shadow: inset 0 1px 0 var(--line-1); }
   .inspector-bare:where([data-section="drawing"]) > .inspector-disclosure[open] { padding-block-end: var(--space-4); }
 
-  /* Presets: tiles like the quick tiles, the chosen one in Styk blue. */
-  .inspector-bare .drawing-presets { gap: var(--space-1); }
-  .inspector-bare .drawing-preset {
-    border: 0; border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--text-1);
-    font: var(--weight-semibold) 11px/13px var(--font-ui); padding: var(--space-1-5) var(--space-1);
+  /* Brushes: MyPaint's pictures in groups that open and close, the chosen one in the accent. */
+  .brush-library { display: grid; max-block-size: 340px; overflow-y: auto; scrollbar-gutter: stable; }
+  .brush-group-title {
+    position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-1-5); inline-size: 100%;
+    block-size: var(--control-sm); padding: 0 var(--space-1); border: 0; background: var(--surface); color: var(--text-2); font: var(--type-small-strong); text-align: start; cursor: pointer;
   }
-  .inspector-bare .drawing-preset:where(:hover) { background: var(--surface-hover); }
-  .inspector-bare .drawing-preset[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text-strong); box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .brush-group-title::before {
+    content: ""; flex: none; inline-size: 12px; block-size: 12px; background: var(--text-3);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M6 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+  }
+  .brush-group-title[aria-expanded="true"]::before { rotate: 90deg; }
+  .brush-group-title:where(:hover) { color: var(--text-1); }
+  .brush-group-title:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .brush-group-count { margin-inline-start: auto; color: var(--text-3); font: var(--type-micro); }
+  .brush-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 3px; padding: 2px 2px var(--space-2); }
+  .brush-tile {
+    aspect-ratio: 1; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--radius-xs); background-color: var(--surface-sunken); background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer;
+  }
+  .brush-tile:where(:hover) { box-shadow: 0 0 0 1px var(--line-3); }
+  .brush-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+  .brush-tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .draw-quick-preset > .brush-tile { flex: none; inline-size: 22px; block-size: 22px; margin-inline-start: calc(-1 * var(--space-1)); }
+  .drawing-palette .brush-library { max-block-size: 220px; margin-block-end: var(--space-2); }
+  .drawing-palette .brush-group-title { background: inherit; }
+
+  /* The brush's settings: a window beside the canvas, a row per setting and its curves underneath. */
+  .brush-editor-window { inline-size: 350px; max-block-size: min(78vh, 720px); }
+  .brush-editor { display: grid; gap: var(--space-1); }
+  .brush-editor-actions { display: flex; justify-content: flex-end; gap: var(--space-1); }
+  .brush-editor-group > summary { padding-block: var(--space-1); color: var(--text-1); font: var(--type-small-strong); cursor: pointer; }
+  .brush-setting { padding-block: 1px; }
+  .brush-setting-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px 24px; align-items: center; gap: var(--space-1-5); }
+  .brush-setting-row > label { display: grid; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: var(--space-1-5); color: var(--text-2); font: var(--type-small); }
+  .brush-setting-row > label > span { min-inline-size: 0; overflow-wrap: anywhere; }
+  .brush-setting-row .ui-slider { min-inline-size: 0; block-size: 22px; }
+  .brush-setting-row input[type="number"] {
+    inline-size: 100%; min-inline-size: 0; block-size: 22px; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-xs);
+    background: var(--surface-sunken); color: var(--text-1); font: var(--type-small); text-align: end; appearance: textfield;
+  }
+  .brush-setting-row input[type="number"]::-webkit-inner-spin-button { display: none; }
+  .brush-setting-row .icon-button { inline-size: 24px; block-size: 22px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-3); }
+  .brush-setting-row .icon-button[aria-pressed="true"] { color: var(--accent-text-strong); }
+  .brush-setting-row .icon-button[aria-expanded="true"] { background: var(--accent-soft); }
+  .brush-setting-curves { display: grid; gap: var(--space-2); margin-block: var(--space-1) var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+  .brush-curve-head { display: flex; align-items: center; justify-content: space-between; color: var(--text-2); font: var(--type-small); }
+  .brush-curve-head .icon-button { inline-size: 22px; block-size: 20px; border: 0; background: transparent; }
+  .brush-curve { display: block; inline-size: 100%; overflow: visible; touch-action: none; }
+  .brush-curve-frame { fill: var(--surface); stroke: var(--line-2); }
+  .brush-curve-axis { fill: none; stroke: var(--line-3); stroke-dasharray: 3 3; }
+  .brush-curve-line { fill: none; stroke: var(--accent); stroke-width: 1.75; pointer-events: none; }
+  .brush-curve-point { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; cursor: grab; }
+  .brush-curve-point:where(:hover, :focus-visible) { fill: var(--accent); outline: none; }
+  .brush-curve-range { display: flex; justify-content: space-between; color: var(--text-3); font: var(--type-micro); }
   .inspector-bare .drawing-preview { border: 0; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--line-1); }
 
   /* Buttons: the kit's soft buttons, full width in a row of one. */

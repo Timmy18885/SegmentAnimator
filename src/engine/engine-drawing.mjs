@@ -6,16 +6,15 @@
  * The module is its own, without threads or shared memory: every drawing worker and the
  * page load their own instance, so a worker can still be terminated to cancel its job.
  * The facades here keep the interfaces the drawing workers and the controller already
- * use: the stroke worker's `StrokeEngine`, the brush model's `BrushStroke`, the history
- * codec. `src/engine/engine-drawing-worker.mjs` answers the pixel worker's operations.
+ * use: the stroke worker's `StrokeEngine`, the interface's run of a stroke (`BrushPath`), the
+ * history codec. `src/engine/engine-drawing-worker.mjs` answers the pixel worker's operations.
  */
 import {messageError} from '../localized-error.mjs';
-import {normalizeBrush, pressureMap} from '../drawing-brush.mjs';
+import {StrokePath} from '../drawing-stabilizer.mjs';
 import {TILE} from '../drawing-tiles.mjs';
 
 /** The call set this facade was written for (`drawingApiVersion()` in the module). */
-const API_VERSION = 1;
-const DAB = 11;
+const API_VERSION = 2;
 
 let loading = null, glue = null;
 
@@ -110,26 +109,12 @@ export function tilesOut(output) {
   return out;
 }
 export {rectOf};
-const packDabs = dabs => {
-  const out = new Float64Array(dabs.length * DAB);
-  for (let i = 0; i < dabs.length; i++) {
-    const d = dabs[i], o = i * DAB;
-    out[o] = d.x; out[o + 1] = d.y; out[o + 2] = d.radius; out[o + 3] = d.opacity; out[o + 4] = d.flow; out[o + 5] = d.cos; out[o + 6] = d.sin;
-    out[o + 7] = d.left; out[o + 8] = d.top; out[o + 9] = d.right; out[o + 10] = d.bottom;
-  }
-  return out;
-};
-const unpackDabs = (values, paint) => {
-  for (let o = 0; o < values.length; o += DAB)
-    paint({x: values[o], y: values[o + 1], radius: values[o + 2], opacity: values[o + 3], flow: values[o + 4], cos: values[o + 5], sin: values[o + 6],
-      left: values[o + 7], top: values[o + 8], right: values[o + 9], bottom: values[o + 10]});
-};
-/** Brush settings as the module reads them: JSON without the selection. */
+/** A stroke's settings as the module reads them: JSON without the selection. */
 const settingsJSON = settings => JSON.stringify(settings ?? {}, (key, value) => key === 'mask' ? undefined : value);
 
 // ---------------------------------------------------------------- the stroke worker
 
-/** `StrokeEngine` (drawing-stroke-engine.mjs) in Rust, the same calls and answers. */
+/** Strokes by id, painted by MyPaint's engine on the tiles the interface sends. */
 export class StrokeEngine {
   constructor() { this.open = new Set(); this.renew(); }
   renew() { this.engine = engineCall(g => new g.Strokes()); this.generation = generation; }
@@ -143,10 +128,11 @@ export class StrokeEngine {
     this.open.add(id);
     engineCall(() => this.engine.begin(id, settingsJSON(settings), maskIn(settings?.mask)));
   }
-  dabs(id, seq, dabs, tiles, tail) {
+  /** Paints a batch of packed events (`EVENT` numbers each, drawing-stabilizer.mjs). */
+  events(id, seq, events, tiles) {
     const seeds = tilesIn(tiles);
     let output;
-    try { output = engineCall(() => this.engine.dabs(id, seq, packDabs(dabs ?? []), seeds, tail ? packDabs(tail) : undefined)); }
+    try { output = engineCall(() => this.engine.events(id, seq, events, seeds)); }
     finally { seeds.free(); }
     if (!output) return null;
     const changed = [];
@@ -167,92 +153,45 @@ export class StrokeEngine {
   }
 }
 
-// ---------------------------------------------------------------- the brush model
+// ---------------------------------------------------------------- the interface's run of a stroke
 
-/** `BrushStroke` (drawing-brush.mjs) in Rust: input samples to final dab shapes, the
- * provisional tail and the pen curve, as the drawing controller uses them. */
-export class RustBrushStroke {
-  constructor(settings, paint, {seed} = {}) {
-    this.paint = paint;
-    this.path = engineCall(g => new g.BrushPath(JSON.stringify(settings), seed ?? undefined));
-    this.closed = false;
-    this.tailCache = null;
-    this.final = null;
-    // The wet-ink preview sizes its marks with the pen curve; pixels never depend on it.
-    this.pressure = pressureMap(settings.pressureCurve);
+/** The same stroke without its pixels: which tiles it reaches, so that the worker is sent exactly those, where its
+ * dabs fall, for the wet ink, and what painting them costs. */
+export class BrushPath {
+  constructor(settings) { this.path = engineCall(g => new g.BrushPath(settingsJSON(settings))); }
+  /** Follows packed events. `dabs`: `x, y, radius` each, without their mirror images; `tiles`: `[tx, ty]` reached for
+   * the first time; `cost`: pixels covered. */
+  follow(events) {
+    const dabs = engineCall(() => this.path.events(events)), keys = this.path.takeTiles(), tiles = [];
+    for (let i = 0; i < keys.length; i += 2) tiles.push([keys[i], keys[i + 1]]);
+    return {dabs, tiles, cost: this.path.takeCost()};
   }
-  get tailVersion() { return this.final?.tailVersion ?? this.path.tailVersion; }
-  get hasTail() { return this.final?.hasTail ?? this.path.hasTail; }
-  sample(input) {
-    const ok = Number.isFinite;
-    const values = engineCall(() => this.path.sample(input.x, input.y, input.pressure ?? undefined, input.time ?? undefined, ok(input.ax) ? input.ax : undefined, ok(input.ay) ? input.ay : undefined));
-    unpackDabs(values, this.paint);
-  }
-  tailShapes() {
-    const version = this.tailVersion;
-    if (this.final) return this.tailCache?.version === version ? this.tailCache.shapes : (this.tailCache = {version, shapes: []}).shapes;
-    if (this.tailCache?.version === version) return this.tailCache.shapes;
-    const shapes = [];
-    unpackDabs(engineCall(() => this.path.tail()), shape => shapes.push(shape));
-    this.tailCache = {version, shapes};
-    return shapes;
-  }
-  /** Ends the stroke and releases its state in the module; the tail is empty afterwards. */
-  finish() {
-    if (this.closed) return;
-    this.closed = true;
-    const values = engineCall(() => this.path.finish());
-    this.final = {tailVersion: this.path.tailVersion, hasTail: this.path.hasTail};
-    this.path.free();
-    unpackDabs(values, this.paint);
-  }
-  /** Releases the Rust BrushPath without finalizing dabs (for cancelled strokes). */
-  dispose() {
-    if (this.closed) return;
-    this.closed = true;
-    this.final = {tailVersion: 0, hasTail: false};
-    try { this.path.free(); } catch { /* module reset */ }
-  }
+  dispose() { if (!this.path) return; try { this.path.free(); } catch { /* module reset */ } this.path = null; }
 }
 
-/** A brush stroke on the engine, which this thread has loaded (`loadDrawingEngine`). */
-export function createBrushStroke(settings, paint, options) {
-  if (!glue) throw new Error('The drawing engine is not loaded.');
-  return new RustBrushStroke(settings, paint, options);
-}
+/** Whether this thread has the engine, so that strokes can start. */
+export function drawingEngineReady() { return Boolean(glue); }
 
 /**
- * Rasterizes one stroke into `store` on this thread: the inspector's brush sample and the
- * preset thumbnails, small strokes drawn while the interface is built, so never through a
- * worker. `samples` are `{x, y, pressure, time}` in the store's pixels; the store may hold
+ * Rasterizes one stroke into `store` on this thread: the brush sample, small strokes drawn while the interface is
+ * built, so never through a worker. `samples` are `{x, y, pressure, time}` in the store's pixels; the store may hold
  * what the stroke paints over (a smudge's colour bands, an eraser's backdrop). Returns the undo
  * records (`[{tx, ty, before, after}]`), or null while the module is loading.
  */
 export function paintStroke(store, settings, samples) {
   if (!glue) return null;
-  const raw = {workingBytes: 64 << 20, ...settings}, brush = normalizeBrush(raw), dabs = [];
-  const path = new RustBrushStroke(brush, shape => dabs.push(shape), {seed: brush.seed});
+  const raw = {workingBytes: 64 << 20, ...settings}, input = new StrokePath();
+  for (const sample of samples) input.sample({tiltX: 0, tiltY: 0, twist: 0, ...sample});
+  input.finish();
+  const events = input.take(), path = new BrushPath(raw), strokes = new StrokeEngine();
   try {
-    for (const sample of samples) path.sample(sample);
-    path.finish();
-  } finally { path.dispose(); }
-  const seeds = new Map();
-  for (const dab of dabs) {
-    for (let ty = Math.floor(dab.top / TILE); ty * TILE < dab.bottom; ty++) {
-      for (let tx = Math.floor(dab.left / TILE); tx * TILE < dab.right; tx++) {
-        const key = `${tx},${ty}`;
-        if (!seeds.has(key)) seeds.set(key, {tx, ty, pixels: store.get(tx, ty)?.pixels.slice().buffer ?? null});
-      }
-    }
-  }
-  const strokes = new StrokeEngine();
-  try {
+    const seeds = path.follow(events).tiles.map(([tx, ty]) => ({tx, ty, pixels: store.get(tx, ty)?.pixels.slice().buffer ?? null}));
     strokes.begin(1, raw);
-    strokes.dabs(1, 1, dabs, [...seeds.values()]);
+    strokes.events(1, 1, events, seeds);
     const changes = strokes.end(1) ?? [];
     for (const tile of changes) tile.after ? store.set(tile.tx, tile.ty, tile.after) : store.delete(tile.tx, tile.ty);
     return changes;
-  } finally { strokes.engine.free(); }
+  } finally { path.dispose(); strokes.engine.free(); }
 }
 
 // ---------------------------------------------------------------- undo chunks

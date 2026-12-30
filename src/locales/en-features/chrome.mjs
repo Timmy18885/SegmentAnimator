@@ -31,6 +31,7 @@ export default Object.freeze({
   "chrome.brush": "Brush",
   "chrome.eraser": "Eraser",
   "chrome.fill": "Fill",
+  "chrome.lassoFill": "Lasso fill",
   "chrome.selectPixels": "Select pixels",
   "chrome.shapes": "Shapes",
   "chrome.transform": "Transform",

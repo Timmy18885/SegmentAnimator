@@ -2,25 +2,23 @@
 //! by case: every fixture was produced by the editor's JavaScript modules in Node and is frozen
 //! (the modules are gone); the same inputs run here and must produce the same bytes (SHA-256
 //! prefixes of tiles, dab shapes and encoded data), the same undo records, the same order and
-//! the same error keys.
+//! the same error keys. Strokes are not among them: MyPaint's engine paints them now (`tests/mypaint.rs`).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use sha2::{Digest, Sha256};
 use styk_doc::json::{base64_strict, parse, to_string};
 use styk_doc::{Obj, Value};
-use styk_drawing::brush::{dab_shape, jitter_at, Brush, BrushStroke, Dab, Point, PressureMap, Sample, StrokePath};
 use styk_drawing::codec::{assemble_tile_blob, decode_tile_blob, EncodedTile, PublishTile, TileEncodeCache, TileEncoder};
 use styk_drawing::fill::{flood_tiles, FillOptions};
 use styk_drawing::filters::{filter_tiles, Filter};
 use styk_drawing::lasso::{capture_mask_selection, capture_selection, Captured};
 use styk_drawing::levels::Levels;
 use styk_drawing::mask::{combine_masks, crop_mask, fill_mask_tiles, flood_dense, invert_mask, lasso_mask, mask_edges, Combine, DenseFlood, Flooded, Mask, MaskData};
-use styk_drawing::stroke::{DrawingStroke, SeedTile, StrokeEngine, StrokeOptions};
 use styk_drawing::tiles::{tile_changes, tiles_in_rect, Alpha, Before, Rect, Side, TileChange, TileStore};
 use styk_drawing::transform::{indexed_tile_coverage, inverse_matrix, transform_selected_pixels, transform_support_bounds, transform_tile_coverage, transform_tiles, Filter as Sampling, RectF};
-use styk_drawing::{clipboard, history, png, prepare, region, textures, zlib};
+use styk_drawing::{clipboard, history, png, prepare, zlib};
 
 // ------------------------------------------------------------------ fixture plumbing
 
@@ -135,16 +133,6 @@ fn changes_value(changes: &[TileChange]) -> Value {
     arr(changes.iter().map(|c| arr(vec![n(c.tx as f64), n(c.ty as f64), side(&c.before), side(&c.after)])).collect())
 }
 
-fn shape_hash(shapes: &[Dab]) -> String {
-    let mut out = Vec::with_capacity(shapes.len() * 88);
-    for d in shapes {
-        for v in [d.x, d.y, d.radius, d.opacity, d.flow, d.cos, d.sin, d.left, d.top, d.right, d.bottom] {
-            out.extend_from_slice(&v.to_le_bytes());
-        }
-    }
-    hash(&out)
-}
-
 fn mask_of(v: &Value) -> Option<Mask> {
     let o = v.as_obj()?;
     let at = |k: &str| num(o.get(k).unwrap_or(&Value::Null));
@@ -170,11 +158,6 @@ fn mask_value_out(m: Option<&Mask>) -> Value {
 fn rect_of(v: &Value) -> Option<Rect> {
     let (x, y, w, h) = (num(get(v, "x")), num(get(v, "y")), num(get(v, "width")), num(get(v, "height")));
     [x, y, w, h].iter().all(|v| v.is_finite() && v.trunc() == *v).then(|| Rect::new(x as i64, y as i64, w as i64, h as i64))
-}
-
-fn sample_of(v: &Value) -> Sample {
-    let at = |i: usize| v.item(i).and_then(|x| x.as_f64());
-    Sample { x: at(0).unwrap(), y: at(1).unwrap(), pressure: at(2), time: at(3), ax: at(4), ay: at(5) }
 }
 
 fn error_value(key: &str) -> Value {
@@ -203,179 +186,6 @@ impl Report {
             panic!("{file}: {} of {} checks differ from the JavaScript:\n{}", self.failed.len(), self.checked, self.failed.join("\n"));
         }
     }
-}
-
-// ------------------------------------------------------------------ strokes
-
-#[test]
-fn strokes_match_the_javascript_stroke_worker() {
-    let f = Fixture::open("strokes");
-    let mut report = Report::default();
-    for case in f.cases() {
-        let name = text(get(&case, "name"));
-        let settings = get(&case, "settings").clone();
-        let brush = Brush::normalize(&settings).unwrap();
-        let mask = mask_of(get(&case, "mask"));
-        let base = f.tiles(get(&case, "base"));
-        let batch = num(get(&case, "batch")) as usize;
-        let mirror = get(&case, "mirror").as_bool() == Some(true);
-        let samples: Vec<Sample> = items(get(&case, "samples")).iter().map(sample_of).collect();
-        let expect = get(&case, "expect");
-
-        let mut paths = vec![BrushStroke::new(brush.clone(), None)];
-        if mirror {
-            paths.push(BrushStroke::new(brush.clone(), Some(brush.seed.wrapping_add(7919))));
-        }
-        let mut engine = StrokeEngine::new();
-        engine.begin(1, &settings, mask.clone()).unwrap();
-        let mut pending: Vec<Dab> = Vec::new();
-        let mut all: Vec<Dab> = Vec::new();
-        let mut sent: HashSet<(i64, i64)> = HashSet::new();
-        let mut batches: Vec<Value> = Vec::new();
-        let mut seq = 0.0;
-        let mut tail_version: Option<u64> = None;
-        let mut flush = |paths: &mut Vec<BrushStroke>, pending: &mut Vec<Dab>| {
-            let version: u64 = paths.iter().map(|p| p.tail_version).sum();
-            let tail: Option<Vec<Dab>> = (brush.taper_out > 0.0).then(|| paths.iter_mut().flat_map(|p| p.tail_shapes().to_vec()).collect());
-            let send_tail = if tail.is_some() && Some(version) != tail_version {
-                tail_version = Some(version);
-                tail
-            } else {
-                None
-            };
-            let dabs = std::mem::take(pending);
-            all.extend_from_slice(&dabs);
-            let mut seeds = Vec::new();
-            let mut seeded = Vec::new();
-            for d in dabs.iter().chain(send_tail.iter().flatten()) {
-                let mut ty = (d.top / 64.0).floor() as i64;
-                while ((ty * 64) as f64) < d.bottom {
-                    let mut tx = (d.left / 64.0).floor() as i64;
-                    while ((tx * 64) as f64) < d.right {
-                        if sent.insert((tx, ty)) {
-                            let pixels = base.get(tx, ty).map(|t| t.pixels.to_vec());
-                            seeded.push(arr(vec![n(tx as f64), n(ty as f64), n(if pixels.is_some() { 1.0 } else { 0.0 })]));
-                            seeds.push(SeedTile { tx, ty, pixels });
-                        }
-                        tx += 1;
-                    }
-                    ty += 1;
-                }
-            }
-            seq += 1.0;
-            let result = engine.dabs(1, seq, &dabs, seeds, send_tail.as_deref()).unwrap().unwrap();
-            batches.push(obj(vec![
-                ("shapes", n(dabs.len() as f64)),
-                ("hash", s(&shape_hash(&dabs))),
-                ("tail", send_tail.as_ref().map_or(Value::Null, |t| s(&shape_hash(t)))),
-                ("tiles", arr(seeded)),
-                ("dirty", arr(result.tiles.iter().map(|(tx, ty, p)| arr(vec![n(*tx as f64), n(*ty as f64), s(&hash(&p[..]))])).collect())),
-                ("rect", rect_value(result.dirty)),
-            ]));
-        };
-        let axis = 120.0;
-        for (i, sample) in samples.iter().enumerate() {
-            paths[0].sample(sample, &mut |d| pending.push(d)).unwrap();
-            if mirror {
-                let mirrored = Sample { x: 2.0 * axis - sample.x, ..*sample };
-                paths[1].sample(&mirrored, &mut |d| pending.push(d)).unwrap();
-            }
-            if i % batch == batch - 1 {
-                flush(&mut paths, &mut pending);
-            }
-        }
-        for p in paths.iter_mut() {
-            p.finish(&mut |d| pending.push(d));
-        }
-        flush(&mut paths, &mut pending);
-        let changes = engine.end(1).unwrap().unwrap();
-        report.check(&format!("{name}: dab shapes"), get(expect, "shapes"), &obj(vec![("count", n(all.len() as f64)), ("hash", s(&shape_hash(&all)))]));
-        let expected_batches = items(get(expect, "batches"));
-        for (i, (e, a)) in expected_batches.iter().zip(batches.iter()).enumerate() {
-            report.check(&format!("{name}: batch {i}"), e, a);
-        }
-        report.check(&format!("{name}: batch count"), &n(expected_batches.len() as f64), &n(batches.len() as f64));
-        report.check(&format!("{name}: undo records"), get(expect, "changes"), &changes_value(&changes));
-        let live = get(expect, "live");
-        if !live.is_null() {
-            let working = settings.as_obj().and_then(|o| o.get("workingBytes")).and_then(Value::as_f64);
-            let mut stroke = DrawingStroke::new(f.tiles(get(&case, "base")), brush.clone(), StrokeOptions { working_bytes: working, mask: mask.clone() }, None);
-            for sample in &samples {
-                stroke.sample(sample).unwrap();
-            }
-            let changes = stroke.finish().unwrap();
-            report.check(&format!("{name}: live undo records"), get(live, "changes"), &changes_value(&changes));
-            report.check(&format!("{name}: live tiles"), get(live, "tiles"), &tile_hashes(&stroke.store));
-        }
-    }
-    report.finish("strokes");
-}
-
-// ------------------------------------------------------------------ brush model
-
-#[test]
-fn the_brush_model_matches_the_javascript() {
-    let f = Fixture::open("brush");
-    let mut report = Report::default();
-    let brush_value = |b: &Brush| {
-        let modes = |m: styk_drawing::brush::Stabilizer| if m == styk_drawing::brush::Stabilizer::String { "string" } else { "average" };
-        obj(vec![
-            ("size", n(b.size)), ("color", arr(b.color.iter().map(|&c| n(c)).collect())), ("opacity", n(b.opacity)), ("flow", n(b.flow)), ("hardness", n(b.hardness)), ("erase", Value::Bool(b.erase)),
-            ("pressureSize", Value::Bool(b.pressure_size)), ("pressureOpacity", Value::Bool(b.pressure_opacity)), ("pressureFlow", Value::Bool(b.pressure_flow)), ("sizeCurve", n(b.size_curve)), ("opacityCurve", n(b.opacity_curve)),
-            ("pressureCurve", arr(b.pressure_curve.iter().map(|&c| n(c)).collect())), ("stabilization", n(b.stabilization)), ("stabilizerMode", s(modes(b.stabilizer_mode))), ("spacingRatio", n(b.spacing_ratio)),
-            ("tip", s(b.tip.name())), ("roundness", n(b.roundness)), ("angle", n(b.angle)),
-            ("angleMode", s(match b.angle_mode { styk_drawing::brush::AngleMode::Fixed => "fixed", styk_drawing::brush::AngleMode::Direction => "direction", styk_drawing::brush::AngleMode::Tilt => "tilt" })),
-            ("scatter", n(b.scatter)), ("sizeJitter", n(b.size_jitter)), ("opacityJitter", n(b.opacity_jitter)), ("angleJitter", n(b.angle_jitter)), ("taperIn", n(b.taper_in)), ("taperOut", n(b.taper_out)),
-            ("texture", n(b.texture)), ("grain", s(b.grain.name())), ("grainScale", n(b.grain_scale)),
-            ("blend", s(match b.blend { styk_drawing::brush::Blend::Normal => "normal", styk_drawing::brush::Blend::Behind => "behind", styk_drawing::brush::Blend::Multiply => "multiply", styk_drawing::brush::Blend::Screen => "screen", styk_drawing::brush::Blend::Overlay => "overlay", styk_drawing::brush::Blend::Color => "color", styk_drawing::brush::Blend::Smudge => "smudge" })),
-            ("alphaLock", Value::Bool(b.alpha_lock)), ("smudgeLength", n(b.smudge_length)), ("colorRate", n(b.color_rate)), ("seed", n(b.seed as f64)), ("pixelsPerUnit", n(b.pixels_per_unit)),
-        ])
-    };
-    for (i, case) in items(get(&f.root, "normalize")).iter().enumerate() {
-        let b = Brush::normalize(get(case, "settings")).unwrap();
-        report.check(&format!("normalize {i}"), get(case, "brush"), &brush_value(&b));
-    }
-    for (i, case) in items(get(&f.root, "refused")).iter().enumerate() {
-        let error = Brush::normalize(get(case, "settings")).err().map(|e| e.key).unwrap_or("none");
-        report.check(&format!("refused {i}"), get(case, "error"), &s(error));
-    }
-    for (i, case) in items(get(&f.root, "curves")).iter().enumerate() {
-        let c = items(get(case, "curve")).iter().map(num).collect::<Vec<_>>();
-        let map = PressureMap::new([c[0], c[1], c[2], c[3]]).unwrap();
-        let values = (0..41).map(|k| n(map.map(k as f64 / 40.0 - 0.1))).collect();
-        report.check(&format!("pressure curve {i}"), get(case, "values"), &arr(values));
-    }
-    for (i, j) in items(get(&f.root, "jitter")).iter().enumerate() {
-        let v: Vec<f64> = items(j).iter().map(num).collect();
-        report.check(&format!("jitter {i}"), &n(v[3]), &n(jitter_at(v[0] as u32, v[1], v[2] as u32)));
-    }
-    for (i, case) in items(get(&f.root, "shapes")).iter().enumerate() {
-        let brush = Brush::normalize(get(case, "settings")).unwrap();
-        let p = get(case, "point");
-        let point = Point { x: num(get(p, "x")), y: num(get(p, "y")), pressure: num(get(p, "pressure")), index: num(get(p, "index")), dir: num(get(p, "dir")), ax: num(get(p, "ax")), ay: num(get(p, "ay")), taper: num(get(p, "taper")), ..Point::default() };
-        let shape = dab_shape(&brush, &point, brush.seed).unwrap();
-        let actual = obj(vec![("x", n(shape.x)), ("y", n(shape.y)), ("radius", n(shape.radius)), ("opacity", n(shape.opacity)), ("flow", n(shape.flow)), ("cos", n(shape.cos)), ("sin", n(shape.sin)), ("left", n(shape.left)), ("top", n(shape.top)), ("right", n(shape.right)), ("bottom", n(shape.bottom))]);
-        report.check(&format!("dab shape {i}"), get(case, "shape"), &actual);
-    }
-    let atlas = textures::atlas();
-    report.check("texture atlas", get(&f.root, "atlas"), &obj(vec![("bytes", n(atlas.len() as f64)), ("hash", s(&hash(atlas)))]));
-    for (i, case) in items(get(&f.root, "path")).iter().enumerate() {
-        let brush = Brush::normalize(get(case, "settings")).unwrap();
-        let mut path = StrokePath::new(&brush);
-        let mut dabs = Vec::new();
-        for sample in items(get(case, "samples")) {
-            path.sample(&sample_of(&sample), &mut |d| dabs.push(d)).unwrap();
-        }
-        path.finish(&mut |d| dabs.push(d));
-        let mut raw = Vec::new();
-        for d in &dabs {
-            for v in [d.x, d.y, d.pressure, d.time, d.ax, d.ay, d.dir, d.dist] {
-                raw.extend_from_slice(&v.to_le_bytes());
-            }
-        }
-        report.check(&format!("stroke path {i}"), &obj(vec![("count", get(case, "count").clone()), ("hash", get(case, "hash").clone())]), &obj(vec![("count", n(dabs.len() as f64)), ("hash", s(&hash(&raw)))]));
-    }
-    report.finish("brush");
 }
 
 // ------------------------------------------------------------------ fills and masks
@@ -809,7 +619,5 @@ fn codecs_match_the_javascript() {
     let mut before = Before::new();
     transform_tiles(&pasted, &matrix(get(paste, "matrix")), &mut target, Some(&mut before), Sampling::Smooth, 384.0 * 1024.0 * 1024.0 - encoded_bytes).unwrap();
     report.check("paste", &arr(vec![get(paste, "changes").clone(), get(paste, "tiles").clone()]), &arr(vec![changes_value(&tile_changes(&target, before.entries())), tile_hashes(&target)]));
-    let region = region::stroke_region(&[(0.0, 0.0), (130.0, 40.0), (70.0, 200.0), (-90.0, 120.0)], 12.0, 65536).unwrap();
-    report.check("stroke region", get(root, "region"), &arr(region.iter().map(|(x, y)| arr(vec![n(*x as f64), n(*y as f64)])).collect()));
     report.finish("codecs");
 }

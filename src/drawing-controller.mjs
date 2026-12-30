@@ -5,15 +5,17 @@ import {restoreMessageError, messageError} from './localized-error.mjs';
 import {t as interfaceText} from './localization.mjs';
 
 import {lassoBounds,lassoContains,selectionStores} from './drawing-lasso.mjs';
-import {BRUSH_PRESETS,quickBarMarkup,paletteMarkup} from './drawing-view.mjs';
-import {brushMessages} from './drawing-brush-labels.mjs';
+import {quickBarMarkup,paletteMarkup} from './drawing-view.mjs';
 import {recentColors,setRecentColors,rememberColor as rememberRecentColor,saveColor,subscribePalette} from './color-palette.mjs';
 import {SLIDERS,installDrawingSliders,refreshSliders,formatSlider,displayValue} from './drawing-sliders.mjs';
 import {WetInk} from './drawing-wet-ink.mjs';
 import {installPressureCurve} from './drawing-pressure-curve.mjs';
 import {maskValue,lassoMask,rectPoints,ellipsePoints,combineMasks,invertMask,rectMask,maskEdges,pointFilterWork} from './drawing-pixels.mjs';
-import {normalizeBrush,dabRadius,BRUSH_DEFAULTS,BRUSH_KEYS,BRUSH_LENGTHS,LINEAR_PRESSURE} from './drawing-brush.mjs';
-import {createBrushStroke,loadDrawingEngine,paintStroke} from './engine/engine-drawing.mjs';
+import {STARTER_BRUSH,STARTER_ERASER,brushFile,brushSize,brushValue,dabRadius,paintsAtRest,parseBrushFile,plainBrush,pressureMap,withSize,withValue} from './drawing-brush.mjs';
+import {BrushLibrary} from './drawing-brush-library.mjs';
+import {openBrushEditor} from './drawing-brush-editor.mjs';
+import {EVENT,Stabilizer,StrokePath} from './drawing-stabilizer.mjs';
+import {BrushPath,loadDrawingEngine,paintStroke} from './engine/engine-drawing.mjs';
 import {drawingMetadata,migrateDrawingFigure,isDrawingLayer,drawingPixelMatrix,inversePoint,transformPoint,DRAWING_MAX_PIXELS,FILL_SOURCE_MAX_PIXELS} from './drawing-model.mjs';
 import {TILE,tileKey,parseTileKey,TileStore} from './drawing-tiles.mjs';
 import {drawingBarrier,drawingResourcesFor} from './drawing-resources.mjs';
@@ -31,23 +33,35 @@ import {parseColor, hexColor} from './paint.mjs';
 
 const rgbOf = value => { try { return parseColor(value).color; } catch { return [37, 37, 37]; } };
 
-const pointerSample=e=>({clientX:e.clientX,clientY:e.clientY,pressure:e.pressure,pointerType:e.pointerType,timeStamp:e.timeStamp,button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,tiltX:e.tiltX,tiltY:e.tiltY});
+const pointerSample=e=>({clientX:e.clientX,clientY:e.clientY,pressure:e.pressure,pointerType:e.pointerType,timeStamp:e.timeStamp,button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,altKey:e.altKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey,tiltX:e.tiltX,tiltY:e.tiltY,twist:e.twist});
 const yieldToInput=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
 const previewItems=new WeakMap();
-const brushKeys=['preset',...BRUSH_KEYS];
+// What the brush and the eraser each remember.
+const brushKeys=['preset','brush','size','opacity','hardness','alphaLock','colorize'];
+const brushOf=({id,settings})=>({preset:id,brush:settings,size:brushSize(settings),hardness:brushValue(settings,'hardness')});
 // Settings edited as percentages in the inspector.
-const PERCENT_SETTINGS=['opacity','flow','hardness','stabilization','roundness','scatter','spacingRatio','texture','smudgeLength','colorRate'];
+const PERCENT_SETTINGS=['opacity','hardness','stabilization'];
 /** A floating selection that moved, scaled, rotated or flipped. */
 export const moved=s=>Boolean(s&&(s.dx||s.dy||s.scale!==1||s.angle||(s.fx??1)!==1||(s.fy??1)!==1));
-const BRUSH_LIBRARY_KEY='stykanimate.drawing-brushes.v1';
-const loadLibrary=()=>{try{const v=JSON.parse(globalThis.localStorage?.getItem(BRUSH_LIBRARY_KEY)||'{}');return {presets:Array.isArray(v.presets)?v.presets.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').slice(0,48):[],pressureCurve:Array.isArray(v.pressureCurve)&&v.pressureCurve.length===4&&v.pressureCurve.every(n=>Number.isFinite(n)&&n>=0&&n<=1)?v.pressureCurve:[...LINEAR_PRESSURE]};}catch{return {presets:[],pressureCurve:[...LINEAR_PRESSURE]};}};
 const FILTER_LABELS={blur:'Blur drawing',hsl:'Adjust hue and saturation',brightness:'Adjust brightness and contrast',invert:'Invert colours'};
 // Actions that keep (or act on) the pixel selection instead of applying it first.
-const SELECTION_ACTIONS=['filter-blur','filter-hsl','filter-brightness','filter-invert','swap-colors','save-preset','delete-preset','flip-selection-x','flip-selection-y','copy-pixels','cut-pixels','delete-pixels','apply-selection','cancel-selection','select-all','invert-selection','deselect','fill-selection'];
+const SELECTION_ACTIONS=['filter-blur','filter-hsl','filter-brightness','filter-invert','swap-colors','edit-brush','save-preset','import-brush','export-brush','delete-preset','flip-selection-x','flip-selection-y','copy-pixels','cut-pixels','delete-pixels','apply-selection','cancel-selection','select-all','invert-selection','deselect','fill-selection'];
 const PAINT_TOOLS=['brush','eraser','fill','shape'];
 // Input samples one stroke may queue: minutes of 240 Hz pen input.
 const MAX_STROKE_SAMPLES=65536;
+// What one batch may cost the worker, in pixels its dabs cover: a few milliseconds of paint.
+const BATCH_PIXELS=2e6;
 const unionRects=(a,b)=>{if(!a)return b?{...b}:null;if(!b)return{...a};const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return{x,y,width:Math.max(a.x+a.width,b.x+b.width)-x,height:Math.max(a.y+a.height,b.y+b.height)-y};};
+/** The lasso's points as a curve through the points halfway between them, as the brush runs. */
+function smoothOutline(points){
+  if(points.length<4)return points;
+  const out=[points[0]];
+  for(let i=1;i<points.length-1;i++){
+    const a=points[i-1],b=points[i],c=points[i+1],p={x:(a.x+b.x)/2,y:(a.y+b.y)/2},q={x:(b.x+c.x)/2,y:(b.y+c.y)/2};
+    for(const t of [.25,.5,.75,1]){const u=1-t;out.push({x:u*u*p.x+2*u*t*b.x+t*t*q.x,y:u*u*p.y+2*u*t*b.y+t*t*q.y});}
+  }
+  out.push(points.at(-1));return out;
+}
 export class DrawingController {
   constructor({editor,state,overlay,viewport,onRender,onOverlayRender=onRender,onView=()=>{},onUI,onError,onStatus,beforeEdit,artwork,getTimeline,getClipboard,sampleColor,fingerDrawing=()=>'never'}) {
     // Whether a finger draws (docs/TOUCH.md): 'auto' until a pen is used, 'always', or 'never' (a finger pans).
@@ -56,11 +70,12 @@ export class DrawingController {
     // Dab shapes, the brush samples and the preset thumbnails come from the drawing raster
     // engine; the interface that shows them is built again once it has loaded here.
     loadDrawingEngine().then(()=>{if(this.disposed)return;this.previewCache=null;this.onUI();},error=>{if(!this.disposed)onError(error);});
-    Object.assign(this,{editor,state,overlay,viewport,onRender,onUI,onError,onStatus,beforeEdit,artwork,getTimeline,getClipboard,sampleColor,settings:{preset:'ink',...BRUSH_DEFAULTS,spacingRatio:.08,color:'#252525',filterRadius:4,hue:0,saturation:0,lightness:0,brightness:0,contrast:0,mirrorX:false,mirrorY:false,selectShape:'lasso',shapeKind:'rect',shapeFill:false,color2:'#ffffff',resolution:2,filter:'smooth',length:1,tolerance:16,expansion:1,gap:0,sampleAll:false},sequence:0,strokeId:0,sessions:new Map(),strokeStats:{batches:0,maxQueueDepth:0,lastRoundTripMs:0}});
+    Object.assign(this,{editor,state,overlay,viewport,onRender,onUI,onError,onStatus,beforeEdit,artwork,getTimeline,getClipboard,sampleColor,settings:{...brushOf(STARTER_BRUSH),opacity:1,alphaLock:false,colorize:false,stabilization:0,stabilizerMode:'average',color:'#252525',filterRadius:4,hue:0,saturation:0,lightness:0,brightness:0,contrast:0,mirrorX:false,mirrorY:false,selectShape:'lasso',shapeKind:'rect',shapeFill:false,color2:'#ffffff',resolution:2,filter:'smooth',length:1,tolerance:16,expansion:1,gap:0,sampleAll:false},sequence:0,strokeId:0,sessions:new Map(),strokeStats:{batches:0,maxQueueDepth:0,lastRoundTripMs:0}});
     // Recent colours are the shared palette's (color-palette.mjs), so every
     // picker offers what was painted; the property keeps Draw's old name and
     // stays out of the brush library's saved JSON.
-    this.library=Object.defineProperty(loadLibrary(),'recent',{get:recentColors,set:setRecentColors,enumerable:false});
+    this.library=Object.defineProperty(new BrushLibrary(),'recent',{get:recentColors,set:setRecentColors,enumerable:false});
+    if(typeof document!=='undefined'&&typeof fetch==='function')this.library.load().then(()=>{if(!this.disposed)this.onUI();},error=>{if(!this.disposed)onError(error);});
     this.onOverlayRender=onOverlayRender;this.onView=onView;
     this.panel=document.getElementById('inspector');
     const events=this.events=new AbortController(),opts={signal:events.signal};
@@ -167,14 +182,15 @@ export class DrawingController {
     return this.selection?.committing??(selection?this.applySelection():null);
   }
   /** One pixel transaction owns worker work and its target until publication.
-   * Navigation/save barriers await it; Escape terminates it without publishing. */
-  pixelOperation(label,operation,{selection=false,labelKey}={}){
-    if(this.operation)return this.operation.done.then(()=>this.pixelOperation(label,operation,{selection,labelKey}));
+   * Navigation/save barriers await it; Escape terminates it without publishing. `quiet` shows no message: a lasso
+   * fill is as frequent as a stroke. */
+  pixelOperation(label,operation,{selection=false,labelKey,quiet=false}={}){
+    if(this.operation)return this.operation.done.then(()=>this.pixelOperation(label,operation,{selection,labelKey,quiet}));
     const owner=this.owner,revision=this.editor.revision,op={owner,selection,abort:new AbortController()};
     op.check=()=>{if(op.abort.signal.aborted||owner!==this.owner||revision!==this.editor.revision)throw messageError(new DOMException('', 'AbortError'), "errors.drawingController.drawingOperationSuperseded", {});};
     op.reserve=(surface,requested=TRANSFORM_BYTES,headroom=0)=>{op.check();op.copiedBytes=0;owner.hold(op,0);owner.reserve(0,surface);const s=owner.stats;op.maxBytes=Math.min(requested,Math.max(0,owner.hardBudget-s.bytes-s.historyBytes-s.deferredBytes-s.workingBytes-headroom));owner.hold(op,op.maxBytes,surface);};
     op.received=tiles=>owner.hold(op,tiles.reduce((n,t)=>n+(t.pixels?.byteLength??0)+(t.before?.byteLength??0)+(t.after?.byteLength??0)+(t.remaining?.byteLength??0),0));
-    this.operation=op;owner.busy=true;const statusParams={label:labelKey?{messageKey:labelKey}:label};this.onStatus(interfaceText('drawingController.operation', statusParams), 'drawingController.operation', statusParams);this.onRender();
+    this.operation=op;owner.busy=true;const statusParams={label:labelKey?{messageKey:labelKey}:label};if(!quiet)this.onStatus(interfaceText('drawingController.operation', statusParams), 'drawingController.operation', statusParams);this.onRender();
     op.done=Promise.resolve().then(()=>operation(op)).then(value=>{op.succeeded=true;return value;}).finally(()=>{
       owner.hold(op,0);owner.busy=false;if(this.operation===op)this.operation=null;
       if(op.abort.signal.aborted||!op.succeeded)this.loading=null;else this.resumeQueuedPointer();
@@ -222,22 +238,51 @@ export class DrawingController {
   }
   /** Clicks on presets, swatches, choices and actions (inspector or quick bar). */
   handleClick(event){
-    const preset=event.target.closest('[data-draw-preset]'),action=event.target.closest('[data-draw-action]'),swatch=event.target.closest('[data-draw-color]'),choice=event.target.closest('[data-draw-choice]');
-    if(preset){this.finish();const id=preset.dataset.drawPreset,found=BRUSH_PRESETS.find(p=>p.id===id)??this.library.presets.find(p=>p.id===id);if(found){const {name,description,...tip}=found;Object.assign(this.settings,tip,{preset:id});}this.quickPresets=false;this.onUI();this.paintPreview(this.panel);}
+    const preset=event.target.closest('[data-draw-preset]'),action=event.target.closest('[data-draw-action]'),group=event.target.closest('[data-brush-group]'),swatch=event.target.closest('[data-draw-color]'),choice=event.target.closest('[data-draw-choice]');
+    if(group){this.library.toggle(group.dataset.brushGroup);this.onUI();return;}
+    if(preset)this.chooseBrush(preset.dataset.drawPreset);
     if(swatch){this.settings.color=swatch.dataset.drawColor;this.onUI();this.paintPreview(this.panel);}
     if(choice){const key=choice.dataset.drawChoice,value=choice.dataset.value;this.settings[key]=value==='toggle'?!this.settings[key]:value;this.onUI();this.onRender();}
     if(action?.dataset.drawAction==='toggle-quick-presets'){this.quickPresets=!this.quickPresets;this.queueQuickBar();return;}
     // The rail's + saves the brush colour to the palette shown; +N opens the picker with the whole palette.
     if(action?.dataset.drawAction==='add-palette-color'){try{saveColor(this.settings.color);}catch(error){this.onError(error);}this.onUI();return;}
     if(action?.dataset.drawAction==='open-colors'){action.parentElement?.parentElement?.querySelector('.draw-color-primary')?.click();return;}
+    if(action?.dataset.drawAction==='edit-brush'){this.editBrush(action);return;}
     if(action)this.run(()=>this.action(action.dataset.drawAction));
+  }
+  /** Take up a brush of the library: its size and settings, and its colour when the brush brings one (MyPaint's `restore_color`). */
+  chooseBrush(id){
+    const found=this.library.find(id);if(!found)return;this.finish();
+    Object.assign(this.settings,brushOf(found));
+    if(brushValue(found.settings,'restore_color')>0&&this.tool==='brush'){
+      const [h,s,v]=['color_h','color_s','color_v'].map(name=>brushValue(found.settings,name)),f=n=>{const k=(n+h*6)%6;return Math.round(255*Math.max(0,Math.min(1,v-v*s*Math.max(0,Math.min(k,4-k,1)))));};
+      this.settings.color=hexColor([f(5),f(3),f(1)]);
+    }
+    this.quickPresets=false;this.onUI();this.brushEditor?.refresh();this.paintPreview(this.panel);
+  }
+  /** The brush in use with one of its settings changed (the brush editor). Size and hardness have controls of their own. */
+  setBrush(brush){
+    Object.assign(this.settings,{brush,size:brushSize(brush),hardness:brushValue(brush,'hardness')});
+    refreshSliders('size',this.settings.size);refreshSliders('hardness',this.settings.hardness);this.paintPreview(this.panel);this.queueQuickBar();this.onRender();
+  }
+  /** The brush in use as the sliders leave it. */
+  get currentBrush(){const s=this.settings;return withValue(withSize(s.brush,s.size),'hardness',s.hardness);}
+  editBrush(anchor){
+    if(this.brushEditor){this.brushEditor.close();return;}
+    const own=()=>this.library.isOwn(this.settings.preset);
+    this.brushEditor=openBrushEditor({anchor,title:{text:interfaceText('drawingView.brushSettings'),key:'drawingView.brushSettings'},get:()=>this.currentBrush,set:brush=>this.setBrush(brush),
+      actions:action=>{
+        if(action==='revert')this.chooseBrush(this.settings.preset);
+        else if(action==='save'&&own()){const {name}=this.library.change(this.settings.preset,{settings:this.currentBrush});this.onUI();this.onStatus(interfaceText('drawingController.brushSaved',{name}),'drawingController.brushSaved',{name});}
+        else this.run(()=>this.action(action==='save'?'save-preset':'export-brush'));
+      },onClose:()=>{this.brushEditor=null;}});
   }
   /** Set one drawing setting live (sliders, keys, Ctrl-drag). */
   setSetting(key,value){
     this.settings[key]=value;
-    if(BRUSH_KEYS.includes(key)&&key!=='alphaLock')this.settings.preset=null;
+    if(key==='size'||key==='hardness')this.brushEditor?.refresh();
     refreshSliders(key,value);this.paintPreview(this.panel);
-    if(SLIDERS[key]&&['size','opacity','flow','hardness','stabilization'].includes(key))this.hud(`${SLIDERS[key].label} ${formatSlider(key,displayValue(key,value))}`);
+    if(SLIDERS[key]&&['size','opacity','hardness','stabilization'].includes(key))this.hud(`${SLIDERS[key].label} ${formatSlider(key,displayValue(key,value))}`);
     this.onRender();
   }
   sliderEnded(){this.onUI();}
@@ -253,7 +298,7 @@ export class DrawingController {
   /** Keyboard adjustments routed from the hotkey map; true when handled. */
   hotkey(name){
     const s=this.settings;
-    if(name==='smaller'||name==='larger'){this.setSetting('size',Math.max(.5,Math.min(2048,s.size*(name==='smaller'?.8:1.25))));this.onUI();return true;}
+    if(name==='smaller'||name==='larger'){this.setSetting('size',Math.max(.5,Math.min(2000,s.size*(name==='smaller'?.8:1.25))));this.onUI();return true;}
     if(name==='softer'||name==='harder'){this.setSetting('hardness',Math.max(0,Math.min(1,Math.round((s.hardness+(name==='softer'?-.1:.1))*10)/10)));this.onUI();return true;}
     const opacity=/^opacity-(\d+)$/.exec(name);if(opacity){this.setSetting('opacity',Number(opacity[1])/100);this.onUI();return true;}
     return false;
@@ -273,14 +318,14 @@ export class DrawingController {
     const view=this.viewport.getBoundingClientRect(),w=palette.offsetWidth,h=palette.offsetHeight;
     palette.style.left=Math.round(Math.max(8,Math.min(view.width-w-8,clientX-view.left-w/2)))+'px';
     palette.style.top=Math.round(Math.max(8,Math.min(view.height-h-8,clientY-view.top-h/2)))+'px';
-    palette.querySelector('[aria-pressed="true"],.drawing-preset')?.focus({preventScroll:true});
+    palette.querySelector('[aria-pressed="true"],.brush-group-title')?.focus({preventScroll:true});
   }
   // Emptied when closed so no hidden duplicate controls linger in the page.
   closePalette(){if(this.palette&&!this.palette.hidden){this.palette.hidden=true;replaceLocalized(this.palette);this.viewport.focus({preventScroll:true});}}
   createPalette(){
     const palette=document.createElement('div');palette.className='drawing-palette';palette.setAttribute('role','dialog');localizedAttribute(palette, 'aria-label', 'drawingController.brushPalette', {});palette.hidden=true;appendLocalized(this.viewport, palette);
     const signal=this.events.signal;
-    palette.addEventListener('click',event=>{const chosen=event.target.closest('[data-draw-preset],[data-draw-color]');this.handleClick(event);if(chosen)this.closePalette();else if(!palette.hidden&&event.target.closest('[data-draw-action]'))palette.innerHTML=paletteMarkup(this);},{signal});
+    palette.addEventListener('click',event=>{const chosen=event.target.closest('[data-draw-preset],[data-draw-color]');this.handleClick(event);if(chosen)this.closePalette();else if(!palette.hidden&&event.target.closest('[data-draw-action],[data-brush-group]'))palette.innerHTML=paletteMarkup(this);},{signal});
     palette.addEventListener('change',event=>{if(event.target.dataset.drawSetting)this.run(()=>this.change(event));},{signal});
     palette.addEventListener('contextmenu',event=>event.preventDefault(),{signal});
     installDrawingSliders(palette,{get:key=>this.settings[key],set:(key,value)=>this.setSetting(key,value),end:()=>this.sliderEnded(),signal,wheel:true});
@@ -311,7 +356,7 @@ export class DrawingController {
   /** Painting tools need a drawing layer. Rather than ignoring the first stroke,
    * switch to an editable drawing layer, or create one (its own undo step). */
   ensurePaintLayer(){
-    if(!['brush','fill','shape'].includes(this.tool))return;
+    if(!['brush','fill','shape'].includes(this.tool)&&!this.lassoFills)return;
     const active=this.editor.getLayer(this.editor.activeLayerId);
     // A hidden or locked drawing layer is a deliberate state; keep its message.
     if(isDrawingLayer(active))return;
@@ -321,10 +366,14 @@ export class DrawingController {
     else{layer=this.editor.createDrawingLayer();this.onStatus(interfaceText('drawingController.createdLayer', {name:layer.name}), 'drawingController.createdLayer', {name:layer.name});}
     this.editor.selectSheetLayer(layer.id);this.state.selectedTrackId=layer.id;this.getTimeline()?.selectTrack?.(layer.id);this.sync();this.onUI();
   }
+  /** The lasso paints what it goes round instead of selecting it. */
+  get lassoFills(){return this.tool==='lasso-fill';}
   /** The wet ink canvas, made when Draw opens so the first stroke does not pay for its layout. */
   wetInk(){return this.wet??=new WetInk(this.viewport,this.overlay);}
   enter(){if(this.active)return;this.beforeEdit();this.prior={handles:this.state.handles,tool:this.state.tool,rotation:this.state.view.rotation??0,flip:Boolean(this.state.view.flip),documentToken:this.editor._documentToken,layerId:this.editor.activeLayerId,uid:this.editor.selectedUid,joint:this.editor.selectedJoint};this.active=true;this.state.handles=false;this.state.tool='drawing-brush';this.state.drawing=true;this.cursor=null;this.bind();this.wetInk();this.state.renderer?.prepareDrawing?.();
-    const layers=this.editor.layers.filter(layer=>isDrawingLayer(layer)&&!layer.locked&&layer.visible),target=layers.find(l=>l.id===this.editor.activeLayerId)||layers.find(l=>l.id===this.lastLayer)||layers.at(-1);if(target){this.editor.selectSheetLayer(target.id);this.state.selectedTrackId=target.id;}this.sync();this.prepareVisible();this.onUI();this.onRender();}
+    const layers=this.editor.layers.filter(layer=>isDrawingLayer(layer)&&!layer.locked&&layer.visible),target=layers.find(l=>l.id===this.editor.activeLayerId)||layers.find(l=>l.id===this.lastLayer)||layers.at(-1);if(target){this.editor.selectSheetLayer(target.id);this.state.selectedTrackId=target.id;}this.sync();this.prepareVisible();this.onUI();this.onRender();
+    const count=this.library.converted;if(count){this.library.converted=0;this.onStatus(interfaceText('drawingController.brushesConverted',{count}),'drawingController.brushesConverted',{count});}
+  }
   exit(){
     if(!this.active)return;
     const wait=this.settle({selection:true});if(wait)return this.run(()=>wait.then(()=>this.exit()));
@@ -354,7 +403,7 @@ export class DrawingController {
   set tool(value){this.setTool(value);}
   setTool(value){const wait=this.settle({selection:false})??(value!=='lasso'?this.settleFloating():null);if(wait)return this.run(()=>wait.then(()=>this.setTool(value)));
     // Brush and eraser remember their own tip, pressure and size settings.
-    this.tips??={eraser:{preset:null,size:24,opacity:1,flow:1,hardness:1,pressureSize:true,pressureOpacity:false,pressureFlow:false,sizeCurve:1,opacityCurve:1,stabilization:0,roundness:1,angle:0,angleMode:'fixed',scatter:0,blend:'normal',alphaLock:false}};
+    this.tips??={eraser:{...brushOf(STARTER_ERASER),opacity:1,alphaLock:false,colorize:false}};
     if(['brush','eraser'].includes(this.tool))this.tips[this.tool]=Object.fromEntries(brushKeys.map(key=>[key,this.settings[key]]));
     if(this.tips[value])Object.assign(this.settings,this.tips[value]);
     this.state.tool=value==='pan'?'hand':'drawing-'+value;if(value==='transform'){try{const t=this.editor.drawingTarget();if(t.object)this.editor.select(t.object.unique_id);}catch{}}this.sync();this.onUI();this.onRender();}
@@ -363,7 +412,7 @@ export class DrawingController {
   get exposureLabel(){const {key,params}=this.exposureMessage;return interfaceText(key,params);}
   sync(){if(!this.active)return;try{const t=this.editor.drawingTarget();this.exposure={layerId:t.id,start:t.key.tick,end:t.end};this.lastLayer=t.id;}catch{this.exposure=null;}localizedAttribute(this.viewport, 'aria-label', 'drawingController.drawingCanvasBBrushEEraserGFillU', {});this.overlay.style.cursor=this.tool==='pan'?'grab':this.tool==='transform'?'move':'crosshair';}
   propertyValue(key){key=key.slice(5);if(key==='viewAngle')return (this.state.view.rotation??0)*180/Math.PI;if(key==='selectionScale')return (this.selection?.scale??1)*100;if(key==='selectionAngle')return this.selection?.angle??0;return this.settings[key]*(PERCENT_SETTINGS.includes(key)?100:1);}
-  propertySet(key,value){key=key.slice(5);if(key==='viewAngle')this.state.view.rotation=value*Math.PI/180;else if(key==='selectionScale'||key==='selectionAngle'){if(this.selection){this.selection[key==='selectionScale'?'scale':'angle']=key==='selectionScale'?value/100:value;this.previewSelection();}}else{this.settings[key]=value/(PERCENT_SETTINGS.includes(key)?100:1);if(['size','opacity','flow','hardness','roundness','angle','scatter','spacingRatio','texture'].includes(key))this.settings.preset=null;}this.onRender();this.paintPreview(this.panel);}
+  propertySet(key,value){key=key.slice(5);if(key==='viewAngle')this.state.view.rotation=value*Math.PI/180;else if(key==='selectionScale'||key==='selectionAngle'){if(this.selection){this.selection[key==='selectionScale'?'scale':'angle']=key==='selectionScale'?value/100:value;this.previewSelection();}}else{this.settings[key]=value/(PERCENT_SETTINGS.includes(key)?100:1);}this.onRender();this.paintPreview(this.panel);}
   async prepareVisible(){const owner=this.owner;if(!owner||!this.active||this.gesture)return;let target;try{target=this.editor.drawingTarget();}catch{return;}if(!target.figure)return;const revision=this.editor.revision;try{const entry=await owner.surface(target.figure);if(owner===this.owner&&revision===this.editor.revision){owner.watch(entry);this.onRender();}}catch(error){if(error.name!=='AbortError')this.onError(error);}}
   get renderPreview(){
     const g=this.gesture??this.selection;if(!g?.target?.created&&!g?.target?.migratedFrom)return null;
@@ -421,9 +470,9 @@ export class DrawingController {
       if(!this.fingerDraws()){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'pan',touch:true,start:pointerSample(event),view:{...this.state.view}};return;}
     }
     if(event.pointerType==='pen'){this.lastPen=performance.now();this.penSeen=true;}
-    if(event.altKey&&this.sampleColor&&['brush','fill'].includes(this.tool)){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'pick'};this.pickColor(event);return;}
+    if(event.altKey&&this.sampleColor&&(['brush','fill'].includes(this.tool)||this.lassoFills)){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'pick'};this.pickColor(event);return;}
     if((event.ctrlKey||event.metaKey)&&['brush','eraser'].includes(this.tool)){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'resize',start:pointerSample(event),size:this.settings.size};return;}
-    this._viewRect=null;this.beforeEdit();this.ensurePaintLayer();if(['brush','eraser','fill','shape'].includes(this.tool))this.editor.autoKeyDrawing();this.viewport.focus({preventScroll:true});if(!event.released)this.overlay.setPointerCapture(event.pointerId);
+    this._viewRect=null;this.beforeEdit();this.ensurePaintLayer();if(['brush','eraser','fill','shape'].includes(this.tool)||this.lassoFills)this.editor.autoKeyDrawing();this.viewport.focus({preventScroll:true});if(!event.released)this.overlay.setPointerCapture(event.pointerId);
     const sequence=++this.sequence,revision=this.editor.revision,owner=this.owner;
     let target=this.editor.prepareDrawingCel({pixelsPerUnit:this.settings.resolution,world:this.point(event)}),surface;
     const pending=this.loading={id:event.pointerId,sequence,released:event.released??false,samples:event.samples??[],event:pointerSample(event)};
@@ -439,7 +488,7 @@ export class DrawingController {
       owner.watch(surface);
       // v1 cels migrate lazily on the first pixel edit; posing keeps them v1.
       const d=drawingMetadata(target.figure);
-      if(d?.version===1&&['brush','eraser','fill','lasso','shape'].includes(this.tool)){
+      if(d?.version===1&&['brush','eraser','fill','lasso-fill','lasso','shape'].includes(this.tool)){
         const figure=migrateDrawingFigure(target.figure,nextFigureTypeId(this.editor.report.figure_types),{bounds:surface.store.bounds});
         owner.retarget(d.celId,figure);
         target={...target,figure,object:{...structuredClone(target.object),figure_type_id:figure.figure_type_id},migratedFrom:d.celId};
@@ -449,6 +498,11 @@ export class DrawingController {
     const point=this.pixel(pending.event,target);surface.pinned=true;
     if(this.tool==='fill'){surface.pinned=false;await this.settleFloating();await this.fill(target,surface,point);return;}
     if(this.tool==='transform'){if(target.created){surface.pinned=false;return;}this.editor.select(target.object.unique_id);this.editor.beginTranslationDrag('Move drawing');this.gesture={id:event.pointerId,target,surface,kind:'pose',start:this.point(event)};}
+    else if(this.lassoFills){
+      await this.settleFloating();
+      const g=this.gesture={id:event.pointerId,target,surface,kind:'lasso-fill',points:[]};
+      g.stabilizer=this.stabilizer(p=>g.points.push({x:p.x,y:p.y}));this.lassoSample(g,pending.event);
+    }
     else if(this.tool==='lasso'){
       // Shift adds to the selection and Alt subtracts from it, as in Krita.
       const mode=event.shiftKey?'add':event.altKey?'subtract':'replace',shape=this.settings.selectShape;
@@ -469,67 +523,57 @@ export class DrawingController {
     }else{
       await this.settleFloating();this.beginStroke(target,surface,{id:event.pointerId,erase:this.tool==='eraser'||event.button===5||Boolean(event.buttons&32)});
       // Shift continues from the previous stroke's end in a straight line.
-      const last=this.lastStroke;if(event.shiftKey&&last&&last.layerId===target.id&&last.celId===drawingMetadata(target.figure).celId)this.sampleStroke({...pending.event,world:last.world});
+      const last=this.lastStroke;if(event.shiftKey&&last&&last.layerId===target.id&&last.celId===drawingMetadata(target.figure).celId)this.strokeLines([last.world,this.point(pending.event)],pending.event.timeStamp-1);
       this.sampleStroke(pending.event);
     }
     for(const sample of pending.samples)this.move({...sample,pointerId:event.pointerId});if(pending.released)this.finish();this.onRender();
   }
   /** Remember the colour that painted, most recent first, once the stroke is over: the palette's refresh must not land on the first samples of the pen. */
   rememberColor(color){setTimeout(()=>rememberRecentColor(color),0);}
-  saveLibrary(){try{globalThis.localStorage?.setItem(BRUSH_LIBRARY_KEY,JSON.stringify(this.library));}catch{/* Brush library storage is optional. */}}
+  saveLibrary(){this.library.save();}
   /** Open a stroke session on a loaded surface and make it the gesture. */
-  beginStroke(target,surface,{id,erase=false}){
+  beginStroke(target,surface,{id,erase=false,still=false}){
       // Painting keeps the selection outline as a clip mask; a moved or
       // resized floating selection is committed first.
-      this.settleFloating();const color=rgbOf(this.settings.color);
-      const d=drawingMetadata(target.figure),s={id:++this.strokeId,target,surface,seq:0,sent:new Set(),before:new Map(),beforeBytes:0,pending:[],posted:new Map(),outstanding:0,ended:false,cancelled:false,erase,revision:this.editor.revision,owner:this.owner};
+      this.settleFloating();
+      const d=drawingMetadata(target.figure),s={id:++this.strokeId,target,surface,seq:0,sent:new Set(),before:new Map(),beforeBytes:0,posted:new Map(),outstanding:0,ended:false,cancelled:false,erase,revision:this.editor.revision,owner:this.owner};
       s.done=new Promise(resolve=>s.resolveDone=resolve);
       if(!erase){const painted=this.settings.color;s.done.then(()=>this.rememberColor(painted));}
       this.sessions.set(s.id,s);this.gesture={id,target,surface,kind:'stroke',session:s};
       // Painting owns the UI thread: publication and thumbnails wait it out.
       s.owner.busy=true;
-      const b=this.settings,settings={...this.brushSettings(d.pixelsPerUnit),workingBytes:s.owner.hardBudget,pixelsPerUnit:1/Math.max(1e-9,Math.hypot(...this.pixelMatrix(target).slice(0,2))*(this.state.view.scale||1)),color,erase:s.erase,seed:s.id,mask:this.marqueeOn(target)?this.marquee.mask:null};
-      // The path runs here so every dab's extent is known before dispatch:
-      // the worker is seeded with exactly the tiles its dabs can reach.
-      // Symmetry mirrors each input sample into its own path so mirrored
-      // strokes keep even spacing; all dabs share one stroke and undo step.
-      s.brush=normalizeBrush(settings);s.matrix=this.pixelMatrix(target);s.settings=settings;
-      const report=this.editor.report,axisX=report.canvas_width/2,axisY=report.canvas_height/2,mirrors=s.mirrors=[p=>p];
-      if(b.mirrorX)mirrors.push(p=>({x:2*axisX-p.x,y:p.y}));if(b.mirrorY)mirrors.push(p=>({x:p.x,y:2*axisY-p.y}));if(b.mirrorX&&b.mirrorY)mirrors.push(p=>({x:2*axisX-p.x,y:2*axisY-p.y}));
-      s.queue=[];s.qi=0;this.owner.strokeWorker.post({kind:'begin',stroke:s.id,settings});
-      this.strokePaths(s);
-      // Wet ink previews worker brushes it can match closely; exact-only modes skip it.
-      const br=s.brush;s.inflight=[];s.wetStyle=!s.erase&&br.blend==='normal'&&br.tip==='round'&&!br.alphaLock&&!settings.mask&&br.flow>=.5&&br.hardness>=.5&&br.roundness>=.9&&br.scatter<=.2?{color:this.settings.color,opacity:br.opacity*(br.texture>.3?.85:1)}:null;
+      const b=this.settings,m=s.matrix=this.pixelMatrix(target),settings=s.settings={...this.brushSettings(),color:rgbOf(b.color),erase,seed:s.id*7919+1,pixelsPerUnit:d.pixelsPerUnit,workingBytes:s.owner.hardBudget,mask:this.marqueeOn(target)?this.marquee.mask:null};
+      // How the cel lies on the screen: MyPaint's speed is the hand's, and its angles are the ones seen.
+      const o=this.toScreen(transformPoint(m,{x:0,y:0})),u=this.toScreen(transformPoint(m,{x:1,y:0}));s.unit=Math.hypot(u.x-o.x,u.y-o.y)||1;
+      settings.view={zoom:s.unit*d.pixelsPerUnit,rotation:Math.atan2(u.y-o.y,u.x-o.x)};
+      // Symmetry draws every dab again through each mirror, seen in the cel's own pixels.
+      const report=this.editor.report,flipX=[-1,0,0,1,report.canvas_width,0],flipY=[1,0,0,-1,0,report.canvas_height],inverse=inverseMatrix(m);
+      const mirrors=[...(b.mirrorX?[flipX]:[]),...(b.mirrorY?[flipY]:[]),...(b.mirrorX&&b.mirrorY?[multiplyMatrix(flipX,flipY)]:[])];
+      settings.mirrors=mirrors.map(flip=>multiplyMatrix(inverse,multiplyMatrix(flip,m)));
+      // The stroke runs here first, without its pixels: the worker is seeded with exactly the tiles it can reach.
+      s.path=new BrushPath(settings);s.input=new StrokePath({step:Math.max(4,24/s.unit)});s.dabs=0;
+      s.stabilizer=this.stabilizer(p=>this.strokePoint(s,p),still?0:b.stabilization);s.pressure=pressureMap(this.library.pressureCurve);
+      s.owner.strokeWorker.post({kind:'begin',stroke:s.id,settings});
+      // Wet ink previews the brushes it can match closely; the others wait for their exact pixels.
+      s.inflight=[];s.wetStyle=!erase&&!b.alphaLock&&!b.colorize&&!settings.mask&&plainBrush(settings.brush)?{color:b.color,opacity:b.opacity,hardness:b.hardness}:null;
       if(s.wetStyle){this.wetInk();this.wetSession=s;}
+      // Time passes for a resting pen too: the stabilized line catches up with it, and an airbrush keeps blowing.
+      const dwells=paintsAtRest(settings.brush);
+      if(!still&&(s.stabilizer.active||dwells)){const tick=now=>{if(s.ended||s.cancelled)return;s.tick=requestAnimationFrame(tick);if(s.last&&now-s.last.time>12){if(s.stabilizer.window)s.stabilizer.rest(now);if(dwells&&!s.stabilizer.window)s.stabilizer.push({...s.last,time:now});this.scheduleFlush(s);if(s.wetStyle)this.queueWet();}};s.tick=requestAnimationFrame(tick);}
       return s;
   }
-  /** The current brush settings for a stroke, with lengths scaled from
-   * document units to cel pixels. The tablet pressure curve is global. */
-  brushSettings(scale){
-    const b=this.settings,settings={pressureCurve:this.library.pressureCurve};
-    for(const key of BRUSH_KEYS)settings[key]=b[key]??BRUSH_DEFAULTS[key];
-    for(const key of BRUSH_LENGTHS)settings[key]*=scale;
-    return settings;
+  toScreen(world){return worldToScreen(world,{report:this.editor.report,frame:this.editor.evaluatedFrame,view:this.state.view,cameraEnabled:false});}
+  /** The stabilizer as it is set, for samples in document units. */
+  stabilizer(emit,amount=this.settings.stabilization){
+    const o=this.toScreen({x:0,y:0}),u=this.toScreen({x:1,y:0});
+    return new Stabilizer({amount,mode:this.settings.stabilizerMode,unit:1/(Math.hypot(u.x-o.x,u.y-o.y)||1),emit});
   }
-  /** One dab pipeline per mirror. Its final dab shapes queue for the worker's next batch;
-   * a taper-out's provisional tail goes with it. */
-  strokePaths(s){
-    s.paths=s.mirrors.map((map,index)=>({map,stroke:createBrushStroke(s.brush,shape=>{shape.pi=index;s.pending.push(shape);},{seed:s.brush.seed+index*7919})}));
-    s.tailCache=null;
-  }
-  /** Every path's provisional tail, one array per change. */
-  strokeTail(s){
-    const version=s.paths.reduce((n,{stroke})=>n+stroke.tailVersion,0);
-    if(s.tailCache?.version!==version){const [only]=s.paths;s.tailCache={version,shapes:s.paths.length===1?only.stroke.tailShapes():s.paths.flatMap(({stroke})=>stroke.tailShapes())};}
-    return s.tailCache.shapes;
-  }
-  /** Map one input sample through the stroke's pose and mirrors into its paths. */
-  feedStroke(s,{world,lean,pressure,time}){
-    for(const {map,stroke} of s.paths){
-      const p=inversePoint(s.matrix,map(world));let ax=0,ay=0;
-      if(lean){const q=inversePoint(s.matrix,map(lean)),n=Math.hypot(q.x-p.x,q.y-p.y);if(n>1e-9){ax=(q.x-p.x)/n;ay=(q.y-p.y)/n;}}
-      stroke.sample({x:p.x,y:p.y,pressure,time,ax,ay});
-    }
+  /** The brush of a stroke or a sample, as the engine reads it (`StrokeSettings::from_value`). */
+  brushSettings(){const {brush,size,hardness,opacity,alphaLock,colorize}=this.settings;return {brush:withValue(brush,'hardness',hardness),size,opacity,alphaLock,colorize};}
+  /** A stabilized point, into the cel's pixels and the engine's events. */
+  strokePoint(s,p){
+    const q=inversePoint(s.matrix,p),point={...q,pressure:p.pressure,tiltX:p.tiltX,tiltY:p.tiltY,twist:p.twist,time:p.time};
+    s.input.sample(point);s.tip=point;
   }
   /** World-space outline of the dragged shape. Shift constrains lines to 45°
    * and rectangles/ellipses to squares/circles. */
@@ -566,66 +610,89 @@ export class DrawingController {
       if(!clip||clip.mask&&!clip.mask.some(Boolean))return;
       return this.pixelTool(g.target,g.surface,'fill-mask',{mask:clip,color:[...rgbOf(this.settings.color),Math.round(this.settings.opacity*255)]},'Fill shape','drawingController.fillShape');
     }
-    // Dense collinear samples keep edges straight through the curve smoothing.
-    this.beginStroke(g.target,g.surface,{id:g.id});let time=performance.now();
-    for(let i=0;i<points.length;i++){const p=points[i],q=points[i+1];this.sampleStroke({world:p,timeStamp:time++,pointerType:'mouse'});if(!q)break;const n=Math.floor(Math.hypot(q.x-p.x,q.y-p.y)/1.5);for(let k=1;k<n;k++)this.sampleStroke({world:{x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n},timeStamp:time++,pointerType:'mouse'});}
-    this.finish();
+    // Dense collinear samples keep edges straight through the curve smoothing. The outline is drawn as a steady hand would,
+    // at the pen's middle pressure and without the stabilizer, which would round its corners.
+    this.beginStroke(g.target,g.surface,{id:g.id,still:true});this.strokeLines(points,performance.now());this.finish();
+  }
+  /** Straight lines through `points`, at a steady pace that ends at `time`. */
+  strokeLines(points,time){
+    const step=1.5/this.gesture.session.settings.view.zoom,line=[];
+    for(let i=0;i<points.length;i++){const p=points[i],q=points[i+1];line.push(p);if(!q)break;const n=Math.min(4096,Math.floor(Math.hypot(q.x-p.x,q.y-p.y)/step));for(let k=1;k<n;k++)line.push({x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n});}
+    line.forEach((world,i)=>this.sampleStroke({world,timeStamp:time-(line.length-1-i)*2.5,pointerType:'mouse'}));
+  }
+  /** A sample of the lasso that fills, through the stabilizer. */
+  lassoSample(g,event){
+    const p=event.world??this.point(event);if(g.points.length>=65536)return;
+    g.stabilizer.push({x:p.x,y:p.y,pressure:1,tiltX:0,tiltY:0,twist:0,time:event.timeStamp});
+    if(g.stabilizer.active&&!g.raf){const tick=now=>{g.raf=0;if(this.gesture!==g)return;if(g.stabilizer.rest(now)){g.raf=requestAnimationFrame(tick);this.onOverlayRender();}};g.raf=requestAnimationFrame(tick);}
+  }
+  /** What the lasso went round, filled with the main colour, once more through each mirror. */
+  commitLassoFill(g){
+    g.stabilizer.finish();cancelAnimationFrame(g.raf);
+    const {target,surface}=g,matrix=this.pixelMatrix(target),s=this.settings,r=this.editor.report,outline=smoothOutline(g.points);
+    const maps=[p=>p,...(s.mirrorX?[p=>({x:r.canvas_width-p.x,y:p.y})]:[]),...(s.mirrorY?[p=>({x:p.x,y:r.canvas_height-p.y})]:[]),...(s.mirrorX&&s.mirrorY?[p=>({x:r.canvas_width-p.x,y:r.canvas_height-p.y})]:[])];
+    // One path: the lines that join the copies are drawn there and back, and a mirrored copy turns the other way.
+    const points=maps.flatMap(map=>{const copy=outline.map(p=>inversePoint(matrix,map(p)));if(map({x:1,y:0}).x-map({x:0,y:0}).x!==map({x:0,y:1}).y-map({x:0,y:0}).y)copy.reverse();return [...copy,copy[0]];});
+    if(outline.length<3){surface.pinned=false;this.owner.discard(target.figure);return;}
+    return this.pixelOperation('Lasso fill',async op=>{
+      surface.pinned=true;
+      try{
+        op.reserve(surface,op.owner.hardBudget);
+        let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const p of points){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}
+        const bounds={x:Math.floor(x0)-1,y:Math.floor(y0)-1,width:Math.ceil(x1-x0)+3,height:Math.ceil(y1-y0)+3},tiles=await this.copyWorkerTiles(surface,op,t=>tileIntersects(t,bounds));
+        const result=await op.owner.worker.request('fill-path',{points,tiles,color:[...rgbOf(s.color),s.opacity*255],lockAlpha:s.alphaLock,clip:this.marqueeOn(target)?this.marquee.mask:null,maxBytes:op.maxBytes},{signal:op.abort.signal,transfer:tiles.map(t=>t.pixels)});
+        op.check();op.received(result.tiles);const changed=await this.commitPixels(target,result.tiles,'Lasso fill',op);this.rememberColor(s.color);return changed;
+      }finally{surface.pinned=false;op.owner.discard(target.figure);}
+    },{labelKey:'drawingController.lassoFill',quiet:true});
   }
   /** Feed one input sample to the stroke: it queues for the worker's next batch. */
   sampleStroke(event){
     const g=this.gesture,s=g?.session;
     if(g?.kind!=='stroke'||s.ended||s.cancelled)return;
     // The cel pose is fixed for the whole stroke: map through its cached matrix.
-    const world=event.world??this.point(event),pen=event.pointerType==='pen',pressure=pen?event.pressure||.05:1;
+    const world=event.world??this.point(event),pen=event.pointerType==='pen',raw=pen?event.pressure||.02:.5;
     // Pen tilt is a screen-space lean; map it through the view and cel pose
-    // so tilt-driven tips point the same way on a rotated canvas.
-    const lean=pen&&(event.tiltX||event.tiltY)&&!event.world?this.point({clientX:event.clientX+Math.sin(event.tiltX*Math.PI/180)*16,clientY:event.clientY+Math.sin(event.tiltY*Math.PI/180)*16}):null;
-    const sample={world,lean,pressure,time:event.timeStamp};
-    if(s.queue.length>=MAX_STROKE_SAMPLES)throw messageError(new Error(''), "errors.drawingController.drawingInputExceededTheQueueLimit", {});
-    s.lastWorld=world;s.lastPressure=pressure;
-    // Samples become dabs only as batches leave, so a brush slower than the
-    // pointer queues compact input samples instead of an unbounded dab list.
-    s.queue.push(sample);
-    // An idle worker takes the batch now, so pixels return before the next
-    // frame; while it is busy, batches coalesce once per frame.
+    // so tilt-driven tips point the same way on a rotated canvas. 60° from upright is all the way down for MyPaint.
+    let tiltX=0,tiltY=0;
+    if(pen&&(event.tiltX||event.tiltY)&&!event.world){
+      const lean=inversePoint(s.matrix,this.point({clientX:event.clientX+event.tiltX,clientY:event.clientY+event.tiltY})),p=inversePoint(s.matrix,world),n=Math.hypot(lean.x-p.x,lean.y-p.y),k=Math.min(1,Math.hypot(event.tiltX,event.tiltY)/60)/(n||1);
+      tiltX=(lean.x-p.x)*k;tiltY=(lean.y-p.y)*k;
+    }
+    if(s.input.waiting>=MAX_STROKE_SAMPLES)throw messageError(new Error(''), "errors.drawingController.drawingInputExceededTheQueueLimit", {});
+    s.last={x:world.x,y:world.y,pressure:s.pressure?s.pressure(raw):raw,tiltX,tiltY,twist:(event.twist??0)/360,time:event.timeStamp};
+    s.lastWorld=world;s.stabilizer.push(s.last);
+    this.scheduleFlush(s);
+  }
+  /** An idle worker takes the batch now, so pixels return before the next
+   * frame; while it is busy, batches coalesce once per frame. */
+  scheduleFlush(s){
     if(s.outstanding===0&&!s.soon){s.soon=true;queueMicrotask(()=>{s.soon=false;if(!s.ended)this.flushStroke(s);});}
     else if(!s.raf)s.raf=requestAnimationFrame(()=>{s.raf=null;this.flushStroke(s);});
   }
-  /** Post pending dabs. One batch is in flight at a time: while the worker
-   * is busy, samples accumulate and leave with its reply, so a brush slower
+  /** Post what waits. One batch is in flight at a time: while the worker
+   * is busy, events accumulate and leave with its reply, so a brush slower
    * than the pointer never builds a queue of stale work. */
   flushStroke(s){try{
     if(this.sessions.get(s.id)!==s)return;
     if(s.outstanding>0)return;
-    // Turn queued samples into at most about one batch of dabs. A batch holds
-    // 512 dabs, or more of a small tip, so fine brushes are not throttled by
-    // round trips.
-    const batch=s.batch??=Math.max(512,Math.min(8192,Math.floor(262144/(dabRadius(s.brush)*2.2+2)**2)));
-    while(s.pending.length<batch&&s.qi<s.queue.length){this.feedStroke(s,s.queue[s.qi]);s.queue[s.qi++]=null;}
-    if(s.qi>1024&&s.qi*2>s.queue.length){s.queue=s.queue.slice(s.qi);s.qi=0;}
-    if(s.ended&&s.qi>=s.queue.length&&!s.drained){s.drained=true;for(const {stroke} of s.paths)stroke.finish();}
-    // A taper-out repaints its provisional tail whenever it moves, once the
-    // final dabs ahead of it have all left.
-    const tail=s.brush.taperOut>0&&s.pending.length<=batch?this.strokeTail(s):null,sendTail=tail&&tail!==s.sentTail?tail:undefined;
-    if(!s.pending.length&&!sendTail){this.endStrokeWorker(s);return;}
-    const dabs=s.pending.splice(0,batch);
-    const tiles=[],store=s.surface.store;
-    for(const dab of sendTail?[...dabs,...sendTail]:dabs){
-      const x0=dab.left,y0=dab.top,x1=dab.right,y1=dab.bottom;
-      if(![x0,y0,x1,y1].every(Number.isFinite)||Math.max(Math.abs(x0),Math.abs(y0),Math.abs(x1),Math.abs(y1))>2147483647*TILE||(Math.ceil((x1-x0)/TILE)+1)*(Math.ceil((y1-y0)/TILE)+1)*TILE*TILE*4>(s.owner?.hardBudget??768*1024*1024))throw messageError(new Error(''), "errors.drawingController.theStrokeExceedsTheDrawingWorkingMemoryLimit", {});
-      for(let ty=Math.floor(y0/TILE);ty*TILE<y1;ty++)for(let tx=Math.floor(x0/TILE);tx*TILE<x1;tx++){
-        const key=tileKey(tx,ty);if(s.sent.has(key))continue;if((s.sent.size+1)*TILE*TILE*4>(s.owner?.hardBudget??768*1024*1024)/2)throw messageError(new Error(''), "errors.drawingController.theStrokeExceedsTheDrawingWorkingMemoryLimit", {});s.sent.add(key);
+    if(!s.input.waiting){this.endStrokeWorker(s);return;}
+    // Events until their dabs cover about a batch of pixels: large brushes answer often, fine ones are not held up.
+    const parts=[],dabs=[],tiles=[],store=s.surface.store,budget=(s.owner?.hardBudget??768*1024*1024)/2;let cost=0;
+    while(s.input.waiting&&cost<BATCH_PIXELS&&parts.length<256){
+      const events=s.input.take(8),run=s.path.follow(events);parts.push(events);cost+=run.cost;dabs.push(run.dabs);
+      for(const [tx,ty] of run.tiles){
+        const key=tileKey(tx,ty);if(s.sent.has(key))continue;s.sent.add(key);
+        if(Math.max(Math.abs(tx),Math.abs(ty))>2147483647||s.sent.size*TILE*TILE*4>budget)throw messageError(new Error(''), "errors.drawingController.theStrokeExceedsTheDrawingWorkingMemoryLimit", {});
         const tile=store.get(tx,ty);tiles.push({tx,ty,pixels:tile?tile.pixels.slice().buffer:null});
       }
     }
-    const seq=++s.seq;s.outstanding++;s.posted.set(seq,performance.now());
-    this.strokeStats.batches++;this.strokeStats.dabs=(this.strokeStats.dabs??0)+dabs.length;this.strokeStats.maxQueueDepth=Math.max(this.strokeStats.maxQueueDepth,s.outstanding);
-    s.owner.strokeWorker.post({kind:'dabs',stroke:s.id,seq,dabs,tiles,tail:sendTail},tiles.map(t=>t.pixels).filter(Boolean));
-    if(sendTail)s.sentTail=sendTail;
-    s.inflight?.push({seq,dabs:sendTail?[...dabs,...sendTail]:dabs,stamp:null,shownFrame:null,age:0});
-    this.endStrokeWorker(s);
+    const events=new Float64Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const part of parts){events.set(part,at);at+=part.length;}
+    const count=dabs.reduce((n,d)=>n+d.length/3,0),seq=++s.seq;s.outstanding++;s.dabs+=count;s.posted.set(seq,performance.now());
+    this.strokeStats.batches++;this.strokeStats.dabs=(this.strokeStats.dabs??0)+count;this.strokeStats.maxQueueDepth=Math.max(this.strokeStats.maxQueueDepth,s.outstanding);
+    s.owner.strokeWorker.post({kind:'events',stroke:s.id,seq,events,tiles},[events.buffer,...tiles.map(t=>t.pixels).filter(Boolean)]);
+    if(s.wetStyle)s.inflight.push({seq,dabs,stamp:null,shownFrame:null,age:0});
   }catch(error){this.cancel();this.onError(error);}}
-  endStrokeWorker(s){if(s.ended&&s.drained&&!s.pending.length&&!s.outstanding&&!s.endPosted){s.endPosted=true;s.owner.strokeWorker.post({kind:'end',stroke:s.id});}}
+  endStrokeWorker(s){if(s.ended&&!s.input.waiting&&!s.outstanding&&!s.endPosted){s.endPosted=true;s.path.dispose();s.owner.strokeWorker.post({kind:'end',stroke:s.id});}}
   /** Draw the stroke's unpresented part as wet ink: the last presented dab of
    * each (mirrored) path, the dabs in flight or still pending, then the raw
    * pointer, which the curve smoothing trails. The browser's predicted
@@ -635,22 +702,18 @@ export class DrawingController {
   drawWet(){
     const s=this.wetSession,wet=this.wet;if(!s||!wet)return;
     if(!s.wetStyle){wet.clear();return;}
-    const view={report:this.editor.report,frame:this.editor.evaluatedFrame,view:this.state.view,cameraEnabled:false},w0=worldToScreen({x:0,y:0},view),wx=worldToScreen({x:1,y:0},view),wy=worldToScreen({x:0,y:1},view);
-    const toScreen=p=>({x:w0.x+(wx.x-w0.x)*p.x+(wy.x-w0.x)*p.y,y:w0.y+(wx.y-w0.y)*p.x+(wy.y-w0.y)*p.y});
-    const m=s.matrix,pixelToWorld=p=>transformPoint(m,p),a=toScreen(pixelToWorld({x:0,y:0})),b=toScreen(pixelToWorld({x:1,y:0})),unit=Math.hypot(b.x-a.x,b.y-a.y)||1;
-    const paths=s.paths.map(()=>[]),add=(i,world,radius)=>{const q=toScreen(world);paths[i].push({x:q.x,y:q.y,r:radius*unit});};
-    const pressure=s.paths[0].stroke.pressure,radiusAt=p=>dabRadius(s.brush,pressure?pressure(p??1):p??1);
-    s.wetAnchor?.forEach((d,i)=>d&&add(i,pixelToWorld(d),d.radius));
-    for(const batch of s.inflight)for(const d of batch.dabs)add(d.pi??0,pixelToWorld(d),d.radius);
-    for(const d of s.pending)add(d.pi??0,pixelToWorld(d),d.radius);
-    // Queued input not yet turned into dabs; a far-behind worker draws only the newest.
-    for(let i=Math.max(s.qi,s.queue.length-2048);i<s.queue.length;i++){const q=s.queue[i];s.paths.forEach(({map},pi)=>add(pi,map(q.world),radiusAt(q.pressure)));}
-    if(!s.ended&&s.brush.stabilization===0&&s.lastWorld){
-      const radius=radiusAt(s.lastPressure);
-      s.paths.forEach(({map},i)=>add(i,map(s.lastWorld),radius));
-    }
-    const radius=paths.flat().reduce((n,p)=>Math.max(n,p.r),0);
-    wet.draw(paths.filter(p=>p.length),{color:s.wetStyle.color,opacity:s.wetStyle.opacity,blur:s.brush.hardness<.9?(1-s.brush.hardness)*radius*.5:0});
+    // The cel's pixels on the screen, once for each mirror image.
+    const o=this.toScreen(transformPoint(s.matrix,{x:0,y:0})),ux=this.toScreen(transformPoint(s.matrix,{x:1,y:0})),uy=this.toScreen(transformPoint(s.matrix,{x:0,y:1})),unit=Math.hypot(ux.x-o.x,ux.y-o.y)||1;
+    const line=[],add=(x,y,r)=>line.push([x,y,r]);
+    if(s.wetAnchor)add(...s.wetAnchor);
+    for(const batch of s.inflight)for(const dabs of batch.dabs)for(let i=0;i<dabs.length;i+=3)add(dabs[i],dabs[i+1],dabs[i+2]);
+    // Events not yet turned into dabs, then the pointer, which the curve smoothing trails; a far-behind worker draws only the newest.
+    const {brush,size,pixelsPerUnit}=s.settings,radius=p=>dabRadius(brush,size,p)*pixelsPerUnit,events=s.input.events;
+    for(let i=Math.max(0,events.length-2048*EVENT);i<events.length;i+=EVENT)if(events[i]!==2)add(events[i+1],events[i+2],radius(events[i+3]));
+    if(!s.ended&&s.tip)add(s.tip.x,s.tip.y,radius(s.tip.pressure));
+    const paths=[null,...s.settings.mirrors].map(map=>line.map(([x,y,r])=>{const p=map?transformPoint(map,{x,y}):{x,y};return {x:o.x+(ux.x-o.x)*p.x+(uy.x-o.x)*p.y,y:o.y+(ux.y-o.y)*p.x+(uy.y-o.y)*p.y,r:r*unit};}));
+    const widest=paths[0].reduce((n,p)=>Math.max(n,p.r),0),{color,opacity,hardness}=s.wetStyle;
+    wet.draw(paths.filter(p=>p.length),{color,opacity,blur:hardness<.9?(1-hardness)*widest*.5:0});
   }
   /** Retire wet ink once the renderer has presented the matching pixels, one
    * frame late so the exact stroke is always on screen before the preview
@@ -664,9 +727,9 @@ export class DrawingController {
       const presented=batch.stamp!=null&&shown>=batch.stamp;
       if(presented&&batch.shownFrame==null)batch.shownFrame=this.wetFrame;
       if(!(presented&&this.wetFrame>batch.shownFrame)&&batch.age<30)return true;
-      for(const d of batch.dabs)(s.wetAnchor??=[])[d.pi??0]=d;changed=true;return false;
+      const last=batch.dabs.findLast(d=>d.length);if(last)s.wetAnchor=[...last.slice(-3)];changed=true;return false;
     });
-    if(s.ended&&!s.inflight.length&&!s.pending.length){this.wet?.clear();this.wetSession=null;return;}
+    if(s.ended&&!s.inflight.length&&!s.input.waiting){this.wet?.clear();this.wetSession=null;return;}
     if(changed)this.drawWet();
     // Keep frames coming until every wet segment has been replaced.
     if(s.inflight.length)this.onRender();
@@ -691,7 +754,7 @@ export class DrawingController {
       if(data.tiles.length){this.owner.present(s.surface,data.dirty);this.onRender();}
       const batch=s.inflight?.find(b=>b.seq===data.seq);if(batch)batch.stamp=s.surface.stamp;
       if(s.ended)this.flushStroke(s);
-      else if((s.pending.length||s.qi<s.queue.length)&&!s.raf)s.raf=requestAnimationFrame(()=>{s.raf=null;this.flushStroke(s);});
+      else if(s.input.waiting&&!s.raf)s.raf=requestAnimationFrame(()=>{s.raf=null;this.flushStroke(s);});
       return;
     }
     if(data.kind==='done'){this.sessions.delete(s.id);this.commitStroke(s,data.changes);}
@@ -724,9 +787,10 @@ export class DrawingController {
   move(event){this.cursor=pointerSample(event);if(this.loading?.id===event.pointerId){if(this.loading.samples.length>=65536)throw messageError(new Error(''), "errors.drawingController.drawingInputExceededTheQueueLimit", {});this.loading.samples.push(pointerSample(event));return;}const g=this.gesture;if(!g||g.id!==event.pointerId){this.onOverlayRender();return;}
     if(g.kind==='pan'){const rect=this.viewRect();this.state.view.x=g.view.x+(event.clientX-g.start.clientX)*rect.clientWidth/rect.width;this.state.view.y=g.view.y+(event.clientY-g.start.clientY)*rect.clientHeight/rect.height;g.last=pointerSample(event);this.onView();}
     else if(g.kind==='stroke'){if(!g.session.ended)this.strokeSamples(event);}
+    else if(g.kind==='lasso-fill'){const samples=event.getCoalescedEvents?.();for(const sample of samples?.length?samples:[event])this.lassoSample(g,sample);}
     else if(g.kind==='pose'){const p=this.point(event);this.editor.moveSelection(p.x-g.start.x,p.y-g.start.y,{fromStart:true});}
     else if(g.kind==='lasso'){const p=this.pixel(event,g.target);if(g.shape==='rect')g.points=rectPoints(g.start,p);else if(g.shape==='ellipse')g.points=ellipsePoints(g.start,p);else if(g.points.length<8192&&Math.hypot(p.x-g.points.at(-1).x,p.y-g.points.at(-1).y)>1)g.points.push(p);}
-    else if(g.kind==='resize'){this.setSetting('size',Math.max(.5,Math.min(2048,Math.round(g.size*2**((event.clientX-g.start.clientX)/120)*10)/10)));this.cursor=g.start;}
+    else if(g.kind==='resize'){this.setSetting('size',Math.max(.5,Math.min(2000,Math.round(g.size*2**((event.clientX-g.start.clientX)/120)*10)/10)));this.cursor=g.start;}
     else if(g.kind==='pick')this.pickColor(event);
     else if(g.kind==='shape'){g.end=this.point(event);g.constrain=event.shiftKey;}
     else if(g.kind==='selection-scale'||g.kind==='selection-rotate'){
@@ -760,9 +824,11 @@ export class DrawingController {
     if(g?.kind==='stroke'&&g.session.ended)return; // the done reply completes the commit
     if(this.loading)this.cancel();if(!g)return;
     if(g.kind==='shape'){this.gesture=null;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.run(()=>this.commitShape(g));this.onRender();return;}
+    if(g.kind==='lasso-fill'){this.gesture=null;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.run(()=>this.commitLassoFill(g));this.onRender();return;}
     if(['pan','pick','resize'].includes(g.kind)){this.gesture=null;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);if(g.kind!=='pan')this.onUI();else this.onRender();return;}
     if(g.kind==='stroke'){
-      const s=g.session;s.ended=true;cancelAnimationFrame(s.raf);s.raf=null;
+      const s=g.session;cancelAnimationFrame(s.raf);cancelAnimationFrame(s.tick);s.raf=null;
+      s.stabilizer.finish();s.input.finish();s.ended=true;
       if(s.lastWorld)this.lastStroke={layerId:s.target.id,celId:drawingMetadata(s.target.figure).celId,world:s.lastWorld};
       this.flushStroke(s);
       if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);
@@ -772,7 +838,7 @@ export class DrawingController {
     if(g.kind==='pose')this.editor.commitDrag();
     else if(g.kind==='lasso')return this.run(()=>this.selectShape(g));
   }finally{g.surface.pinned=g.kind==='lasso'&&Boolean(this.operation)||Boolean(this.selection?.surface===g.surface);if(this.selection?.surface===g.surface)this.previewSelection();else{this.owner.present(g.surface);this.owner.discard(g.target.figure);}if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.sync();this.onUI();this.onRender();}}
-  cancel({navigation=true,workerDead=false}={}){if(navigation)this.touchNavigation?.cancel();this.operation?.abort.abort();this.previewQueued=false;if(this.previewRaf){cancelAnimationFrame(this.previewRaf);this.previewRaf=0;}this.sequence++;if(this.wetFrameRequest){cancelAnimationFrame(this.wetFrameRequest);this.wetFrameRequest=null;}if(this.wetSession||this.wet){this.wetSession=null;this.wet?.clear();}const pending=this.loading;this.loading=null;if(pending&&this.overlay.hasPointerCapture(pending.id))this.overlay.releasePointerCapture(pending.id);const g=this.gesture;this.gesture=null;const disposePaths=s=>{if(s?.paths)for(const p of s.paths)p?.dispose?.();};if(this.sessions?.size){const active=g?.kind==='stroke'?g.session:null;for(const s of [...this.sessions.values()]){if(s===active)continue;s.cancelled=true;disposePaths(s);if(s.raf){cancelAnimationFrame(s.raf);s.raf=null;}this.sessions.delete(s.id);s.resolveDone?.();s.owner.hold?.(s,0);s.owner.busy=false;if(!workerDead&&s.owner.strokeWorker?.worker)s.owner.strokeWorker.post({kind:'cancel',stroke:s.id});this.restoreStroke(s);if(s.surface){s.surface.pinned=false;if(!s.owner.disposed&&!s.surface.disposed){s.owner.present(s.surface);s.owner.discard(s.target.figure);}}}}if(!g){this.fillAbort?.abort();this.onRender();return;}if(g.kind==='pan'){Object.assign(this.state.view,g.view);if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onView();this.onRender();return;}if(g.kind==='pick'){this.pickAbort?.abort();if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);return;}if(g.kind==='shape'){g.surface.pinned=false;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onRender();return;}if(g.kind==='resize'){this.settings.size=g.size;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onUI();this.onRender();return;}if(g.kind==='stroke'){const s=g.session;s.cancelled=true;disposePaths(s);cancelAnimationFrame(s.raf);s.raf=null;this.sessions.delete(s.id);s.resolveDone?.();s.owner.hold?.(s,0);s.owner.busy=false;if(!workerDead&&this.owner?.strokeWorker?.worker)this.owner.strokeWorker.post({kind:'cancel',stroke:s.id});this.restoreStroke(s);}if(g.kind==='pose')this.editor.cancelDrag();if(g.kind==='selection-move')this.cancelSelection();if(g.kind==='selection-scale'||g.kind==='selection-rotate'){const s=this.selection;if(s){s.scale=g.scale;s.angle=g.angle;this.previewSelection();}}if(g.surface){g.surface.pinned=false;this.owner?.present(g.surface);this.owner?.discard(g.target.figure);}this.prepareVisible();if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onRender();}
+  cancel({navigation=true,workerDead=false}={}){if(navigation)this.touchNavigation?.cancel();this.operation?.abort.abort();this.previewQueued=false;if(this.previewRaf){cancelAnimationFrame(this.previewRaf);this.previewRaf=0;}this.sequence++;if(this.wetFrameRequest){cancelAnimationFrame(this.wetFrameRequest);this.wetFrameRequest=null;}if(this.wetSession||this.wet){this.wetSession=null;this.wet?.clear();}const pending=this.loading;this.loading=null;if(pending&&this.overlay.hasPointerCapture(pending.id))this.overlay.releasePointerCapture(pending.id);const g=this.gesture;this.gesture=null;const disposePaths=s=>{s?.path?.dispose();cancelAnimationFrame(s?.tick);};if(this.sessions?.size){const active=g?.kind==='stroke'?g.session:null;for(const s of [...this.sessions.values()]){if(s===active)continue;s.cancelled=true;disposePaths(s);if(s.raf){cancelAnimationFrame(s.raf);s.raf=null;}this.sessions.delete(s.id);s.resolveDone?.();s.owner.hold?.(s,0);s.owner.busy=false;if(!workerDead&&s.owner.strokeWorker?.worker)s.owner.strokeWorker.post({kind:'cancel',stroke:s.id});this.restoreStroke(s);if(s.surface){s.surface.pinned=false;if(!s.owner.disposed&&!s.surface.disposed){s.owner.present(s.surface);s.owner.discard(s.target.figure);}}}}if(!g){this.fillAbort?.abort();this.onRender();return;}if(g.kind==='pan'){Object.assign(this.state.view,g.view);if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onView();this.onRender();return;}if(g.kind==='pick'){this.pickAbort?.abort();if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);return;}if(g.kind==='shape'||g.kind==='lasso-fill'){cancelAnimationFrame(g.raf);g.surface.pinned=false;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onRender();return;}if(g.kind==='resize'){this.settings.size=g.size;if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onUI();this.onRender();return;}if(g.kind==='stroke'){const s=g.session;s.cancelled=true;disposePaths(s);cancelAnimationFrame(s.raf);s.raf=null;this.sessions.delete(s.id);s.resolveDone?.();s.owner.hold?.(s,0);s.owner.busy=false;if(!workerDead&&this.owner?.strokeWorker?.worker)this.owner.strokeWorker.post({kind:'cancel',stroke:s.id});this.restoreStroke(s);}if(g.kind==='pose')this.editor.cancelDrag();if(g.kind==='selection-move')this.cancelSelection();if(g.kind==='selection-scale'||g.kind==='selection-rotate'){const s=this.selection;if(s){s.scale=g.scale;s.angle=g.angle;this.previewSelection();}}if(g.surface){g.surface.pinned=false;this.owner?.present(g.surface);this.owner?.discard(g.target.figure);}this.prepareVisible();if(this.overlay.hasPointerCapture(g.id))this.overlay.releasePointerCapture(g.id);this.onRender();}
   async barrier(options){await this.settle({selection:true});if(this.loading)throw messageError(new Error(''), "errors.drawingController.waitForTheDrawingToFinishLoading", {});await drawingBarrier(this.editor.report,options);}
   /** Fill bounds follow the document, independent of display zoom. */
   fillBounds(target,store){
@@ -937,10 +1003,15 @@ export class DrawingController {
     if(action.startsWith('filter-'))return this.applyFilter(action.slice(7));
     if(action==='swap-colors'){[this.settings.color,this.settings.color2]=[this.settings.color2??'#ffffff',this.settings.color];this.onUI();this.paintPreview(this.panel);return;}
     if(action==='save-preset'){
-      const base=interfaceText(brushMessages[this.settings.preset]?.nameKey??'drawingView.custom'),n=this.library.presets.length+1,tip=Object.fromEntries(brushKeys.filter(k=>k!=='preset').map(k=>[k,this.settings[k]]));
-      const preset={id:'custom-'+(Date.now()).toString(36)+n,name:base+' '+n,description:interfaceText('drawingController.savedBrush'),...tip};this.library.presets=[...this.library.presets,preset].slice(-48);this.settings.preset=preset.id;this.saveLibrary();this.onUI();this.onStatus(interfaceText('drawingController.brushSaved', {name:preset.name}), 'drawingController.brushSaved', {name:preset.name});return;
+      const found=this.library.find(this.settings.preset),{id,name}=this.library.add({name:found?.name??interfaceText('drawingView.custom'),settings:this.currentBrush,notes:found?.notes});
+      this.settings.preset=id;this.onUI();this.brushEditor?.refresh();this.onStatus(interfaceText('drawingController.brushSaved', {name}), 'drawingController.brushSaved', {name});return;
     }
-    if(action==='delete-preset'){const id=this.settings.preset;if(!this.library.presets.some(p=>p.id===id))return;this.library.presets=this.library.presets.filter(p=>p.id!==id);this.settings.preset=null;this.saveLibrary();this.onUI();return;}
+    if(action==='delete-preset'){const id=this.settings.preset;if(!this.library.isOwn(id))return;this.library.remove(id);this.settings.preset=null;this.onUI();return;}
+    if(action==='import-brush')return this.importBrushes();
+    if(action==='export-brush'){
+      const found=this.library.find(this.settings.preset),link=document.createElement('a');link.download=`${(found?.name??'brush').replace(/[^\p{L}\p{N} ._()+-]/gu,'_')}.myb`;
+      link.href=URL.createObjectURL(new Blob([brushFile(this.currentBrush,{notes:found?.notes})],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1e4);return;
+    }
     if(action==='mirror-x'||action==='mirror-y'){const key=action==='mirror-x'?'mirrorX':'mirrorY';this.settings[key]=!this.settings[key];this.onUI();this.onRender();return;}
     if(action==='flip-view'){this.state.view.flip=!this.state.view.flip;this.onUI();this.onRender();return;}
     if(action==='blank')return e.drawingKey(ids,e.tick,{blank:true});if(action==='copy-key'){if(!e.drawingKey(ids))this.onStatus(interfaceText('drawingController.alreadyDrawing'), 'drawingController.alreadyDrawing');return;}
@@ -999,7 +1070,18 @@ export class DrawingController {
     }
   }
 
-  change(event){this.finish();const input=event.target,name=input.dataset.drawSetting;if(!name)return;this.settings[name]=input.type==='checkbox'?input.checked:input.type==='color'||name==='filter'||input.dataset.drawText!==undefined?input.value:Number(input.value);if(BRUSH_KEYS.includes(name)&&name!=='alphaLock')this.settings.preset=null;if(name==='filter'&&this.selection){this.selection.filter=this.settings.filter;this.previewSelection();}this.sync();this.onUI();}
+  /** Adds `.myb` files to the person's brushes and takes up the last one. */
+  importBrushes(){
+    const input=Object.assign(document.createElement('input'),{type:'file',accept:'.myb',multiple:true});
+    input.addEventListener('change',()=>this.run(async()=>{
+      let last=null,failed=null;
+      for(const file of [...input.files].slice(0,100))try{const {settings,notes}=parseBrushFile(await file.text());last=this.library.add({name:file.name.replace(/\.myb$/i,'').replaceAll('_',' '),settings,notes});}catch(error){failed=error;}
+      if(last){this.chooseBrush(last.id);this.onStatus(interfaceText('drawingController.brushSaved',{name:last.name}),'drawingController.brushSaved',{name:last.name});}
+      if(failed)this.onError(failed);
+    }),{once:true});
+    input.click();
+  }
+  change(event){this.finish();const input=event.target,name=input.dataset.drawSetting;if(!name)return;this.settings[name]=input.type==='checkbox'?input.checked:input.type==='color'||name==='filter'||input.dataset.drawText!==undefined?input.value:Number(input.value);if(name==='filter'&&this.selection){this.selection.filter=this.settings.filter;this.previewSelection();}this.sync();this.onUI();}
   /** Alt-click/drag with the brush or fill picks the visible colour. */
   pickColor(event){
     if(!this.sampleColor||this.picking)return;this.pickAbort?.abort();const abort=this.pickAbort=new AbortController();this.picking=true;
@@ -1031,8 +1113,8 @@ export class DrawingController {
         for(const [tx,ty] of TileStore.tilesInRect(band.x,band.y,band.width,band.height))store.set(tx,ty,new Uint8ClampedArray([136,136,136,255]));
       }
       const n=40,samples=[];
-      for(let i=0;i<n;i++){const t=i/(n-1);samples.push({x:pad+span*t,y:mid+Math.sin(t*Math.PI*2)*amp,pressure:.15+.85*Math.sin(Math.PI*t),time:i});}
-      if(!paintStroke(store,{...this.brushSettings(ppu),color,blend:s.blend==='smudge'?'normal':s.blend,alphaLock:false,erase,seed:1,pixelsPerUnit:ppu},samples))return;
+      for(let i=0;i<n;i++){const t=i/(n-1);samples.push({x:pad+span*t,y:mid+Math.sin(t*Math.PI*2)*amp,pressure:.15+.85*Math.sin(Math.PI*t),time:i*8});}
+      if(!paintStroke(store,{...this.brushSettings(),color,alphaLock:false,colorize:false,erase,seed:1,pixelsPerUnit:ppu},samples))return;
       const bounds=store.bounds,ctx=preview.getContext('2d'),image=bounds?new ImageData(store.readRect(bounds.x,bounds.y,bounds.width,bounds.height),bounds.width,bounds.height):null;
       ctx.clearRect(0,0,w,h);if(image)ctx.putImageData(image,bounds.x,bounds.y);
       this.previewCache={key,image,x:bounds?.x,y:bounds?.y};preview.dataset.previewKey=key;
@@ -1072,6 +1154,11 @@ export class DrawingController {
         else{ctx.fillStyle=this.settings.color;ctx.globalAlpha=.4;ctx.fill();}
         ctx.restore();
       }
+      // What the lasso has gone round so far, as it will be filled.
+      if(g?.kind==='lasso-fill'&&g.points.length){
+        const trace=()=>{ctx.beginPath();g.points.forEach((p,i)=>{const q=worldToScreen(p,view);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});};
+        ctx.save();ctx.fillStyle=ctx.strokeStyle=this.settings.color;ctx.lineJoin='round';ctx.globalAlpha=.55*this.settings.opacity;trace();ctx.fill('nonzero');ctx.globalAlpha=1;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+      }
       if(this.tool==='lasso'&&this.selection&&outline&&g?.kind!=='lasso'){
         const f=this.selectionFrame(outline.target),sc=p=>worldToScreen(transformPoint(matrix,p),view);ctx.save();ctx.setLineDash([]);
         const top=sc(f.top),rot=sc(f.rotate);ctx.strokeStyle='#2878ed';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(rot.x,rot.y);ctx.stroke();
@@ -1081,8 +1168,8 @@ export class DrawingController {
       const points=g?.kind==='lasso'?g.points:null;
       if(points?.length){ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle='#2878ed';ctx.beginPath();points.forEach((p,i)=>{const q=screen(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});ctx.closePath();ctx.stroke();}
       if(this.cursor&&target?.figure&&this.gesture?.kind!=='pan'&&this.gesture?.kind!=='pick'&&this.state.drag?.kind!=='pan'&&['brush','eraser'].includes(this.tool)){
-        const d=drawingMetadata(target.figure),center=worldToScreen(this.point(this.cursor),view),radius=Math.max(1,this.settings.size*d.pixelsPerUnit/2*unit),round=this.settings.roundness??1,angle=(this.settings.angle??0)*Math.PI/180+Math.atan2(ux.y-o.y,ux.x-o.x);
-        ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(center.x,center.y,radius,Math.max(1,radius*round),angle,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke();
+        const d=drawingMetadata(target.figure),center=worldToScreen(this.point(this.cursor),view),radius=Math.max(1,this.settings.size*d.pixelsPerUnit/2*unit);
+        ctx.setLineDash([]);ctx.beginPath();ctx.arc(center.x,center.y,radius,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.stroke();
       }
     }
     ctx.restore();

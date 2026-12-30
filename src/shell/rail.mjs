@@ -33,7 +33,7 @@ import {appendLocalized, localizedMarkup, localizedAttribute} from '../localizat
 /** Each workspace's rail, top to bottom: `data-tool` values and `add` (the +, #open-insert). */
 export const RAIL_TOOLS = Object.freeze({
   animate: Object.freeze(['add', 'select', 'tweener', 'hand']),
-  draw: Object.freeze(['add', 'drawing-brush', 'drawing-eraser', 'drawing-fill', 'drawing-lasso', 'drawing-shape', 'drawing-transform', 'hand']),
+  draw: Object.freeze(['add', 'drawing-brush', 'drawing-eraser', 'drawing-fill', 'drawing-lasso-fill', 'drawing-lasso', 'drawing-shape', 'drawing-transform', 'hand']),
   rig: Object.freeze(['rig', 'select', 'line', 'chain', 'circle', 'polygon', 'hand']),
 });
 

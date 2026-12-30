@@ -1423,5 +1423,6 @@ export default Object.freeze({
   "errors.importWorker.importFailed": "Import failed ({status}).",
   "errors.documentExportWorker.busy": "The document export worker is busy.",
   "errors.engineOwner.notSupported": "This edit is not supported for this project yet.",
-  "errors.engineOwner.invalidValue": "One of the values is not valid."
+  "errors.engineOwner.invalidValue": "One of the values is not valid.",
+  "errors.drawingBrush.notAMyPaintBrush": "This file is not a MyPaint brush (.myb, version 3)."
 });
