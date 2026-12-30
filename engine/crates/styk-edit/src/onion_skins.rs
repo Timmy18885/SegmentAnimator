@@ -4,7 +4,8 @@
 //! Which poses is the editor's settings applied to the document: the frames either side of the playhead (a pose of the
 //! timeline's rows, or every tick), or on a layer sheet the neighbouring keys of each layer by itself; and the frames the
 //! user fixed (`onionFixed`), which stay whatever the playhead does. Each is the document
-//! evaluated at its tick, so a ghost shows the committed pose, never the draft of a gesture in progress. Which figures of it
+//! evaluated at its tick, so a ghost shows the committed pose, never the draft of a gesture in progress. The pose the frame on
+//! show holds is never one of them: between a held key and the next, the pose before is the key before it. Which figures of it
 //! are drawn is the scope (the selected ones, which the request names, with the figures joined to them), the figures the interface hides and the layers
 //! that are hidden, or of another kind than the layer the ghost samples. Opacity and tint are the settings'.
 //!
@@ -81,6 +82,11 @@ fn color(text: Option<&str>) -> Option<[u8; 3]> {
 }
 
 impl Settings {
+    /// Any skin before the playhead is asked for.
+    fn before_wanted(&self) -> bool {
+        self.range_before.map_or(self.before > 0.0, |range| range > 0.0)
+    }
+
     pub(crate) fn parse(request: &Value) -> Result<Settings, EditError> {
         let count = |key: &str| num(request, key).filter(|value| !value.is_nan()).map(|value| value.max(0.0).floor());
         let flag = |key: &str| request.get(key).is_some_and(Value::truthy);
@@ -124,7 +130,31 @@ fn key_before(keys: &[Value], tick: f64) -> i64 {
     at as i64 - 1
 }
 
+/// Whether a pose stays as it is from its key to the next: the key holds, or nothing follows it to move to.
+fn stays(key: &Value, next: Option<&Value>) -> bool {
+    matches!(key.get("interpolation").and_then(Value::as_str), Some("hold" | "constant")) || next.is_none_or(blank)
+}
+
+/// A key that shows nothing.
+fn blank(key: &Value) -> bool {
+    key.get("empty").is_some_and(Value::truthy) || matches!(key.path(&["value", "frameId"]), Some(Value::Null))
+}
+
 impl Editor {
+    /// Whether the committed frame at the playhead shows the pose of `tick`: the figures of `layer`, or all of them. A held pose may still
+    /// move (a figure joined to one that does, a channel of its own), and is a neighbour like any other then.
+    fn on_show<'a>(&'a self, cache: &mut Cache, records: &mut Option<styk_eval::records::Records<'a>>, prepared: &'a Arc<styk_eval::eval::Prepared>, layers: Option<&Value>, tick: f64, layer: Option<&str>) -> Result<bool, EditError> {
+        let figures = |frame: &Value| -> Vec<Value> {
+            let objects = crate::frame::objects_of(frame);
+            match layer {
+                Some(layer) => objects.into_iter().filter(|object| uid(object).is_some_and(|own| crate::frame::layer_of(layers, own) == layer)).collect(),
+                None => objects,
+            }
+        };
+        let there = figures(&self.ghost_record(cache, records, prepared, tick)?);
+        Ok(there == figures(&self.document_frame()?))
+    }
+
     /// The layers of the document that draw (`layer.drawing`), and the ones that are visible, by id.
     fn layer_flags(&self) -> (HashSet<String>, HashSet<String>) {
         let mut drawing = HashSet::new();
@@ -159,20 +189,28 @@ impl Editor {
 
     /// `layerOnionSamples`: the neighbouring keys of each visible layer that is not a drawing, so that a layer is not
     /// short of its neighbours by the keys of the others.
-    fn layer_candidates(&self, settings: &Settings) -> Vec<Candidate> {
+    /// The pose a layer holds at the playhead is the one on show, not a neighbour (`on_show(tick, layer)` says whether it is).
+    fn layer_candidates(&self, settings: &Settings, mut on_show: impl FnMut(f64, &str) -> Result<bool, EditError>) -> Result<Vec<Candidate>, EditError> {
         let mut out = Vec::new();
         if settings.frames {
-            return out;
+            return Ok(out);
         }
-        for (id, drawing, visible, _, keys) in self.layer_tracks() {
+        for (id, drawing, visible, end, keys) in self.layer_tracks() {
             if !visible || drawing {
                 continue;
             }
             let found = key_before(&keys, self.tick);
+            let current = usize::try_from(found).ok().map(|at| &keys[at]);
+            let at_key = current.and_then(|key| num(key, "tick"));
+            let shown = match at_key {
+                Some(at) if at == self.tick => true,
+                Some(at) if self.tick < end && settings.before_wanted() && !current.is_some_and(blank) && current.is_some_and(|key| stays(key, keys.get(found as usize + 1))) => on_show(at, &id)?,
+                _ => false,
+            };
             for direction in [-1i32, 1] {
                 let span = if direction < 0 { settings.range_before } else { settings.range_after };
                 let wanted = if span.is_none() { if direction < 0 { settings.before } else { settings.after } } else { f64::INFINITY };
-                let started = found + if direction > 0 { 1 } else if found >= 0 && num(&keys[found as usize], "tick") == Some(self.tick) { -1 } else { 0 };
+                let started = found + if direction > 0 { 1 } else if shown { -1 } else { 0 };
                 let (mut index, mut distance, mut seen) = (started, 0.0, 0.0);
                 while index >= 0 && (index as usize) < keys.len() && distance < wanted {
                     let key = &keys[index as usize];
@@ -181,7 +219,7 @@ impl Editor {
                     if span.is_some_and(|span| f64::from(direction) * (at - self.tick) > span) {
                         break;
                     }
-                    if key.get("empty").is_some_and(Value::truthy) || matches!(key.path(&["value", "frameId"]), Some(Value::Null)) {
+                    if blank(key) {
                         continue;
                     }
                     seen += 1.0;
@@ -193,7 +231,7 @@ impl Editor {
                 }
             }
         }
-        out
+        Ok(out)
     }
 
     /// `drawingOnionSamples`: the nearest drawings before and after the playhead on each drawing layer, never repeating the
@@ -236,11 +274,14 @@ impl Editor {
     }
 
     /// The frames around the playhead for a document without independent layer exposures: every tick (`frames`), or the stored
-    /// poses of the timeline's rows.
-    fn row_candidates(&self, settings: &Settings, timeline: &[crate::timeline::Row], total: f64) -> Vec<Candidate> {
+    /// poses of the timeline's rows. A row whose pose is still the one on show (`on_show`) is not a neighbour.
+    fn row_candidates(&self, settings: &Settings, timeline: &[crate::timeline::Row], total: f64, mut on_show: impl FnMut(f64) -> Result<bool, EditError>) -> Result<Vec<Candidate>, EditError> {
         let mut out = Vec::new();
         let index = self.frame_index as i64;
-        let past_start = timeline.get(self.frame_index).is_some_and(|row| self.tick > row.start);
+        let past_start = match timeline.get(self.frame_index).filter(|row| self.tick > row.start) {
+            Some(row) => settings.frames || !settings.before_wanted() || !on_show(row.start)?,
+            None => false,
+        };
         let available = |direction: i32| -> f64 {
             let span = if settings.frames {
                 if direction < 0 { self.tick.floor() } else { total - 1.0 - self.tick.floor() }
@@ -278,7 +319,7 @@ impl Editor {
             }
             distance -= 1.0;
         }
-        out
+        Ok(out)
     }
 
     /// The fixed frames: each one once, at full strength, but for the frame on show.
@@ -340,7 +381,13 @@ impl Editor {
             return Err(EditError::Unported("onion skins of property channels without a layer timeline".into()));
         }
         let independent = sheet && !settings.frames;
-        let mut candidates = if independent { self.layer_candidates(&settings) } else { self.row_candidates(&settings, &timeline, total) };
+        let layers: Option<Value> = self.report.path(&["_styk", "layers"]).cloned();
+        let mut records = None;
+        let mut candidates = if independent {
+            self.layer_candidates(&settings, |tick, layer| self.on_show(cache, &mut records, &prepared, layers.as_ref(), tick, Some(layer)))?
+        } else {
+            self.row_candidates(&settings, &timeline, total, |tick| self.on_show(cache, &mut records, &prepared, None, tick, None))?
+        };
         candidates.extend(self.drawing_candidates(&settings));
         candidates.extend(self.fixed_candidates(&settings, total));
         // Far to near; the farthest are dropped past the limit.
@@ -350,14 +397,17 @@ impl Editor {
         }
         drop(scope);
         let (drawing, invisible) = self.layer_flags();
-        let layers: Option<Value> = self.report.path(&["_styk", "layers"]).cloned();
         let layer_of = |uid: u32| crate::frame::layer_of(layers.as_ref(), uid);
-        let mut records = None;
+        // Every tick: a tick that holds the pose on show adds nothing to it.
+        let shown = if settings.frames && !candidates.is_empty() { Some(crate::frame::objects_of(&self.document_frame()?)) } else { None };
         let mut ghosts = Vec::with_capacity(candidates.len());
         for candidate in candidates {
             let scope = crate::prof::scope("onions::evaluate");
             let record = self.ghost_record(cache, &mut records, &prepared, candidate.tick)?;
             drop(scope);
+            if !candidate.fixed && shown.as_ref().is_some_and(|shown| *shown == crate::frame::objects_of(&record)) {
+                continue;
+            }
             let _scope = crate::prof::scope("onions::hidden");
             let objects: Vec<Value> = record.get("objects").and_then(Value::elements).map(|objects| objects.iter().collect()).unwrap_or_default();
             // The scope, with the figures joined to the selected ones when asked.
