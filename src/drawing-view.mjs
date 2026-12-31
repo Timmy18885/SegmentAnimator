@@ -39,7 +39,7 @@ function ownPicture(brush){
   }catch{return '';}
 }
 const brushPicture=(library,brush)=>{const own=library.isOwn(brush.id)?ownPicture(brush):null;return own===null?library.picture(brush.id):own?`background-image:url('${own}');background-size:cover`:'';};
-const brushTile=(library,brush,current)=>`<button type="button" class="brush-tile" data-draw-preset="${escape(brush.id)}" aria-pressed="${brush.id===current}" title="${escape(brush.name)}" aria-label="${escape(brush.name)}" style="${escape(brushPicture(library,brush))}"></button>`;
+const brushTile=(library,brush,current)=>`<button type="button" class="brush-tile" data-draw-preset="${escape(brush.id)}" aria-pressed="${brush.id===current}" title="${escape(brush.name)}" aria-label="${escape(brush.name)}" style="${escape(brushPicture(library,brush))}">${library.isOwn(brush.id)?`<span class="brush-tile-name">${escape(brush.name)}</span>`:''}</button>`;
 /** The brushes as pictures, in MyPaint's groups, with the person's own first. A closed group holds no tiles. */
 export const brushGrid=drawing=>{
   const {library}=drawing,current=drawing.settings.preset;

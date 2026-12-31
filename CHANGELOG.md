@@ -18,6 +18,11 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Music layers, from the timeline's + menu.
 - My library now shows Pivot figures (.stk) and animations (.piv) copied into its folder; an animation opens in a new tab.
 
+- MyPaint's brushes in Draw: 196 of them in groups, with pictures. A window shows every setting of a brush, with curves for pen pressure, speed, tilt and more.
+- Open and save MyPaint brush files (.myb).
+- Lasso fill (Shift+G): draw round a shape and it fills when you let go.
+- The stabilizer goes up to 100% and works on the brush, the eraser and the lasso fill.
+
 ### Changed
 
 - New look: flat, compact and closer to classic animation programs, with a taller timeline, a bar for the tool in use and a status bar.
@@ -34,14 +39,18 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
 
+- Brushes you saved are converted to MyPaint's engine. Paper grain and picture tips are left out. Drawings don't change.
+
 ### Fixed
 
+- Fixed marks left on the canvas after painting with a very large brush.
 - Fixed red camera outlines piling up when zooming during playback.
 - Fixed some older Pivot figures (.stk) failing to import with “Unsupported STK layout”.
 - Fixed deep or long folder paths in the Library pushing the panel off the screen.
 
 ### Removed
 
+- The original brush presets.
 - The Simple timeline.
 - The Home page. The app opens on the editor.
 - The app no longer sends usage statistics.

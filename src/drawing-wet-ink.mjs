@@ -44,6 +44,7 @@ export class WetInk {
     const ctx = this.ctx, dpr = this.dpr;
     this.clearBox();
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const reach = (p, r) => { x0 = Math.min(x0, p.x - r); y0 = Math.min(y0, p.y - r); x1 = Math.max(x1, p.x + r); y1 = Math.max(y1, p.y + r); };
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.strokeStyle = ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const path of paths) {
@@ -54,14 +55,15 @@ export class WetInk {
       const points = [];
       for (const p of path) {
         const last = points.at(-1);
-        x0 = Math.min(x0, p.x - p.r); y0 = Math.min(y0, p.y - p.r); x1 = Math.max(x1, p.x + p.r); y1 = Math.max(y1, p.y + p.r);
         if (last && Math.abs(p.x - last.x) < 1 && Math.abs(p.y - last.y) < 1 && Math.abs(p.r - last.r) < .5) { points[points.length - 1] = {x: p.x, y: p.y, r: Math.max(p.r, last.r)}; continue; }
         points.push(p);
       }
-      if (points.length === 1) { const p = points[0]; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(.5, p.r), 0, Math.PI * 2); ctx.fill(); continue; }
+      if (points.length === 1) { const p = points[0], r = Math.max(.5, p.r); reach(p, r); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); continue; }
       let width = 0;
       for (let i = 0; i + 1 < points.length; i++) {
         const p = points[i], q = points[i + 1], w = Math.max(1, Math.round((p.r + q.r) * 2) / 2);
+        // A segment is as wide at its thin end as at its thick one: what it covers, not the points' radii, is what to erase.
+        reach(p, w / 2); reach(q, w / 2);
         if (w !== width) { if (width) ctx.stroke(); ctx.beginPath(); ctx.lineWidth = width = w; ctx.moveTo(p.x, p.y); }
         ctx.lineTo(q.x, q.y);
       }
