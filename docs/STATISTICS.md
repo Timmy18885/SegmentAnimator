@@ -2,7 +2,7 @@
 
 > **SegmentAnimator sends no statistics.** This fork has no service that would receive them: `statsUrl` in
 > `desktop/service-config.json` is empty, so the desktop process starts with statistics forced off (`unavailable` in
-> `desktop/stats.cjs`). Nothing is counted, written to disk or sent, Home shows no first-start line, and the switch in
+> `desktop/stats.cjs`). Nothing is counted, written to disk or sent, and the switch in
 > Preferences, Privacy is off and disabled. A development run with `STYK_SITE_URL` on a local site still exercises the whole
 > path. What follows is StykAnimate's contract, which applies again only if `statsUrl` names an intake of this project's own;
 > never point it at StykAnimate's.
@@ -65,17 +65,9 @@ moving a number; it cannot make false reports impossible.
 
 Statistics are on unless a person turns them off.
 
-- **The first-start line:** while statistics are on and the line was not answered (`noticeSeen` false), Home
-  shows one quiet line at the top of its page: "StykAnimate sends anonymous statistics about speed and
-  crashes. Nothing from your animations." with "What is sent", "Turn off" and "OK". It stays, on every visit to
-  Home, until one of "OK" and "Turn off" is pressed: both answer it for good (`markStatsNoticeSeen`), and "Turn
-  off" also turns statistics off and says once that Preferences, Privacy turns them on again. "What is sent"
-  opens "See the last report" and leaves the line in place. Using the switch in Preferences answers it too.
-- **Nothing leaves before the line was shown:** the desktop process uploads only once Home has displayed the
-  line on this installation (`noticeShown` in `stats-state.json`, set through `markStatsNoticeShown` the first
-  time the line is on screen with no dialog over it) or the line was answered. Counting and queueing may run before that. A person who
-  starts the app with Home turned off (Settings › Interface) keeps their reports on the computer until they
-  visit Home once.
+- **The first-start line** was on StykAnimate's Home page, which SegmentAnimator doesn't have. The desktop process
+  still uploads only once the line was shown (`noticeShown`) or answered (`noticeSeen`, which the switch in
+  Preferences sets), so nothing can leave before someone uses that switch.
 - **Preferences, Privacy** (`src/privacy-settings.mjs`): a switch "Send anonymous statistics", "See the last
   report" (a dialog with exactly what `previewStats()` returns, the last batch sent and what is waiting, as
   JSON, with Copy; "Nothing has been sent yet" before the first upload), and "Privacy note", which opens the
@@ -278,8 +270,8 @@ The bridge the preload script exposes (`window.stykDesktop`), all of it:
 | --- | --- |
 | `getStatsState()` | `{enabled, counting, forcedOff, noticeSeen, uploads}`: `counting` is false while statistics are off and in a session that was not chosen ("How much is sent"); the editor collects only while it is true. `uploads` is false in a development run without a local site |
 | `setStatsEnabled(on)` | turns statistics on or off and returns the state; using the switch also answers the first-start line |
-| `markStatsNoticeSeen()` | records that the first-start line was answered ("OK" or "Turn off"): Home no longer shows it |
-| `markStatsNoticeShown()` | records that Home displayed the first-start line: from then on uploads may go |
+| `markStatsNoticeSeen()` | records that the first-start line was answered or the switch was used |
+| `markStatsNoticeShown()` | records that the first-start line was displayed: from then on uploads may go |
 | `sendStatsSession(summary, facts)` | the running session's summary so far; `facts` are what only the page knows of the machine: the graphics backend and the refresh rate it observes |
 | `sendStatsReport(report)` | one `problem` or `file` report |
 | `previewStats()` | `{lastSent, waiting}`: the last batch uploaded and the reports queued |
@@ -345,9 +337,9 @@ with the developer tools' recorder, not with the collector's counter, so judge a
   summary, off meaning off, and the trace layer's listener.
 - `node --test tests/stats-service.test.mjs`: the desktop service (queue, migration, off, the boundary, uploads
   and each answer, the three endings, the `first` facts), the bridge and the packaged files.
-- `node --test tests/stats-interface.test.mjs`: when Home shows the first-start line and what its buttons do, the
+- `node --test tests/stats-interface.test.mjs`: the
   Privacy section's states and controls, and what "See the last report" shows.
-- `npm run test:privacy` (`tests/privacy.browser.mjs`): the line on Home and the Privacy section in a page, with a
+- `npm run test:privacy` (`tests/privacy.browser.mjs`): the Privacy section in a page, with a
   desktop bridge faked in it.
 - `npm run test:stats` runs the four unit test files. `tests/devtools.test.mjs` holds the trace layer to its guarantees with a
   listener, and `tests/app-bundle.test.mjs` the line tables.

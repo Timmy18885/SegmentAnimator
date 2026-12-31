@@ -20,7 +20,6 @@
     block-size: auto; grid-template-columns: minmax(max-content, 1fr) max-content max-content; grid-template-rows: 32px 36px; gap: 0;
   }
   :where(:root:not([data-input="touch"])) .shell-top > .band-start, :where(:root:not([data-input="touch"])) .shell-top > .band-center { align-self: stretch; }
-  :where(:root:not([data-input="touch"])) .band-home { --_h: 26px; }
   .band-options { display: none; }
   :where(:root:not([data-input="touch"])) .shell-top > .band-options {
     grid-column: 1 / -1; grid-row: 2; align-self: stretch; display: flex; align-items: center; gap: var(--space-2); inline-size: 0; min-inline-size: 100%;
@@ -98,12 +97,14 @@
   :where(.timeline-toolbar[data-slim]) .tl-autokey > .ui-label { display: none; }
   :where(.timeline-toolbar[data-slim]) .tl-autokey { --_px: 0px; inline-size: 26px; }
   :where(.timeline-toolbar[data-slim]) .tl-play { inline-size: 26px; block-size: 26px; border-radius: var(--radius-sm); }
-  .tl-size-popover { min-inline-size: 0; inline-size: 38px; }
+  .tl-size-popover { min-inline-size: 0; inline-size: 84px; }
   .tl-size-popover > .ui-popover-body { padding: 0; overflow: visible; }
-  .tl-size-body { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) 0; }
-  .tl-size-body > .tl-size-slider { writing-mode: vertical-lr; direction: rtl; inline-size: 120px; block-size: 18px; }
-  .tl-size-body > .tl-size-slider::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--slider-fill) var(--_p), var(--slider-track) var(--_p)); }
-  .tl-size-body > output { font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .tl-size-body { display: grid; grid-template-columns: 1fr 1fr; padding: var(--space-2) var(--space-1); }
+  .tl-size-column { display: grid; justify-items: center; gap: var(--space-1); color: var(--text-2); }
+  .tl-size-column svg { inline-size: 16px; block-size: 16px; }
+  .tl-size-column > .tl-size-slider { writing-mode: vertical-lr; direction: rtl; inline-size: 120px; block-size: 18px; }
+  .tl-size-column > .tl-size-slider::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--slider-fill) var(--_p), var(--slider-track) var(--_p)); }
+  .tl-size-column > output { font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
   :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { content: ""; position: absolute; inset: 1px auto 2px 0; inline-size: 4px; background: var(--layer-color); }
   :where(:root:not([data-input="touch"])) .sheet-layer-name > .sheet-layer-dot { display: none; }
   /* The layer's picture stands on the stage's paper in both themes. */

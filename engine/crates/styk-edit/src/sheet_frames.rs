@@ -404,6 +404,19 @@ impl Editor {
         if delta == 0.0 {
             return Ok(false);
         }
+        // A drawing held longer takes the free frames after it before anything moves.
+        if delta > 0.0 && self.drawing_layer(std::slice::from_ref(&id)) {
+            let taken = self.gap_after(&id, end).min(delta);
+            if taken > 0.0 && taken < delta {
+                return self.movieclip_batch("Exposure", |editor| {
+                    editor.take_gap_frames(&id, end, taken)?;
+                    editor.sheet_insert_frames(&ids, end + taken, &Value::Num(delta - taken))
+                });
+            }
+            if taken > 0.0 {
+                return self.take_gap_frames(&id, end, taken);
+            }
+        }
         if delta > 0.0 { self.sheet_insert_frames(&ids, end, &Value::Num(delta)) } else { self.sheet_remove_frames(&ids, start + value, &Value::Num(end - 1.0)) }
     }
 
@@ -474,7 +487,12 @@ impl Editor {
         let mut added: Vec<Value> = Vec::new();
         let mut forks: Vec<(String, String)> = Vec::new();
         for id in &ids {
-            let mut selected: Vec<Value> = plan.keys(id).into_iter().filter(|k| tick_of(k) >= start && tick_of(k) <= end).collect();
+            let drawing = self.report.path(&["_styk", "layers", "byId", id, "drawing"]).is_some_and(Value::truthy);
+            if drawing && !plan.keys(id).iter().any(|k| tick_of(k) >= start && tick_of(k) <= end && !crate::drawing_structure::is_gap(k)) && crate::drawing_structure::free(&plan.keys(id), plan.end(id), start) {
+                // Free frames of a drawing layer hold nothing to move.
+                continue;
+            }
+            let mut selected: Vec<Value> = plan.keys(id).into_iter().filter(|k| tick_of(k) >= start && tick_of(k) <= end && !(drawing && crate::drawing_structure::is_gap(k))).collect();
             if selected.is_empty() {
                 let frame = self.evaluated(start, false)?;
                 plan.write(id, start, &frame, Write::default())?;
@@ -493,7 +511,7 @@ impl Editor {
             // Only exact landing ticks replace keys; keys in between survive.
             let landing: Vec<f64> = materialized.iter().map(|k| tick_of(k) + delta).collect();
             let mut keys: Vec<Value> = plan.keys(id).into_iter().filter(|k| !landing.contains(&tick_of(k)) && (copy || !is_chosen(k))).collect();
-            let drawing = self.report.path(&["_styk", "layers", "byId", id, "drawing"]).is_some_and(Value::truthy);
+            let (held, held_end) = (plan.keys(id), plan.end(id));
             for key in &materialized {
                 let source = key.path(&["value", "frameId"]).and_then(Value::as_str).and_then(|frame| plan.captured(frame).cloned().or_else(|| self.frame_by_id(frame)));
                 let mut moved = key.as_obj().cloned().unwrap_or_default();
@@ -535,7 +553,12 @@ impl Editor {
             }
             keys.sort_by(|a, b| tick_of(a).total_cmp(&tick_of(b)));
             plan.set_keys(id, keys);
-            let track_end = plan.end(id).max(finish + 1.0);
+            let track_end = if drawing {
+                crate::drawing_structure::settle_move(&mut plan, id, &held, held_end, &materialized.iter().map(tick_of).collect::<Vec<_>>(), delta, copy);
+                plan.end(id)
+            } else {
+                plan.end(id).max(finish + 1.0)
+            };
             plan.set_end(id, track_end);
             plan.duration = plan.duration.max(track_end);
         }

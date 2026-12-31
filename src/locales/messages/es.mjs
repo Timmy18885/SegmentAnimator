@@ -1886,7 +1886,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Las preferencias del espacio de trabajo deben ser un objeto JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Las preferencias del espacio de trabajo superan el límite de {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Se requiere una función de retorno.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La escala de la interfaz debe estar entre 75 y 200, en pasos de 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La escala de la interfaz debe estar entre 75 y 250, en pasos de 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Los límites de capacidad del proyecto nativo deben ser positivos.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Elige un nombre de archivo de proyecto .styk. Los archivos originales de Pivot se guardan mediante Exportar.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Esta apertura de proyecto nativo ya no está activa. Vuelve a abrir el archivo para guardarlo en su ubicación original.",
@@ -7319,7 +7319,10 @@ const messages = {
   "brushEditor.group.offsets": "Desplazamientos",
   "brushEditor.group.custom": "Entrada propia y cuadrícula",
   "chrome.lassoFill": "Lazo de relleno",
-  "commands.drawingLassoFill": "Lazo de relleno"
+  "commands.drawingLassoFill": "Lazo de relleno",
+  "timeline.size": "Alto de capa y ancho de fotograma",
+  "layerTimeline.deleteDrawing": "Borrar dibujo",
+  "layerTimeline.deleteDrawings": "Borrar dibujos"
 };
 for (const message of Object.values(messages)) if (typeof message === 'object') Object.freeze(message);
 export default Object.freeze(messages);

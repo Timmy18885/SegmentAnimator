@@ -1864,7 +1864,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Arbejdsområdets indstillinger skal være et JSON-objekt.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Arbejdsområdets indstillinger overskrider grænsen på {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "En callback-funktion er påkrævet.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Brugerfladens skala skal være 75–200 i trin på 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Brugerfladens skala skal være 75–250 i trin på 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Grænserne for computerappens projektadgang skal være positive.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Vælg et .styk-projektfilnavn. Pivot-kildefiler gemmes gennem Eksportér.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Åbningen af projektet i computerappen er ikke længere aktiv. Åbn filen igen for at gemme på dens oprindelige placering.",

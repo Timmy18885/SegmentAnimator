@@ -1,5 +1,5 @@
 import {messageError} from './localized-error.mjs';
-import {segmentBranchIndices} from './pivot/structure.mjs';
+import {rigidPart, segmentBranchIndices} from './pivot/structure.mjs';
 import {figureFocusLocked} from './editor-layer-focus.mjs';
 import {figurePalette, attachedFigurePalette} from './figure-colors.mjs';
 import {isMovieclip} from './movieclips.mjs';
@@ -66,6 +66,18 @@ export const editorSelectionMethods = {
     this.selectedJoint = active === undefined ? -1 : figure.segments.findIndex(segment => segment.segment_id === active);
     this._segmentSelection = {uid, active, ids};
     this._emit('selection'); return true;
+  },
+
+  /** Build's click on a joint or a limb: the whole rigid part it belongs to, a moving segment with the static ones that turn with it. */
+  selectPart(uid, joint) {
+    this.select(uid, joint);
+    const segments = this.figure?.segments;
+    if (this.selectedUid !== uid || !segments?.[joint]) return false;
+    const {ids, active} = rigidPart(segments, segments[joint].segment_id);
+    this.selectedJoint = segments.findIndex(segment => segment.segment_id === active);
+    if (ids.size > 1) this._segmentSelection = {uid, active, ids};
+    if (ids.size > 1 || this.selectedJoint !== joint) this._emit('selection');
+    return true;
   },
 
   selectBranch(uid, joint) {

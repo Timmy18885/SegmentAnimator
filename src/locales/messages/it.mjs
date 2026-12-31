@@ -2114,7 +2114,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Le preferenze dell’area di lavoro devono essere un oggetto JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Le preferenze dell’area di lavoro superano il limite di {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "È richiesta una funzione di callback.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La scala dell’interfaccia deve essere compresa tra 75 e 200, con incrementi di 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La scala dell’interfaccia deve essere compresa tra 75 e 250, con incrementi di 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "I limiti delle capacità dei progetti nativi devono essere positivi.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Scegli un nome di file di progetto .styk. I file originali Pivot vengono salvati tramite Esporta.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Questa apertura di progetto nativo non è più attiva. Riapri il file per salvarlo nella posizione originale.",

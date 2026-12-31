@@ -55,8 +55,6 @@ import {createStats} from './stats/collector.mjs';
 import { BrowserRecoverySession } from './browser-recovery.mjs';
 import {DocumentSave, RecoveryDeadline, documentCheckpoint, matchesDocumentCheckpoint} from './document-save.mjs';
 import {createProjectTabsHost} from './project-tabs-host.mjs';
-import {createHome} from './home/home.mjs';
-import {createCourse} from './course/workspace.mjs';
 import {createTutorials} from './tutorials/tutorials.mjs';
 import {installProjectTabs} from './shell/project-tabs-view.mjs';
 import {createProjectSwitcher} from './shell/project-switcher.mjs';
@@ -207,7 +205,7 @@ let documentActivation = Promise.resolve();
 // The mutation epoch the project in front had when its recovery copy was last written (-1: it has none).
 let recoveredEpoch = -1;
 // A project is opening or closing: its save target is being bound, so nothing else may come to the front.
-let projectTransitions = 0, course;
+let projectTransitions = 0;
 // The open projects (project-tabs-host.mjs, docs/PROJECT-TABS.md): one is live in this editor, the others rest
 // with their history. The hooks are this file's side of a project leaving the front or coming to it.
 const projects = createProjectTabsHost({editor, hooks: {
@@ -215,7 +213,7 @@ const projects = createProjectTabsHost({editor, hooks: {
   capture: () => captureProject(),
   restore: (saved) => restoreProject(saved),
   shown: (record, saved) => projectShown(saved),
-  confirmClose: () => course?.verifiedClose() || dialogs.confirmReplace(),
+  confirmClose: () => dialogs.confirmReplace(),
   blank: () => blankProject(),
   release: (record) => releaseProject(record),
   refuse: (reason) => projectRefused(reason),
@@ -359,9 +357,8 @@ const toasts = createToasts({
   overlays,
   icon: (name) => icon(name),
   // The stage header's centre, or a line of its own under it; the stage's bottom centre while the header is not shown.
-  // While Home shows (src/home/home.mjs) the header is under it: the message keeps its fallback place, in Home's box.
-  slot: { place: (size) => (state.home ? null : stageHead.placeMessage(size)), release: () => stageHead.releaseMessage() },
-  area: () => (state.home ? $("home") : viewport).getBoundingClientRect(),
+  slot: { place: (size) => stageHead.placeMessage(size), release: () => stageHead.releaseMessage() },
+  area: () => viewport.getBoundingClientRect(),
   topInset: () => bandBottom(document),
   t: (key, params) => appLocalization?.t(key, params),
   feedback: desktop?.supportRequest
@@ -967,7 +964,7 @@ function logActivity(text, error = false, busy = false) {
   if (messageKey) localizedText($("status"), messageKey, messageParams);
   else setText($("status"), text);
   setAttr($("status-dot"), "class", `status-dot${error ? " error" : busy ? " busy" : ""}`);
-  activityLog.unshift({ time: Date.now(), text: String(text), error: Boolean(error), course: Boolean(course?.owns() || course?.opening()) });
+  activityLog.unshift({ time: Date.now(), text: String(text), error: Boolean(error) });
   if (activityLog.length > 40) activityLog.length = 40;
   if (busy) {
     if (activityTask) activityTask.update({ title: text, titleKey: messageKey, titleParams: messageParams });
@@ -1699,12 +1696,13 @@ function loop(now) {
     // A project's picture is read here too: the canvas holds this frame only until it is presented.
     if(pendingProjectPicture && !state.playing){
       const request=pendingProjectPicture,pending=stagePicture();
-      if(pending)void pending.then(bitmap=>{if(bitmap){ projectTabsView.setPicture(request.id,bitmap); course?.picture?.(request.id,bitmap); }});
+      if(pending)void pending.then(bitmap=>{if(bitmap)projectTabsView.setPicture(request.id,bitmap);});
       request.finish(Boolean(pending));
       requestRender(); // The joints left out of the picture come back.
     }
     // Final editor overlay pass: keep the actual camera above artwork and tool feedback (over a picture drawn in this paint).
-    if (!scrubPreview.active || preparedPresented) drawFinalOverlay();
+    // Playback without a prepared picture leaves the last one up, camera outline included: drawing it again at a new zoom would pile outlines up.
+    if (preparedPresented || !scrubPreview.active && !state.playing) drawFinalOverlay();
     state.dirtyMonitor = false;
     paintCameraMonitor();
     const elapsed = performance.now() - start;
@@ -2181,6 +2179,11 @@ function pickedArtwork(p, geometry) {
   const g = hit && geometry.objects.get(hit.slot);
   return g ? {g, uid: hit.uid, joint: -1, id: 0, kind: 'body', point: g.root, action: 'select'} : null;
 }
+/** Build: the bound figure's segment under the point, moving or static. */
+function pickBuilderLimb(p) {
+  const geometry = editor.geometry, handles = canvasHandles(geometry, {selectStatic: true}).map(handle => handle.joint >= 0 ? {...handle, action: 'pose'} : handle);
+  return pickCanvasSegment(geometry, p, {handles, uid: editor.selectedUid ?? undefined, scale: state.view.scale, padding: 3});
+}
 function pick(p, {preferSelected = false, artwork = false} = {}) {
   const geometry = editor.geometry;
   const body = () => {
@@ -2465,6 +2468,9 @@ overlay.addEventListener(
     }
     const hit = pick(p, {preferSelected: e.altKey && !state.handleEditHeld && !builderMode?.active, artwork: true});
     if (!hit && e.button === 0 && builderMode?.active && ['select','rig'].includes(state.tool)) {
+      // A limb is picked by its body too, as its joint does.
+      const limb=pickBuilderLimb(p);
+      if(limb){releaseCanvasPointer();if(e.shiftKey)editor.toggleSegment(limb.uid,limb.joint);else editor.selectPart(limb.uid,limb.joint);return;}
       const polygon=pickFigureFill(editor.geometry.objects.get(editor.selectedSlot),p);
       if(polygon){releaseCanvasPointer();editor.selectPolygon(editor.selectedUid,polygon.index);return;}
     }
@@ -2530,6 +2536,7 @@ function beginFigurePointerDrag(hit, p, e, {duplicate = false} = {}) {
   editor.select(hit.g.obj.unique_id, hit.joint, {
     add: (hit.joint < 0 || figureTransform) && isSelected(hit.g.obj.unique_id),
   });
+  if (builderMode?.active && !handleEdit && !figureTransform && hit.joint >= 0 && hit.action !== 'select' && e.button === 0) editor.selectPart(hit.g.obj.unique_id, hit.joint);
   if (
     hit.action === 'select' && !figureTransform
   ) {
@@ -3217,10 +3224,8 @@ async function settleProject() {
   if (drawingController?.active) { await studioShell.changeMode("animate"); if (drawingController.active) return false; }
   await drawingController?.barrier();
   if (editor._drag || editor._animationEdit || editor._authoredPoseEdit) return false;
-  if (course?.owns() && !await course.flush()) return false;
   // The tab keeps a picture of the project as it was left: one frame, drawn now.
   await requestProjectPicture();
-  if (course?.owns() && editor.dirty && !course.verifiedClose()) return false;
   return !(editor._drag || editor._animationEdit || editor._authoredPoseEdit);
 }
 /**
@@ -3319,7 +3324,6 @@ function blankProject() {
 }
 /** A project closed: what it held outside the editor ends with it. Its recovery copy goes too, as closing decided its changes. */
 function releaseProject(record) {
-  course?.release(record.id);
   const saved = record.state ?? {}, session = record.session;
   if (session) {
     drawingResourcesFor(session.report)?.dispose();
@@ -3339,7 +3343,6 @@ function projectRefused(reason) {
  * rests, so the snapshot needs no revision checks and edits to the project in front do not interrupt it.
  */
 async function writeRestingRecovery(record, signal) {
-  if (course?.owns(record.id)) return false; // Never put course bytes in another user's local recovery list.
   const { report } = record.session, name = sessionProjectName(record.session), saved = record.state;
   const controller = new AbortController(), job = { controller, recovery: true, resting: true };
   const abort = () => controller.abort();
@@ -3590,7 +3593,6 @@ async function openSample(path) {
 }
 function saveNative({ saveAs = false } = {}) {
   if (!manualSave.active) finishCurrentEdit();
-  if (course?.owns()) return course.save(saveAs);
   return manualSave.run({...documentCheckpoint(editor, state.documentToken, saveMutationEpoch), saveAs}, async () => {
     savingDocument = true;
     updateTitle();
@@ -4384,40 +4386,15 @@ const projectSwitcher = createProjectSwitcher({
   activate: guarded((id) => projects.activate(id)),
   picture: (id) => projectTabsView.picture(id),
 });
-// Statistics' interface (src/privacy-settings.mjs): Home's first-start line and Preferences' Privacy section.
+// Statistics' interface (src/privacy-settings.mjs): Preferences' Privacy section.
 const privacy = createPrivacy({ desktop, overlays, t: (key, params) => kitT(key, params) ?? interfaceText(key, params) });
 // Read once at start, so Preferences never opens on a switch that is not yet known; changes are pushed after that.
 void privacy.refresh().catch(() => {});
-// Home (src/home/home.mjs, docs/HOME.md): the page with the projects and the tutorials, over the workspace.
-const home = createHome({
-  mountCourse: root => course?.mount(root), onCourseHome: () => course?.onHome(), onCourseLeave: () => course?.leave(),
-  root: $("home"), editor, state, actions, desktop, overlays, guarded, fail, toast, fit, pause, acceptNativeFile,
-  menu: (items, anchor, options) => showCommandMenu(items, anchor, options),
-  prompt: (options) => promptText({ ...options, overlays, t: kitT }),
-  // A listed project that is already open comes to the front as it was left.
-  activateDocument: (token) => {
-    if (state.documentToken === token) return true;
-    const open = projects.tabs.items.find((item) => item.state?.documentToken === token);
-    return open ? projects.activate(open.id) : false;
-  },
-  picture: () => projectTabsView.picture(projects.tabs.activeId),
-  focusStage: () => viewport.focus({ preventScroll: true }),
-  settings: () => editorSettings, tutorials: () => tutorials, studio: () => studioShell, privacy,
-  startupView: desktop?.startupView ?? window.stykStartupView,
-});
-course = createCourse({overlays, editor, projects, state, home, importFiles, finishCurrentEdit, updateTitle, toast, icon, saveBlob: exportFlow.saveBlob, requestPicture: requestProjectPicture,
-  clearPrivateState: () => {
-    sharedClipboard?.clearPrivate();
-    for(let i=activityLog.length-1;i>=0;i--)if(activityLog[i].course)activityLog.splice(i,1);
-  },
-  epoch: () => saveMutationEpoch, exportBlob: () => runDocumentExport('styk', blob => blob, {recovery: true}),
-  busy: () => Boolean(state.playing || state.scrubbing || state.importing || manualSave.active || projectTransitions || exportJobs.size || editingGestureActive()),
-});
 // The tutorials (src/tutorials/tutorials.mjs, docs/TUTORIALS.md): guided steps in the editor itself, on a practice animation.
 const tutorials = createTutorials({
   editor, state, actions, overlays, stageHead, toasts, guarded, fail, toast, fit, setTool, viewport, updateTitle, ready: editorReady,
   commands: () => commands, settings: () => editorSettings, shell: () => shell, timeline: () => timelineUI, studio: () => studioShell,
-  home: () => home, touch: () => Boolean(touchMode?.active), mode: () => commandContext().mode, fitted: () => isFittedView(),
+  menu: (items, anchor, options) => showCommandMenu(items, anchor, options), touch: () => Boolean(touchMode?.active), mode: () => commandContext().mode, fitted: () => isFittedView(),
 });
 const polygonSafeActions = new Set([
   "close-project", "close-saved-projects", "next-project", "previous-project", "recent-project", "save-all",
@@ -4470,8 +4447,7 @@ for (const [name, action] of Object.entries(actions)) {
       }
     }
     stats.command(name);
-    // A command that works on the animation sends Home away first; a tutorial hears which command ran.
-    home.before(name);
+    // A tutorial hears which command ran.
     const result = action(...args);
     tutorials.ran(name);
     return result;
@@ -4992,7 +4968,7 @@ installPenMenuGuard(window);
 // their own keys (the layer search) stop them.
 const SHELL_FIELD_KEYS = new Set(['focus-next-region', 'focus-previous-region', 'layout-arrange', 'layout-menu']);
 document.addEventListener('keydown', guarded(event => {
-  if (overlays.blocksHotkeys() || state.home || !isHotkeyInput(event.target)) return;
+  if (overlays.blocksHotkeys() || !isHotkeyInput(event.target)) return;
   const command = hotkeys.resolve(event, hotkeyScopes(event));
   if (!SHELL_FIELD_KEYS.has(command?.id) || !actions[command.id]) return;
   event.preventDefault();
@@ -5007,8 +4983,6 @@ document.addEventListener('keydown', guarded(event => {
   const scopes = hotkeyScopes(event), command = hotkeys.resolve(event, scopes);
   const builderCheckbox = command?.scope === 'builder' && command.id.startsWith('builder-') && event.target.matches?.('input[type=checkbox],input[type=radio]');
   const effectHistory = ['undo','redo'].includes(command?.id) && vfxInspector?.ownsHistoryTarget(event.target);
-  // On Home only its own shortcuts act; every other key is the page's (a button's Enter, the search field).
-  if (home.blocksKey(command)) return;
   if (overlays.blocksHotkeys() || (isHotkeyInput(event.target) && !builderCheckbox && !effectHistory)) {
     // Where hotkeys are off, the palette's keys still never print (Ctrl+P) or open the browser's help (F1).
     if (command?.id === 'command-palette') event.preventDefault();
@@ -5201,7 +5175,6 @@ editor.addEventListener("change", (e) => {
     scheduleRecovery();
 });
 const { scheduleRecovery, offerRecovery } = createAppRecovery({
-  course,
   editor, state, desktop, stats, toasts, exportJobs, manualSave, recoveryDeadline,
   browserRecovery, dialogs, importer, projects,
   editingGestureActive, runDocumentExport, acceptImport,
@@ -5252,7 +5225,6 @@ window.styk = {
   editor,
   projects,
   projectSwitcher,
-  home,
   tutorials,
   state,
   actions,
@@ -5425,8 +5397,6 @@ async function init() {
     onDonate: desktop?.openDonate ? () => desktop.openDonate() : undefined,
   });
   state.settings = editorSettings.value;
-  // Home shows first, over the editor that goes on starting behind it, unless the launch or the person's setting says otherwise.
-  home.start();
   // The touch interface (docs/TOUCH.md): decided before the shell lays out, kept current as the window turns.
   touchMode = installTouchMode({ getSetting: () => state.settings.touchInterface });
   window.styk.touch = touchMode;
@@ -5688,7 +5658,7 @@ async function init() {
   }));
   // Frame thumbnails: the engine draws them (src/engine/engine-thumbnails.mjs).
   thumbnailRenderer = createThumbnailRenderer(editor, { stage: () => state.renderer });
-  sharedClipboard = new SharedClipboard(editor, desktop, () => course.owns());
+  sharedClipboard = new SharedClipboard(editor, desktop);
   window.styk.clipboard = sharedClipboard;
   window.styk.thumbnails = thumbnailRenderer;
   timelineHost.mount();

@@ -15,12 +15,12 @@
  *     something happens (a press, a key, the wheel, a command, an edit): one
  *     reading per frame at most, and twice more shortly after for what settles
  *     late (playback starting, a zoom gliding). Nothing polls between events.
- *   - Opening another project, a new one or Home ends the tutorial.
+ *   - Opening another project, or a new one, ends the tutorial.
  *
  * DOM-free at import. ctx (from app.mjs): {editor, state, actions, overlays,
  * stageHead, toasts, guarded, fail, toast, fit(), setTool(tool), viewport,
  * ready (resolves once the editor started), commands(), settings(), shell(),
- * timeline(), studio(), home(), touch(), mode(), fitted(), updateTitle()};
+ * timeline(), studio(), menu(items, anchor, options), touch(), mode(), fitted(), updateTitle()};
  * getters for what the app creates later.
  */
 import {t as interfaceText} from '../localization.mjs';
@@ -62,7 +62,6 @@ export function createTutorials(ctx) {
       onGo: guarded(index => { cancelAdvance(); engine?.go(index); }),
       onLeave: guarded(() => leave()),
       onRestart: guarded(() => (engine ? start(engine.tutorial.id) : false)),
-      onHome: guarded(() => { leave(); ctx.home()?.show({section: 'learn'}); }),
       onStart: guarded(tutorial => start(tutorial.id)),
       onResume: guarded(() => ctx.studio()?.changeMode('animate')),
     });
@@ -129,7 +128,6 @@ export function createTutorials(ctx) {
       const settings = ctx.settings();
       restoreMode = state.settings.timelineMode === 'advanced' ? null : state.settings.timelineMode;
       if (restoreMode) settings?.commit({timelineMode: 'advanced'});
-      ctx.home()?.hide();
       ctx.setTool?.('select');
       // Properties in front where the panels are docked; a sheet over the stage (a small window) is not opened for it.
       const shell = ctx.shell?.();
@@ -178,8 +176,12 @@ export function createTutorials(ctx) {
   const leave = () => end();
 
   Object.assign(actions, {
-    /** Help › Tutorials: Home, at its Learn section. */
-    tutorials: () => { ctx.home()?.show({section: 'learn'}); },
+    /** Help › Tutorials: the lessons as a menu under Help, the finished ones checked. */
+    tutorials: () => {
+      const finished = new Set(done()), {left = 0, bottom = 0} = (doc.querySelector('.app-menubar [data-app-menu="help"]') ?? doc.querySelector('.titlebar .brand'))?.getBoundingClientRect() ?? {};
+      ctx.menu(TUTORIALS.map(({id, icon, titleKey}) => ({label: interfaceText(titleKey), labelKey: titleKey, icon: finished.has(id) ? 'check' : icon, run: guarded(() => start(id))})),
+        {left, bottom, invoker: ctx.viewport}, {label: interfaceText('commands.tutorials'), labelKey: 'commands.tutorials'});
+    },
     "tutorial-leave": () => leave(),
   });
 

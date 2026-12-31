@@ -1864,7 +1864,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "A munkaterület beállításainak JSON-objektumot kell alkotniuk.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "A munkaterület beállításai túllépik a(z) {value} KB-os korlátot.",
   "desktop.preload.errors.aCallbackIsRequired": "Visszahívó függvény szükséges.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "A felület méretarányának 75–200 között, 5-ös lépésekben kell változnia.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "A felület méretarányának 75–250 között, 5-ös lépésekben kell változnia.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "A natív projekt képességkorlátainak pozitívnak kell lenniük.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Válassz .styk kiterjesztésű projektfájlnevet. A Pivot-forrásfájlok az Exportálás segítségével menthetők.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Ez a natív projektmegnyitás már nem aktív. Nyisd meg újra a fájlt, hogy az eredeti helyére menthesd.",

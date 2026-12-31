@@ -1917,7 +1917,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Налаштування робочого простору мають бути об'єктом JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Розмір налаштувань робочого простору перевищує межу {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Потрібна функція зворотного виклику.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Масштаб інтерфейсу має бути 75–200 із кроком 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Масштаб інтерфейсу має бути 75–250 із кроком 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Ліміт токенів доступу до локальних проєктів і термін їх дії мають бути додатними.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Виберіть ім'я файлу проєкту .styk. Вихідні файли Pivot зберігаються через експорт.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Це відкриття локального проєкту вже неактивне. Відкрийте файл знову, щоб зберегти в його початковому місці.",

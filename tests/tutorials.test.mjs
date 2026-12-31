@@ -114,7 +114,7 @@ test('each waiting step reads only what the editor probe offers', () => {
   const editor = {selectedUid: 1, selectedJoint: -1, canUndo: false, canRedo: false, tick: 0, frame: {objects: [figure]},
     report: {keyframes: [{}], _styk: {layers: {order: ['layer-1']}, layerSheet: {tracks: {'layer-1': {keys: [{tick: 0}]}}}}}};
   const state = {tool: 'select', view: {scale: 1, x: 0, y: 0}, settings: {canvasZoomGesture: 'ctrl-scroll', canvasGrid: false, timelineMode: 'advanced'},
-    handles: true, playing: false, onion: true, home: false};
+    handles: true, playing: false, onion: true};
   const read = createTutorialProbe({editor, state, mode: () => 'animate', fitted: () => true, touch: () => false,
     shell: () => ({registry: {isVisible: id => id !== 'library'}}), timeline: () => ({pxPerTick: 18}), overlays: {top: () => null}});
   const reading = read();

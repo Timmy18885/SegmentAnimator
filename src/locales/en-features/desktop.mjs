@@ -160,7 +160,7 @@ export default Object.freeze({
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Workspace preferences must be a JSON object.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Workspace preferences exceed the {value} KB limit.",
   "desktop.preload.errors.aCallbackIsRequired": "A callback is required.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "UI scale must be 75–200 in steps of 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "UI scale must be 75–250 in steps of 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Native project capability limits must be positive.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Choose a .styk project filename. Pivot source files are saved through Export.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "This native project open is no longer active. Reopen the file to save to its original location.",

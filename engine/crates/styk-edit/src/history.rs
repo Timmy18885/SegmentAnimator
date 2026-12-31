@@ -498,6 +498,15 @@ impl Editor {
         self.batch = Some(Batch { commands, label: label.into(), revision: self.revision, before_selection, nested: 0 });
     }
 
+    /// Starts a grouped edit that takes in the newest entry, when it is `label` and nothing was edited since: the two undo as one.
+    pub(crate) fn begin_batch_from(&mut self, taken: &str, label: &str) -> Result<(), EditError> {
+        let follows = self.batch.is_none() && self.undo.last().is_some_and(|entry| entry.label == taken && entry.after_revision == self.revision);
+        let Some(entry) = follows.then(|| Arc::make_mut(&mut self.undo).pop()).flatten() else { return self.begin_batch(label) };
+        self.history_size -= entry.weight.bytes;
+        self.batch = Some(Batch { label: label.into(), revision: entry.before_revision, before_selection: entry.before_selection.clone(), nested: 0, commands: vec![entry] });
+        Ok(())
+    }
+
     /// Applies entries before their commands, last first (`_applyCommand(command, 'before')`).
     pub(crate) fn undo_entries(&mut self, entries: &[Entry]) -> Result<(), EditError> {
         for entry in entries.iter().rev() {

@@ -114,23 +114,23 @@ Drawing cels never become Build figures.
   Neither zoom nor stage resizing resamples ink.
 
 All shortcut bindings are configurable in the existing shortcut preferences.
-**A** creates a blank at the playhead inside a hold, or a next blank after
-its exposure at an existing key. It affects only the active drawing layer in
-both Simple and Advanced timelines, including the Animate workspace.
-**Shift+A** extends the exposure. There is no additional F5 extension
-command. **F7** inserts a blank key; Copy here has no extra default shortcut.
+**A** (or a double click on a free cell) makes one blank frame where the cell is free, or a next blank after the
+exposure at an existing key. It affects only the active drawing layer. **Shift+A** extends the exposure. There is no
+additional F5 extension command. **F7** inserts a blank key; Copy here has no extra default shortcut.
 The timeline toolbar offers Blank frame and Next copied drawing; the context
-menu offers Blank here and Copy here. Next actions insert one frame by default
+menu offers Blank here and Copy here. Next actions take the free frame that follows, or insert one
 and shift later keys on targeted layers. Copy here and Blank preserve later timing. Multi-layer commands validate
 all targets before publication. Unrelated layers keep their timing.
 
-Adding a blank or copied key beyond the last exposure extends that exposure up
-to the requested frame; only the requested new key changes its content. An
-explicit blank exposure stays blank when extended.
+A frame nobody made is **free**: the timeline shows an empty cell and the canvas nothing. Making a drawing on frame 10
+of a layer that ends on frame 3 takes frame 10 only; 4 to 9 stay free and the drawing on 3 does not stretch.
+Deleting (Delete, or Delete drawing in the menu) works from any frame of a drawing, the first of the layer included,
+and frees its frames without moving or stretching the others. In the document a run of free frames is an empty key
+with `interpolation: 'hold'` (`isGap`, `drawing-model.mjs`), where a blank frame made on purpose is an empty key with
+`'constant'`: every evaluation reads both as blank, so StykAnimate opens these files the same.
 
-Painting anywhere in a hold edits its owning cel. Painting a blank exposure
-creates a cel; its creation and first stroke undo together. Painting beyond a
-layer end requires an explicit key first. Erasing everything retains the key.
+Painting anywhere in a drawing's exposure edits its cel. Painting a blank exposure, or a free frame, there or past the
+layer's end, creates a cel; its creation and first stroke undo together. Erasing everything retains the key.
 Drawing rows carry a brush icon, DRAW badge and tinted exposure spans; wide
 exposures display small cel thumbnails. First-stroke previews use the same layer
 order as committed drawings and playback, including while other layers are hidden.

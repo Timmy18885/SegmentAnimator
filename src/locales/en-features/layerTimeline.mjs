@@ -36,6 +36,8 @@ export default Object.freeze({
   "layerTimeline.cutFrames": "Cut frames",
   "layerTimeline.pasteFrames": "Paste frames",
   "layerTimeline.deleteSelectedKeys": "Delete selected keys",
+  "layerTimeline.deleteDrawing": "Delete drawing",
+  "layerTimeline.deleteDrawings": "Delete drawings",
   "layerTimeline.removeFrames": "Remove frames",
   "layerTimeline.unlockLayers": "Unlock layers",
   "layerTimeline.noMatchingLayers": "No matching layers",

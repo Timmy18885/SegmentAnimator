@@ -2760,7 +2760,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Arbeitsbereichseinstellungen müssen ein JSON-Objekt sein.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Arbeitsbereichseinstellungen überschreiten die Grenze von {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Eine Rückruffunktion ist erforderlich.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Die Oberflächenskalierung muss zwischen 75 und 200 in Schritten von 5 liegen.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Die Oberflächenskalierung muss zwischen 75 und 250 in Schritten von 5 liegen.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Grenzen der nativen Projektfunktionen müssen positiv sein.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Wähle einen Dateinamen mit .styk für das Projekt. Pivot-Quelldateien werden über „Exportieren“ gespeichert.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Dieser native Projektöffnungsvorgang ist nicht mehr aktiv. Öffne die Datei erneut, um sie an ihrem ursprünglichen Speicherort zu speichern.",

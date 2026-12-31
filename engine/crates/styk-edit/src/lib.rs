@@ -1020,6 +1020,8 @@ impl Editor {
             "nextDrawing" => self.next_drawing(&arg(0), &arg(1)).map(Value::Bool),
             "extendDrawing" => self.extend_drawing(&arg(0), &arg(1)).map(Value::Bool),
             "drawingKey" => self.drawing_key(&arg(0), &arg(1), &arg(2)).map(Value::Bool),
+            "openDrawingFrame" => self.open_drawing_frame(&arg(0), &arg(1)).map(Value::Bool),
+            "clearDrawings" => self.clear_drawings(&arg(0), &arg(1), &arg(2)).map(Value::Bool),
             "autoKeyDrawing" => self.auto_key_drawing(&arg(0), &arg(1)).map(Value::Bool),
             "commitDrawingPixels" => self.commit_drawing_pixels(&arg(0), &arg(1), &arg(2)),
             "resampleDrawing" => self.resample_drawing(&arg(0), &arg(1)),

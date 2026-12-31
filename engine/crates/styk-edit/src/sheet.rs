@@ -392,7 +392,9 @@ impl Plan {
             let mut pad = Obj::new();
             pad.set("id", Value::str(&self.cell()));
             pad.set("tick", Value::Num(end));
-            pad.set("interpolation", Value::str("constant"));
+            // On a drawing layer the frames nobody drew are a gap (drawing_structure.rs).
+            let drawing = self.layers.path(&["byId", id, "drawing", "version"]).and_then(Value::as_f64) == Some(1.0);
+            pad.set("interpolation", Value::str(if drawing { "hold" } else { "constant" }));
             let mut value = Obj::new();
             value.set("frameId", Value::Null);
             pad.set("value", Value::object(value));

@@ -57,7 +57,7 @@ desktop/main.cjs	platform	-	stays	Electron shell and services
 desktop/preferences.cjs	platform	-	stays	Electron shell and services
 desktop/preload.cjs	platform	-	stays	Electron shell and services
 desktop/project-files.cjs	platform	-	stays	Electron shell and services
-desktop/project-library.cjs	platform	-	stays	Electron shell and services
+desktop/project-library.cjs	platform	-	removed	deleted with Home: the project list only it showed
 desktop/public-library.cjs	platform	-	stays	Electron shell and services
 desktop/recent-files.cjs	platform	-	stays	Electron shell and services
 desktop/recovery.cjs	platform	-	stays	Electron shell and services
@@ -293,9 +293,9 @@ src/gif-frames.mjs	engine	styk-export	js
 src/gif-quantize.mjs	engine	styk-export	js	
 src/gpu-startup.mjs	engine	styk-render	removed	deleted with the JavaScript renderer: the engine stage and playback draw and prepare every frame
 src/gpu-timing.mjs	engine	styk-render	removed	deleted with the JavaScript renderer: the engine stage and playback draw and prepare every frame
-src/home/home-model.mjs	ui	-	stays	
-src/home/home-view.mjs	ui	-	stays	
-src/home/home.mjs	ui	-	stays	
+src/home/home-model.mjs	ui	-	removed	deleted: SegmentAnimator has no Home
+src/home/home-view.mjs	ui	-	removed	deleted: SegmentAnimator has no Home
+src/home/home.mjs	ui	-	removed	deleted: SegmentAnimator has no Home
 src/hotkey-hints.mjs	ui	-	stays	
 src/hotkey-labels.mjs	ui	-	stays	
 src/hotkey-settings.mjs	ui	-	stays	
@@ -548,6 +548,7 @@ src/timeline-menu.mjs	ui	-	stays
 src/timeline-navigation.mjs	ui	-	stays	
 src/timeline-organization.mjs	ui	-	stays	
 src/timeline-rows.mjs	ui	-	stays	
+src/timeline-ruler-marks.mjs	ui	-	stays	
 src/timeline-size-controls.mjs	ui	-	stays	
 src/timeline.mjs	ui	-	removed	deleted: an alias of layer-timeline.mjs that only tests imported (83 bytes)
 src/topology-history.mjs	engine	styk-edit	removed	Deleted with the editor command bodies: the session records topology entries (styk-edit/src/topology.rs)

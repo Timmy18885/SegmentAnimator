@@ -1782,7 +1782,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "工作区偏好设置必须是 JSON 对象。",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "工作区偏好设置超过 {value} KB 限制。",
   "desktop.preload.errors.aCallbackIsRequired": "需提供回调函数。",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "界面缩放必须介于 75–200 之间，步长为 5。",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "界面缩放必须介于 75–250 之间，步长为 5。",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "原生项目的授权上限必须为正数。",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "请选择 .styk 项目文件名。Pivot 源文件需通过“导出”保存。",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "此原生项目的打开授权已失效。请重新打开文件，以保存到原位置。",

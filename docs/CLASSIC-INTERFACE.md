@@ -20,6 +20,10 @@ pointer interface, this file is right.
   fold. A pinned window stays in front and can't be moved or resized (`pinFloat`). A folded one is its panels' icons.
 - The panels' column takes the whole height, with Properties and Effects over the Library, and the timeline sits under
   the stage (`dock-workspaces.mjs`). A saved arrangement from before keeps its own.
+- 100% interface scale is what StykAnimate shows at 80% (`UI_SCALE_BASE`, `src/ui-scale.mjs`), except under touch.
+  Settings saved before are migrated to the same size on screen (`SETTINGS_REVISION`, `src/settings.mjs`).
+- There is no Home page: the app opens on the editor. Help > Tutorials lists the lessons, and File > Open recent the files.
+- The wheel zooms the canvas; Settings > Canvas has the other gesture.
 - Windows live inside the main window. Separate system windows are not built yet.
 
 ## Timeline
@@ -27,11 +31,16 @@ pointer interface, this file is right.
 - One mode. `timelineMode` always normalizes to `advanced`; the scene cards (`sheet-filmstrip.mjs`) remain only for
   documents and tests that use them directly.
 - The bar starts with its name, the frame, the time and the frame rate; Loop, Play and the playback range are in the
-  middle; the row height, the frame width, Fit, auto key, onion skin and Timeline ⋯ at the end. Everything else lives in the menus and keys: `,` and `.` step
+  middle; the size button, Fit, auto key, onion skin and Timeline ⋯ at the end. Everything else lives in the menus and keys: `,` and `.` step
   a frame, A adds a key.
-- `src/timeline-size-controls.mjs`: **Layer height** and **Frame width** are icons that open a slider, like a volume
-  button. The wheel over them works too, and a double-click resets. The height is the `timelineRowHeight` setting,
+- `src/timeline-size-controls.mjs`: one button opens two sliders side by side, **Layer height** and **Frame width**.
+  The wheel over a slider moves it and a double click resets it. The height is the `timelineRowHeight` setting,
   `ROW_RANGE` (24 to 84px, 40 by default).
+- **Playback range**: its button switches it on over the selected frames, or the whole animation, and off again. While
+  on, the ruler shows a tinted band between two blue brackets to drag (`src/timeline-ruler-marks.mjs`). A right click on
+  the button opens the exact frames.
+- Drawing layers show a frame nobody made as an empty cell ([DRAWING.md](DRAWING.md)): making or deleting one drawing never
+  stretches another.
 - `src/layer-thumbnails.mjs` draws the picture beside a layer's name: its front figure on the frame, or its drawing.
   One is drawn at a time, a moment after an edit, by the preview worker the Library uses.
 - Bars are square and tinted with the layer's colour, a muted slate until one is chosen, with that colour along their
@@ -45,10 +54,17 @@ pointer interface, this file is right.
 
 ## Onion skin
 
-- **Relative** is Before and After, set in the onion panel; nothing on the ruler moves it.
+- **Relative** is Before and After: two brackets on the ruler, red and green, dragged to show more or fewer frames
+  (`timeline-ruler-marks.mjs`), or the onion panel. They step aside while the animation plays.
 - **Fixed** frames stay whatever the playhead does. One click on a layer's fixed strip, or the ruler's right-click
   menu, fixes one frame; dragging never fixes more. They last for the session, are cleared with the document
   (`OnionController.fixed`) and reach the engine as `onionFixed` (`onion_skins.rs` `fixed`).
+
+## Build
+
+A click on a joint or on a limb's body selects the whole rigid part, as in Pivot: the moving segment and the static
+ones fixed to it (`rigidPart`, `src/pivot/structure.mjs`). Delete removes that part and what hung from its end joins
+the joint before it; Shift+Delete removes the branch below it too. Shift+click still picks single segments.
 
 ## Properties
 

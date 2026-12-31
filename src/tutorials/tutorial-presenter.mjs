@@ -17,7 +17,7 @@
  * The presenter draws what the engine (tutorial-engine.mjs) reports and owns
  * no tutorial state. ctx: {stageHead, targets, overlays, toasts, commands(),
  * app() → what a step's words depend on, onNext, onBack, onGo(index),
- * onLeave, onRestart, onHome, onStart(tutorial), document}.
+ * onLeave, onRestart, onStart(tutorial), document}.
  */
 import {localizedText, localizedAttribute, replaceLocalized, clearTranslation} from '../localization-bindings.mjs';
 import {t as interfaceText} from '../localization.mjs';
@@ -76,7 +76,6 @@ export function createTutorialPresenter(ctx) {
   localizedAttribute(backButton, 'aria-label', 'tutorials.back');
   localizedAttribute(backButton, 'data-tooltip', 'tutorials.back');
   const nextButton = button('ui-button tutorial-next', {variant: 'primary', labelKey: 'tutorials.next', onClick: () => ctx.onNext()});
-  const homeButton = button('ui-button tutorial-home', {variant: 'outline', labelKey: 'tutorials.backToHome', onClick: () => ctx.onHome()});
   const nextTutorial = button('ui-button tutorial-next-tutorial', {variant: 'primary', iconName: 'arrow-right'});
   const nextTutorialLabel = element('span', 'ui-label');
   nextTutorial.prepend(nextTutorialLabel);
@@ -84,7 +83,7 @@ export function createTutorialPresenter(ctx) {
   const leave = button('ui-icon-button tutorial-leave', {iconName: 'close', onClick: () => ctx.onLeave()});
   localizedAttribute(leave, 'aria-label', 'tutorials.leave');
   localizedAttribute(leave, 'data-tooltip', 'tutorials.leave');
-  strip.append(title, dots, say, backButton, showMe, nextButton, homeButton, nextTutorial, leave);
+  strip.append(title, dots, say, backButton, showMe, nextButton, nextTutorial, leave);
 
   // ---- The caption, the mark and Show me's pointer: fixed boxes above the editor, below menus and dialogs ----------
   const caption = element('p', 'tutorial-caption');
@@ -133,7 +132,6 @@ export function createTutorialPresenter(ctx) {
     nextButton.hidden = engine.finished;
     nextButton.dataset.variant = skips ? 'ghost' : 'primary';
     if (!nextButton.hidden) localizedText(nextButton.querySelector('.ui-label'), skips ? 'tutorials.skip' : engine.last ? 'tutorials.finish' : 'tutorials.next', {});
-    homeButton.hidden = !engine.finished;
     nextTutorial.hidden = !engine.finished || !finished?.next;
     if (!nextTutorial.hidden) localizedText(nextTutorialLabel, 'tutorials.nextTutorial', {title: {messageKey: finished.next.titleKey}});
     ctx.toasts?.announce?.(sayText.textContent);

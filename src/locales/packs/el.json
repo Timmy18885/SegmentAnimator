@@ -1873,7 +1873,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Οι προτιμήσεις του περιβάλλοντος εργασίας πρέπει να είναι αντικείμενο JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Οι προτιμήσεις του περιβάλλοντος εργασίας υπερβαίνουν το όριο των {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Απαιτείται συνάρτηση επανάκλησης.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Η κλίμακα του περιβάλλοντος χρήστη πρέπει να είναι από 75 έως 200, σε βήματα των 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Η κλίμακα του περιβάλλοντος χρήστη πρέπει να είναι από 75 έως 250, σε βήματα των 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Τα όρια δικαιωμάτων πρόσβασης σε εγγενή έργα πρέπει να είναι θετικά.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Επιλέξτε όνομα αρχείου έργου με επέκταση .styk. Τα αρχικά αρχεία Pivot αποθηκεύονται μέσω της Εξαγωγής.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Αυτό το άνοιγμα εγγενούς έργου δεν είναι πλέον ενεργό. Ανοίξτε ξανά το αρχείο για να το αποθηκεύσετε στην αρχική του θέση.",

@@ -1873,7 +1873,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Työtilan asetusten on oltava JSON-objekti.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Työtilan asetukset ylittävät {value} KB:n rajan.",
     "desktop.preload.errors.aCallbackIsRequired": "Takaisinkutsu on pakollinen.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Käyttöliittymän mittakaavan on oltava 75–200 viiden askelin.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Käyttöliittymän mittakaavan on oltava 75–250 viiden askelin.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Natiiviprojektin ominaisuusrajojen on oltava positiivisia.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Valitse .styk-projektitiedoston nimi. Pivot-lähdetiedostot tallennetaan Viennin kautta.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Tämä natiiviprojektin avaus ei ole enää aktiivinen. Avaa tiedosto uudelleen tallentaaksesi alkuperäiseen sijaintiin.",

@@ -4786,7 +4786,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Werkruimtevoorkeuren moeten een JSON-object zijn.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Werkruimtevoorkeuren overschrijden de limiet van {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Een callback is vereist.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "De interfaceschaal moet 75–200 zijn, in stappen van 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "De interfaceschaal moet 75–250 zijn, in stappen van 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Limieten voor native projectmogelijkheden moeten positief zijn.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Kies een .styk-projectbestandsnaam. Pivot-bronbestanden worden opgeslagen via Exporteren.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Deze native projectopening is niet meer actief. Open het bestand opnieuw om op de oorspronkelijke locatie op te slaan.",

@@ -172,7 +172,6 @@ try {
   await done(page, 'palette');
   await page.keyboard.press('Escape');
   await at(page, 'layout'); await next(page);
-  await at(page, 'home'); await next(page);
   await finished(page, 'panels');
   assert.equal(await page.locator('.tutorial-next-tutorial').isVisible(), false, 'nothing is left to offer');
   checks.push('Panels and commands: the Library and Properties tabs and the command search are each detected.');

@@ -1908,7 +1908,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Preferencje przestrzeni roboczej muszą być obiektem JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Preferencje przestrzeni roboczej przekraczają limit {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Wymagana jest funkcja zwrotna.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Skala interfejsu musi wynosić 75–200 w krokach co 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Skala interfejsu musi wynosić 75–250 w krokach co 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Limity możliwości projektu natywnego muszą być dodatnie.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Wybierz nazwę pliku projektu .styk. Pliki źródłowe Pivot zapisuje się przez Eksport.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "To otwarcie projektu natywnego nie jest już aktywne. Otwórz ponownie plik, aby zapisać go w pierwotnym miejscu.",

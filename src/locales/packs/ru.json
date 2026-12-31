@@ -1917,7 +1917,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Настройки рабочего пространства должны быть объектом JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Настройки рабочего пространства превышают ограничение {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Требуется функция обратного вызова.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Масштаб интерфейса должен быть от 75 до 200 с шагом 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Масштаб интерфейса должен быть от 75 до 250 с шагом 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Лимиты доступа к файлам проектов должны быть положительными.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Выберите имя файла проекта .styk. Исходные файлы Pivot сохраняются через экспорт.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Операция открытия собственного проекта больше не активна. Снова откройте файл, чтобы сохранить его в исходном месте.",

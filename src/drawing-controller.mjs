@@ -186,7 +186,9 @@ export class DrawingController {
    * fill is as frequent as a stroke. */
   pixelOperation(label,operation,{selection=false,labelKey,quiet=false}={}){
     if(this.operation)return this.operation.done.then(()=>this.pixelOperation(label,operation,{selection,labelKey,quiet}));
-    const owner=this.owner,revision=this.editor.revision,op={owner,selection,abort:new AbortController()};
+    const owner=this.owner,op={owner,selection,abort:new AbortController()};let revision=this.editor.revision;
+    /** The operation's own first edit (a free frame opened) is no reason to stop it. */
+    op.rebase=()=>{revision=this.editor.revision;};
     op.check=()=>{if(op.abort.signal.aborted||owner!==this.owner||revision!==this.editor.revision)throw messageError(new DOMException('', 'AbortError'), "errors.drawingController.drawingOperationSuperseded", {});};
     op.reserve=(surface,requested=TRANSFORM_BYTES,headroom=0)=>{op.check();op.copiedBytes=0;owner.hold(op,0);owner.reserve(0,surface);const s=owner.stats;op.maxBytes=Math.min(requested,Math.max(0,owner.hardBudget-s.bytes-s.historyBytes-s.deferredBytes-s.workingBytes-headroom));owner.hold(op,op.maxBytes,surface);};
     op.received=tiles=>owner.hold(op,tiles.reduce((n,t)=>n+(t.pixels?.byteLength??0)+(t.before?.byteLength??0)+(t.after?.byteLength??0)+(t.remaining?.byteLength??0),0));
@@ -473,8 +475,9 @@ export class DrawingController {
     if(event.altKey&&this.sampleColor&&(['brush','fill'].includes(this.tool)||this.lassoFills)){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'pick'};this.pickColor(event);return;}
     if((event.ctrlKey||event.metaKey)&&['brush','eraser'].includes(this.tool)){this.overlay.setPointerCapture(event.pointerId);this.gesture={id:event.pointerId,kind:'resize',start:pointerSample(event),size:this.settings.size};return;}
     this._viewRect=null;this.beforeEdit();this.ensurePaintLayer();if(['brush','eraser','fill','shape'].includes(this.tool)||this.lassoFills)this.editor.autoKeyDrawing();this.viewport.focus({preventScroll:true});if(!event.released)this.overlay.setPointerCapture(event.pointerId);
+    // What paints takes a free frame; what only picks pixels leaves it free.
+    let target=this.editor.prepareDrawingCel({pixelsPerUnit:this.settings.resolution,world:this.point(event),open:!['eraser','lasso','transform'].includes(this.tool)}),surface;
     const sequence=++this.sequence,revision=this.editor.revision,owner=this.owner;
-    let target=this.editor.prepareDrawingCel({pixelsPerUnit:this.settings.resolution,world:this.point(event)}),surface;
     const pending=this.loading={id:event.pointerId,sequence,released:event.released??false,samples:event.samples??[],event:pointerSample(event)};
     this.onRender(); // Pause speculative work while the pointer waits for pixels.
     const current=()=>{
@@ -1039,7 +1042,7 @@ export class DrawingController {
     if(action==='paste-pixels')return this.pixelOperation({messageKey:'drawingController.pastingPixels'},op=>this.getClipboard().paste('drawing-pixels',async()=>{
       const clip=e._drawingPixelClipboard;if(!clip)throw messageError(new Error(''), "errors.drawingController.copySelectedPixelsFirst", {});validatePixelClipboard(clip);this.cancelSelection();if(clip.version===2&&!clip.tiles.length)return false;
       const owner=op.owner;
-      let target=e.prepareDrawingCel({pixelsPerUnit:this.settings.resolution,world:clip.world}),surface;
+      let target=e.prepareDrawingCel({pixelsPerUnit:this.settings.resolution,world:clip.world}),surface;op.rebase();
       try{
         surface=await owner.surface(target.figure);op.check();surface.pinned=true;op.reserve(surface,owner.hardBudget,owner.scratchBudget);
         const d=drawingMetadata(target.figure);
