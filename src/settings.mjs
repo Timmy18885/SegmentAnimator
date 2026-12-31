@@ -16,12 +16,13 @@ import { normalizeSectionMemory } from './inspector-kit.mjs';
 import {normalizeExportPreferences} from './export-request.mjs';
 
 import { ROW, ROW_RANGE } from './timeline-rows.mjs';
+import { normalizeOnionLevels, onionLevels } from './onion-plan.mjs';
 import { normalizeFingerDraw, normalizeTouchSetting } from './touch/touch-mode.mjs';
 
 export const EDITOR_SETTINGS_KEY = "stykanimate.editor.settings.v1";
 /** Which defaults saved settings were written under: 2 = the wheel zooms, the onion skins after are green and a 100% interface is what 80% was;
  * 3 = the interface's percentage is relative to the screen, so there is no automatic scale any more. */
-export const SETTINGS_REVISION = 3;
+export const SETTINGS_REVISION = 4;
 export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   revision: SETTINGS_REVISION,
   locale: "en",
@@ -35,6 +36,12 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   hotkeys: DEFAULT_HOTKEYS,
   timelineMode: "advanced",
   timelineRowHeight: ROW,
+  // How the timeline and the interface look (Settings > Interface): the shape of the playback range's ends, how much the
+  // frames between two poses stand out, where a layer's colour goes and the size of the icons.
+  timelineBracket: 'bracket',
+  timelineTween: 'medium',
+  timelineTint: 'mark',
+  iconSize: 'compact',
   libraryView: "list",
   replaceKeyframesOnDrop: true,
   showHandles: true,
@@ -73,23 +80,23 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   useBuilderCanvasColor: false,
   builderOutlinerWidth: 236,
   handleSize: 5,
-  onionCount: 0,
-  onionAhead: true,
-  onionJoined: true,
-  onionOpacity: 0.14,
-  onionBefore: 2,
-  onionRangeBefore: null,
-  onionRangeAfter: null,
-  onionAfter: 1,
-  onionStep: 1,
-  onionFade: true,
+  // The onion skins (onion-plan.mjs): the pinned frames, and the ones around the playhead ('off', 'frames' or 'changes').
+  onionFixed: true,
+  onionRelative: 'frames',
+  onionBeforeLevels: Object.freeze(onionLevels(2)),
+  onionAfterLevels: Object.freeze(onionLevels(2)),
+  onionLink: true,
+  onionFixedOpacity: 0.4,
+  onionBeforeColor: '#c65345',
+  onionAfterColor: '#3f9565',
+  onionFixedColor: '#8a74bd',
   onionTint: true,
-  onionBeforeColor: '#e76b70',
-  onionAfterColor: '#43b57a',
   onionScope: 'all',
-  onionMode: 'keyframes',
+  onionJoined: true,
   onionCamera: false,
   onionShowOnTop: false,
+  onionOnRuler: true,
+  onionWrap: false,
   autoKey: false,
   loopPlayback: true,
   fitViewOnPlayback: true,
@@ -119,6 +126,13 @@ export function normalizeEditorSettings(value = {}) {
   }
   // The automatic scale was a percentage of its own for each screen; now 100% is already the screen's.
   if (value?.uiScaleMode === 'auto' && !(value.revision >= 3)) value = {...value, uiScale: 100};
+  // Rows were 40px tall by default before the compact timeline, and the onion skins' colours were stronger.
+  if (value && !(value.revision >= 4)) {
+    value = {...value};
+    if (value.timelineRowHeight === 40) delete value.timelineRowHeight;
+    if (value.onionBeforeColor?.toLowerCase?.() === '#e76b70') delete value.onionBeforeColor;
+    if (value.onionAfterColor?.toLowerCase?.() === '#43b57a') delete value.onionAfterColor;
+  }
   result.locale = normalizeLocale(value?.locale);
   result.theme = normalizeTheme(value?.theme);
   result.uiScale = normalizeUIScale(value?.uiScale);
@@ -155,9 +169,11 @@ export function normalizeEditorSettings(value = {}) {
     "builderSmartSnapping",
     "builderHighlightSegment",
     "useBuilderCanvasColor",
-    "onionAhead",
+    "onionFixed",
+    "onionLink",
+    "onionOnRuler",
+    "onionWrap",
     "onionJoined",
-    "onionFade",
     "onionTint",
     "onionCamera",
     "onionShowOnTop",
@@ -173,11 +189,7 @@ export function normalizeEditorSettings(value = {}) {
     ["canvasGuideX", 0, 1], ["canvasGuideY", 0, 1],
     ["handleSize", 3, 10],
     ["timelineRowHeight", ROW_RANGE.min, ROW_RANGE.max],
-    ["onionCount", 0, 9],
-    ["onionOpacity", 0, 1],
-    ["onionBefore", 0, Number.MAX_SAFE_INTEGER],
-    ["onionAfter", 0, Number.MAX_SAFE_INTEGER],
-    ["onionStep", 1, 20],
+    ["onionFixedOpacity", 0.05, 1],
     ["autosaveSeconds", 0, 300],
     ["builderOutlinerWidth", 160, 520],
     ["motionPathRange", 0, 4000],
@@ -185,19 +197,19 @@ export function normalizeEditorSettings(value = {}) {
   ])
     if (Number.isFinite(value?.[key]))
       result[key] = Math.max(min, Math.min(max, value[key]));
-  for(const key of ['onionRangeBefore','onionRangeAfter'])
-    if(Number.isFinite(value?.[key]))result[key]=Math.max(0,Math.min(10000000,Math.round(value[key])));
-  result.onionCount = Math.round(result.onionCount);
+  for (const key of ['onionBeforeLevels', 'onionAfterLevels'])
+    result[key] = Object.freeze(normalizeOnionLevels(value?.[key]) ?? [...DEFAULT_EDITOR_SETTINGS[key]]);
+  for (const [key, choices] of [['onionRelative', ['off', 'frames', 'changes']], ['timelineBracket', ['bracket', 'grip', 'flag']],
+    ['timelineTween', ['soft', 'medium', 'strong']], ['timelineTint', ['mark', 'all']], ['iconSize', ['compact', 'large']]])
+    if (choices.includes(value?.[key])) result[key] = value[key];
   result.timelineRowHeight = Math.round(result.timelineRowHeight);
   result.motionPathRange = Math.round(result.motionPathRange);
   result.motionPathFalloffRadius = Math.round(result.motionPathFalloffRadius);
-  for (const key of ['onionBefore','onionAfter','onionStep']) result[key] = Math.round(result[key]);
-  for (const key of ['onionBeforeColor','onionAfterColor'])
+  for (const key of ['onionBeforeColor','onionAfterColor','onionFixedColor'])
     if (typeof value?.[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key])) result[key] = value[key].toLowerCase();
   if (['selected','tips'].includes(value?.motionPathJoints)) result.motionPathJoints = value.motionPathJoints;
   if (['smooth','linear','sharp','flat'].includes(value?.motionPathFalloffShape)) result.motionPathFalloffShape = value.motionPathFalloffShape;
   if (['all','selected'].includes(value?.onionScope)) result.onionScope = value.onionScope;
-  if (['keyframes','frames'].includes(value?.onionMode)) result.onionMode = value.onionMode;
   result.inspectorSections = normalizeSectionMemory(value?.inspectorSections);
   if (value?.exportPreferences && typeof value.exportPreferences === 'object') result.exportPreferences = normalizeExportPreferences(value.exportPreferences);
   if (['grid', 'list'].includes(value?.libraryView)) result.libraryView = value.libraryView;
@@ -380,7 +392,6 @@ export class EditorSettings {
           : input.type === "number" || input.type === "range"
             ? Number(input.value)
             : input.value;
-      if (input.dataset.setting === "onionOpacity") value /= 100;
       // A language is chosen once its messages are in.
       if (input.dataset.setting === "locale") {
         try { await loadLocale(value); } catch (error) { this.showError(error); return; }
@@ -586,7 +597,14 @@ export class EditorSettings {
       const touch = this.group(say("settings.touch"),
         this.select(say("settings.touchInterface"), 'touchInterface', [messageTuple(['auto', say("settings.touchAuto")], {1: {key: "settings.touchAuto", params: {}}}), messageTuple(['on', say("settings.touchOn")], {1: {key: "settings.touchOn", params: {}}}), messageTuple(['off', say("settings.touchOff")], {1: {key: "settings.touchOff", params: {}}})], say("settings.touchInterfaceNote"))
         + this.select(say("settings.fingerDraw"), 'fingerDraw', [messageTuple(['auto', say("settings.fingerDrawAuto")], {1: {key: "settings.fingerDrawAuto", params: {}}}), messageTuple(['always', say("settings.fingerDrawAlways")], {1: {key: "settings.fingerDrawAlways", params: {}}}), messageTuple(['never', say("settings.fingerDrawNever")], {1: {key: "settings.fingerDrawNever", params: {}}})], say("settings.fingerDrawNote")));
-      return this.group(this.t("settings.appearance"), themes + language + coverage + this.scaleControl())
+      const options = (prefix, ids) => ids.map(id => messageTuple([id, say(`${prefix}.${id}`)], {1: {key: `${prefix}.${id}`, params: {}}}));
+      const timeline = this.group(say("settings.timelineLook"),
+        this.select(say("settings.timelineBracket"), 'timelineBracket', options('settings.timelineBracket', ['bracket', 'grip', 'flag']), say("settings.timelineBracketNote"))
+        + this.select(say("settings.timelineTween"), 'timelineTween', options('settings.timelineTween', ['soft', 'medium', 'strong']), say("settings.timelineTweenNote"))
+        + this.select(say("settings.timelineTint"), 'timelineTint', options('settings.timelineTint', ['mark', 'all'])));
+      const icons = this.select(say("settings.iconSize"), 'iconSize', options('settings.iconSize', ['compact', 'large']));
+      return this.group(this.t("settings.appearance"), themes + icons + language + coverage + this.scaleControl())
+        + timeline
         + touch
         + workspace;
     }
@@ -619,7 +637,7 @@ export class EditorSettings {
       const presets = [0, 2.5, 5, 10, 30, 60];
       const autosave = [messageTuple([0, say("settings.autosaveOff")], {1: {key: "settings.autosaveOff", params: {}}}), ...presets.slice(1, -1).map(seconds => messageTuple([seconds, say("settings.seconds", {count: seconds})], {1: {key: "settings.seconds", params: {count: seconds}}})), messageTuple([60, say("settings.minute")], {1: {key: "settings.minute", params: {}}}),
         ...(presets.includes(value.autosaveSeconds) ? [] : [messageTuple([value.autosaveSeconds, say("settings.seconds", {count: value.autosaveSeconds})], {1: {key: "settings.seconds", params: {count: value.autosaveSeconds}}})])];
-      return this.group(say("settings.keyframes"), this.checkbox(say("settings.replaceOnDrop"), 'replaceKeyframesOnDrop', say("settings.replaceOnDropNote")))
+      return this.group(say("settings.keyframes"), this.checkbox(say("settings.autoKey"), 'autoKey', say("settings.autoKeyNote")) + this.checkbox(say("settings.replaceOnDrop"), 'replaceKeyframesOnDrop', say("settings.replaceOnDropNote")))
         + this.group(say("settings.playback"),
           this.select(say("settings.playbackQuality"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: option.labelKey}})), say("settings.playbackQualityNote"))
           + this.checkbox(say("settings.loop"), 'loopPlayback')

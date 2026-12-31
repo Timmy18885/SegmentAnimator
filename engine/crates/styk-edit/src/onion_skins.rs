@@ -3,7 +3,8 @@
 //!
 //! Which poses is the editor's settings applied to the document: the frames either side of the playhead (a pose of the
 //! timeline's rows, or every tick), or on a layer sheet the neighbouring keys of each layer by itself; and the frames the
-//! user fixed (`onionFixed`), which stay whatever the playhead does. Each is the document
+//! user fixed (`onionFixed`), which stay whatever the playhead does; or, in a request that carries `onionPlan`, exactly the
+//! ones the interface lists (src/onion-plan.mjs), each with its own opacity, side and layer. Each is the document
 //! evaluated at its tick, so a ghost shows the committed pose, never the draft of a gesture in progress. Which figures of it
 //! are drawn is the scope (the selected ones, which the request names, with the figures joined to them), the figures the interface hides and the layers
 //! that are hidden, or of another kind than the layer the ghost samples. Opacity and tint are the settings'.
@@ -62,12 +63,15 @@ pub(crate) struct Settings {
     range_after: Option<f64>,
     /// The ticks of the fixed frames (`onionFixed`).
     fixed: Vec<f64>,
+    /// The skins the interface planned itself (`onionPlan`): no other is made then.
+    plan: Option<Vec<Candidate>>,
     selected_only: bool,
     joined: bool,
     opacity: f64,
     fade: bool,
     before_color: Option<[u8; 3]>,
     after_color: Option<[u8; 3]>,
+    fixed_color: Option<[u8; 3]>,
     on_top: bool,
     hidden: HashSet<u32>,
     /// The figures selected (the interface's selection), for the scope of the selected ones.
@@ -86,10 +90,12 @@ impl Settings {
         let flag = |key: &str| request.get(key).is_some_and(Value::truthy);
         let tint = flag("onionTint");
         let colored = |key: &str| if tint { color(request.get(key).and_then(Value::as_str)) } else { None };
+        let plan = request.get("onionPlan").and_then(Value::elements).map(|skins| skins.iter().filter_map(|skin| Candidate::planned(&skin)).collect::<Vec<_>>());
         Ok(Settings {
-            frames: request.get("onionMode").and_then(Value::as_str) == Some("frames"),
-            before: count("onionBefore").ok_or_else(|| EditError::Invalid("the onion skins need their counts".into()))?,
-            after: count("onionAfter").ok_or_else(|| EditError::Invalid("the onion skins need their counts".into()))?,
+            frames: plan.is_none() && request.get("onionMode").and_then(Value::as_str) == Some("frames"),
+            before: count("onionBefore").or(plan.as_ref().map(|_| 0.0)).ok_or_else(|| EditError::Invalid("the onion skins need their counts".into()))?,
+            after: count("onionAfter").or(plan.as_ref().map(|_| 0.0)).ok_or_else(|| EditError::Invalid("the onion skins need their counts".into()))?,
+            plan,
             step: count("onionStep").unwrap_or(1.0).max(1.0),
             range_before: num(request, "onionRangeBefore").filter(|value| !value.is_nan()),
             range_after: num(request, "onionRangeAfter").filter(|value| !value.is_nan()),
@@ -100,6 +106,7 @@ impl Settings {
             fade: flag("onionFade"),
             before_color: colored("onionBeforeColor"),
             after_color: colored("onionAfterColor"),
+            fixed_color: colored("onionFixedColor"),
             on_top: flag("onionShowOnTop"),
             hidden: request.get("hidden").and_then(Value::numbers).unwrap_or_default().into_iter().map(|uid| uid as u32).collect(),
             selected: request.get("selected").and_then(Value::numbers).unwrap_or_default().into_iter().map(|uid| uid as u32).collect(),
@@ -109,6 +116,7 @@ impl Settings {
 
 /// A frame to draw as a ghost: its tick, how far from the playhead it is (in samples), on which side and, for the neighbours
 /// of one layer, which layer.
+#[derive(Clone)]
 pub(crate) struct Candidate {
     pub(crate) tick: f64,
     pub(crate) distance: f64,
@@ -116,6 +124,25 @@ pub(crate) struct Candidate {
     pub(crate) layer: Option<String>,
     /// A fixed frame: every layer of it is drawn, the drawing ones included.
     pub(crate) fixed: bool,
+    /// Its own opacity, when the interface planned it.
+    pub(crate) opacity: Option<f64>,
+}
+
+impl Candidate {
+    /// One entry of `onionPlan`: `{tick, distance, side, opacity, layer}`; `side` is -1 before the playhead, 1 after it and 0 for a
+    /// fixed frame, and without a `layer` every layer of the frame is drawn.
+    fn planned(skin: &Value) -> Option<Candidate> {
+        let layer = skin.get("layer").and_then(Value::as_str).map(str::to_string);
+        let number = |key: &str| num(skin, key).filter(|value| value.is_finite());
+        Some(Candidate {
+            tick: number("tick").filter(|tick| *tick >= 0.0)?.floor(),
+            distance: number("distance").unwrap_or(1.0),
+            direction: number("side").map_or(0, |side| side.signum() as i32 * i32::from(side != 0.0)),
+            fixed: layer.is_none(),
+            layer,
+            opacity: Some(number("opacity")?.clamp(0.0, 1.0)),
+        })
+    }
 }
 
 /// `sheetKeyAt(track, tick)`'s index: the last key at or before `tick`, -1 before the first.
@@ -189,7 +216,7 @@ impl Editor {
                         continue;
                     }
                     distance += 1.0;
-                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false });
+                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false, opacity: None });
                 }
             }
         }
@@ -228,7 +255,7 @@ impl Editor {
                         continue;
                     }
                     distance += 1.0;
-                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false });
+                    out.push(Candidate { tick: at, distance, direction, layer: Some(id.clone()), fixed: false, opacity: None });
                 }
             }
         }
@@ -274,7 +301,7 @@ impl Editor {
                 if settings.frames && (tick < 0.0 || tick >= total) {
                     continue;
                 }
-                out.push(Candidate { tick, distance, direction, layer: None, fixed: false });
+                out.push(Candidate { tick, distance, direction, layer: None, fixed: false, opacity: None });
             }
             distance -= 1.0;
         }
@@ -286,7 +313,7 @@ impl Editor {
         let mut ticks: Vec<f64> = settings.fixed.iter().copied().filter(|tick| *tick < total && *tick != self.tick.floor()).collect();
         ticks.sort_by(f64::total_cmp);
         ticks.dedup();
-        ticks.into_iter().map(|tick| Candidate { tick, distance: 1.0, direction: if tick < self.tick { -1 } else { 1 }, layer: None, fixed: true }).collect()
+        ticks.into_iter().map(|tick| Candidate { tick, distance: 1.0, direction: if tick < self.tick { -1 } else { 1 }, layer: None, fixed: true, opacity: None }).collect()
     }
 
     /// The pose of the document at `tick`, from the ones already evaluated.
@@ -336,13 +363,18 @@ impl Editor {
         let timeline = rows(&self.report);
         let total = total_ticks(&timeline);
         let sheet = self.report.path(&["_styk", "layerSheet"]).is_some();
-        if !sheet && !settings.frames && self.report.path(&["_styk", "animation", "channels"]).and_then(Value::array_len).unwrap_or(0) > 0 {
+        if settings.plan.is_none() && !sheet && !settings.frames && self.report.path(&["_styk", "animation", "channels"]).and_then(Value::array_len).unwrap_or(0) > 0 {
             return Err(EditError::Unported("onion skins of property channels without a layer timeline".into()));
         }
-        let independent = sheet && !settings.frames;
-        let mut candidates = if independent { self.layer_candidates(&settings) } else { self.row_candidates(&settings, &timeline, total) };
-        candidates.extend(self.drawing_candidates(&settings));
-        candidates.extend(self.fixed_candidates(&settings, total));
+        let mut candidates = if let Some(plan) = &settings.plan {
+            plan.iter().filter(|skin| skin.tick < total && skin.tick != self.tick.floor()).cloned().collect()
+        } else {
+            let independent = sheet && !settings.frames;
+            let mut candidates = if independent { self.layer_candidates(&settings) } else { self.row_candidates(&settings, &timeline, total) };
+            candidates.extend(self.drawing_candidates(&settings));
+            candidates.extend(self.fixed_candidates(&settings, total));
+            candidates
+        };
         // Far to near; the farthest are dropped past the limit.
         candidates.sort_by(|a, b| b.distance.total_cmp(&a.distance));
         if candidates.len() > MAX_GHOSTS {
@@ -400,8 +432,12 @@ impl Editor {
             ghosts.push(Ghost {
                 tick: candidate.tick,
                 record,
-                opacity: settings.opacity * if settings.fade { 1.0 / candidate.distance } else { 1.0 },
-                tint: if candidate.direction < 0 { settings.before_color } else { settings.after_color },
+                opacity: candidate.opacity.unwrap_or(settings.opacity * if settings.fade { 1.0 / candidate.distance } else { 1.0 }),
+                tint: match candidate.direction {
+                    0 => settings.fixed_color,
+                    side if side < 0 => settings.before_color,
+                    _ => settings.after_color,
+                },
                 show_on_top: settings.on_top,
                 hidden,
             });

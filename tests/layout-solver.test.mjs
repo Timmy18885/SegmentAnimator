@@ -5,7 +5,7 @@
  * Expected geometry is the classic window's: panels edge to edge with a 1px
  * seam, a 38px band (36 under 801px tall), 32px headers, the vertical insets 16
  * and 8, the panels' column at full height, and a default timeline of Camera and
- * Scene pinned at 26px plus 5½, 4 or 3 content slots.
+ * Scene pinned at 21px plus 5½, 4 or 3 content slots.
  * Ports the constraint cases of tests/studio-layout.test.mjs and
  * tests/workspace-layout.test.mjs.
  */
@@ -46,15 +46,15 @@ const SWEEP_HEIGHTS = [340, 370, 400, 440, 441, 450, 453, 480, 485, 500, 520, 54
 test('the reference geometry: tiers, timeline, #viewport and artboard zoom', () => {
   // [window, workspace, tiers, timeline, #viewport, zoom].
   const table = [
-    ['1440x900', 'animate', 'wide/tall', 340, '1119x489', 85],
-    ['1280x720', 'animate', 'regular/tall', 280, '983x371', 66],
-    ['1152x720', 'animate', 'narrow/tall', 280, '895x371', 66],
-    ['1100x700', 'animate', 'narrow/tall', 280, '843x351', 62],
-    ['1024x700', 'animate', 'narrow/tall', 280, '767x351', 62],
-    ['960x600', 'animate', 'narrow/short', 246, '703x285', 50],
-    ['900x700', 'animate', 'narrow/tall', 280, '643x351', 61],
-    ['800x600', 'animate', 'compact/short', 246, '800x285', 50],
-    ['700x600', 'animate', 'compact/short', 246, '700x285', 50],
+    ['1440x900', 'animate', 'wide/tall', 338, '1119x491', 85],
+    ['1280x720', 'animate', 'regular/tall', 286, '983x365', 65],
+    ['1152x720', 'animate', 'narrow/tall', 286, '895x365', 65],
+    ['1100x700', 'animate', 'narrow/tall', 286, '843x345', 61],
+    ['1024x700', 'animate', 'narrow/tall', 286, '767x345', 61],
+    ['960x600', 'animate', 'narrow/short', 247, '703x284', 50],
+    ['900x700', 'animate', 'narrow/tall', 286, '643x345', 61],
+    ['800x600', 'animate', 'compact/short', 247, '800x284', 50],
+    ['700x600', 'animate', 'compact/short', 247, '700x284', 50],
     ['1920x520', 'animate', 'wide/low', 32, '1599x419', 75],
     ['960x520', 'animate', 'narrow/low', 32, '703x419', 67],
     ['911x485', 'animate', 'narrow/low', 32, '654x384', 62],
@@ -64,9 +64,9 @@ test('the reference geometry: tiers, timeline, #viewport and artboard zoom', () 
     ['640x480', 'animate', 'minimal/low', 32, '640x379', 61],
     ['601x441', 'animate', 'minimal/low', 32, '601x340', 57],
     ['500x340', 'animate', 'minimal/low', 32, '500x239', 41],
-    ['1440x900', 'draw', 'wide/tall', 340, '1119x489', 85],
+    ['1440x900', 'draw', 'wide/tall', 338, '1119x491', 85],
     // Build starts with Structure folded to its strip.
-    ['1440x900', 'rig', 'wide/tall', 0, '1086x830', 105],
+    ['1440x900', 'rig', 'wide/tall', 0, '1086x830', 106],
     ['1024x700', 'rig', 'narrow/tall', 0, '734x632', 70],
     ['962x700', 'rig', 'narrow/tall', 0, '672x632', 64],
     ['900x700', 'rig', 'narrow/tall', 0, '610x632', 57],
@@ -100,7 +100,7 @@ test('width and height tiers each come from their own dimension', () => {
   assert.deepEqual([short.tier, short.height, short.regions.right.state, short.regions.bottom.state], ['wide', 'low', 'docked', 'strip']);
   const narrow = solve(800, 1080);
   assert.deepEqual([narrow.tier, narrow.height, narrow.regions.right.state, narrow.regions.bottom.state], ['compact', 'tall', 'sheet', 'docked']);
-  assert.equal(narrow.regions.bottom.size, 340);
+  assert.equal(narrow.regions.bottom.size, 338);
   // From 801px everything stays docked, as today's app keeps it (revision 4.1).
   const docked = solve(801, 700);
   assert.deepEqual([docked.tier, docked.regions.right.state, docked.regions.right.size], ['narrow', 'docked', 256]);
@@ -152,8 +152,8 @@ test('short windows keep the inspector at wide to narrow width and fold the time
 });
 
 test('heights between 569 and 640 show the short timeline before folding it', () => {
-  // 600–640: four 34px content rows under a 26px ruler (246px); 569–599: three (212px).
-  for (const [height, size, content] of [[569, 212, 3], [580, 212, 3], [599, 212, 3], [600, 246, 4], [620, 246, 4], [640, 246, 4]]) {
+  // 600–640: five 26px content rows under a 43px ruler (247px); 569–599: three and a half (208px).
+  for (const [height, size, content] of [[569, 208, 3.5], [580, 208, 3.5], [599, 208, 3.5], [600, 247, 5], [620, 247, 5], [640, 247, 5]]) {
     for (const width of [601, 800, 1100, 1440]) {
       const solution = solve(width, height);
       assert.equal(solution.regions.bottom.state, 'docked');
@@ -165,7 +165,7 @@ test('heights between 569 and 640 show the short timeline before folding it', ()
   // A tall timeline the user stored is the short timeline here, not left to starve the stage.
   const tall = setSharedSize(DEFAULT, 'bottom', 420, {now: NOW});
   const squeezed = solve(1440, 600, {layout: tall});
-  assert.equal(squeezed.regions.bottom.size, 246);
+  assert.equal(squeezed.regions.bottom.size, 247);
   assert.equal(squeezed.regions.bottom.reason, 'tier');
   assert.ok(zoom(squeezed) >= 45);
   // At 568 and below the body opens as a sheet from the header.
@@ -307,7 +307,7 @@ test('Build folds Structure by default; opened, it stays docked, narrowing to 20
   // Build + timeline spans Structure (once opened), the stage and the inspector.
   const withTimeline = solve(1440, 900, {mode: 'rig', layout: arranged('rig', arrangement => ({panels: movePanel(arrangement, 'structure', 'left', {mode: 'rig'}).panels}),
     applyPreset(DEFAULT, 'rig', 'build-timeline', {now: NOW}))});
-  assert.equal(withTimeline.regions.bottom.size, 340);
+  assert.equal(withTimeline.regions.bottom.size, 338);
   assert.equal(withTimeline.regions.bottom.rect.x, withTimeline.regions.left.rect.x);
   assert.equal(withTimeline.regions.bottom.rect.x + withTimeline.regions.bottom.rect.width, withTimeline.regions.right.rect.x + withTimeline.regions.right.rect.width);
 });
@@ -364,18 +364,18 @@ test('floating panels stay inside #viewport, never over the band, the stage head
 });
 
 test('the default timeline height depends on the window only', () => {
-  // Camera and Scene pinned at 26px, then 5½ content slots above 800px, 4 from 600px, 3 below.
-  assert.equal(timelineDefaultHeight(900), 340);
-  assert.equal(timelineDefaultHeight(801), 340);
-  assert.equal(timelineDefaultHeight(800), 280);
-  assert.equal(timelineDefaultHeight(720), 280);
-  assert.equal(timelineDefaultHeight(641), 280);
-  assert.equal(timelineDefaultHeight(640), 246, 'the short tier: a 26px ruler and 34px rows');
-  assert.equal(timelineDefaultHeight(600), 246);
-  assert.equal(timelineDefaultHeight(599), 212);
-  assert.equal(timelineDefaultHeight(569), 212);
+  // Camera and Scene pinned at 21px, then 8½ content slots above 800px, 6½ above 640px, 5 from 600px, 3½ below.
+  assert.equal(timelineDefaultHeight(900), 338);
+  assert.equal(timelineDefaultHeight(801), 338);
+  assert.equal(timelineDefaultHeight(800), 286);
+  assert.equal(timelineDefaultHeight(720), 286);
+  assert.equal(timelineDefaultHeight(641), 286);
+  assert.equal(timelineDefaultHeight(640), 247, 'the short tier: fewer rows');
+  assert.equal(timelineDefaultHeight(600), 247);
+  assert.equal(timelineDefaultHeight(599), 208);
+  assert.equal(timelineDefaultHeight(569), 208);
   assert.equal(timelineDefaultHeight(568), 32);
-  assert.equal(timelineDefaultHeight(2160), 340, '5½ content slots at most');
+  assert.equal(timelineDefaultHeight(2160), 338, '8½ content slots at most');
   const reference = solve(1440, 900);
   const variants = [
     solve(1440, 900, {mode: 'draw'}),
@@ -385,7 +385,7 @@ test('the default timeline height depends on the window only', () => {
   ];
   for (const variant of variants) {
     assert.equal(variant.regions.bottom.size, reference.regions.bottom.size);
-    assert.deepEqual(variant.timelineRows, {pinned: 2, content: 5.5});
+    assert.deepEqual(variant.timelineRows, {pinned: 2, content: 8.5});
   }
   assert.deepEqual(variants[0].stage, reference.stage, 'a workspace switch never moves the stage');
   assert.deepEqual(variants[2].stage, reference.stage, 'a tab switch never moves the stage');
@@ -395,30 +395,30 @@ test('a stored timeline height is the user\'s, from its row minimum to 60% of th
   const at = (value, width = 1440, height = 900) => solve(width, height, {layout: setSharedSize(DEFAULT, 'bottom', value, {now: NOW})});
   assert.equal(at(300).regions.bottom.size, 300);
   assert.equal(at(1000).regions.bottom.size, 540, '60% of 900');
-  assert.deepEqual(at(300).aria.bottom, {min: 200, max: 540, now: 300});
-  assert.deepEqual(at(300).timelineRows, {pinned: 2, content: 4.5});
-  assert.deepEqual(solve(1440, 900).aria.bottom, {min: 200, max: 540, now: 340});
-  assert.deepEqual(solve(1440, 600).aria.bottom, {min: 178, max: 246, now: 246});
+  assert.deepEqual(at(300).aria.bottom, {min: 195, max: 540, now: 300});
+  assert.deepEqual(at(300).timelineRows, {pinned: 2, content: 7});
+  assert.deepEqual(solve(1440, 900).aria.bottom, {min: 195, max: 540, now: 338});
+  assert.deepEqual(solve(1440, 600).aria.bottom, {min: 195, max: 247, now: 247});
   assert.equal(solve(1440, 520).aria.bottom, null, 'no splitter while the timeline is its header');
-  // The rule: a docked timeline always shows Camera, Scene and two content rows (40px
-  // under a 36px ruler when tall, 34px under 26px when short), so no height hides the
+  // The rule: a docked timeline always shows Camera, Scene and three content rows (26px
+  // under a 43px ruler), so no height hides the
   // pinned rows or every layer.
   assert.equal(normalizeLayout({shared: {sizes: {bottom: 120}}}, {now: NOW}).shared.sizes.bottom, 168, 'stored sizes start at 168');
-  for (const [height, size] of [[900, 200], [1080, 200], [640, 178], [600, 178]]) {
+  for (const [height, size] of [[900, 195], [1080, 195], [640, 195], [600, 195]]) {
     const solution = at(168, 1440, height);
     assert.equal(solution.regions.bottom.size, size, `${height}`);
-    assert.deepEqual(solution.timelineRows, {pinned: 2, content: 2}, `${height}`);
+    assert.deepEqual(solution.timelineRows, {pinned: 2, content: 3}, `${height}`);
     assert.equal(solution.aria.bottom.min, size);
   }
 });
 
 test('stage insets follow the width tier across and the height tier down', () => {
   // Clearance across: 28 wide and regular, 20 narrow and compact, 10 minimal; down: 16 above 800px tall, 8 below.
-  // On the rail's side the artboard also keeps 8px clear of the tool bar (40, or 34 in the compact chrome under
+  // On the rail's side the artboard also keeps 8px clear of the tool bar (34, also in the compact chrome under
   // 801px tall).
   const insets = (width, height) => solve(width, height).stageInsets;
-  assert.deepEqual(insets(1440, 900), {top: 16, right: 28, bottom: 16, left: 48});
-  assert.deepEqual(insets(1440, 801), {top: 16, right: 28, bottom: 16, left: 48});
+  assert.deepEqual(insets(1440, 900), {top: 16, right: 28, bottom: 16, left: 42});
+  assert.deepEqual(insets(1440, 801), {top: 16, right: 28, bottom: 16, left: 42});
   assert.deepEqual(insets(1280, 720), {top: 8, right: 28, bottom: 8, left: 42});
   assert.deepEqual(insets(1024, 700), {top: 8, right: 20, bottom: 8, left: 42});
   assert.deepEqual(insets(800, 700), {top: 8, right: 20, bottom: 8, left: 42});
@@ -427,7 +427,7 @@ test('stage insets follow the width tier across and the height tier down', () =>
   assert.deepEqual(insets(640, 480), {top: 8, right: 10, bottom: 8, left: 42});
   assert.deepEqual(stageInsetsFor(1440, 900), {top: 16, right: 28, bottom: 16, left: 28}, 'the clearance alone, before the tool bar');
   const right = solve(1440, 900, {layout: arranged('animate', entry => ({...entry, rail: 'right'}))});
-  assert.deepEqual(right.stageInsets, {top: 16, right: 48, bottom: 16, left: 28}, "the tool bar's side follows the rail");
+  assert.deepEqual(right.stageInsets, {top: 16, right: 42, bottom: 16, left: 28}, "the tool bar's side follows the rail");
   // The artboard zoom follows the §3.11.8 formula on #viewport.
   const solution = solve(1280, 720);
   assert.equal(solution.zoom, fitZoom(solution.viewport, solution.stageInsets, ARTBOARD));
@@ -457,7 +457,7 @@ test('the tool bar docks along #viewport in every workspace and can move to the 
     for (const mode of ['animate', 'draw', 'rig']) {
       const solution = solve(width, height, {mode}), rail = solution.rail.rect, viewport = solution.viewport, label = `${width}x${height} ${mode}`;
       assert.deepEqual([rail.x, rail.y], [viewport.x, viewport.y], label);
-      assert.equal(rail.width, solution.rail.compact ? 34 : 40, label);
+      assert.equal(rail.width, 34, label);
       assert.equal(rail.height, viewport.height, label);
       assert.ok(inside(rail, viewport), label);
     }
@@ -466,7 +466,7 @@ test('the tool bar docks along #viewport in every workspace and can move to the 
   assert.equal(right.rail.side, 'right');
   assert.equal(right.rail.rect.x + right.rail.rect.width, right.viewport.x + right.viewport.width);
   assert.equal(right.stage.x, 0, 'the panels run to the window edge');
-  assert.deepEqual([right.viewport.width, right.viewport.height], [1119, 489]);
+  assert.deepEqual([right.viewport.width, right.viewport.height], [1119, 491]);
 });
 
 test('a footer under the workspace takes its room from the workspace, never from the tiers', () => {
@@ -489,7 +489,7 @@ test('the timeline runs under the stage by default, and across the window when a
   assert.equal(solution.regions.bottom.rect.x, solution.stage.x);
   assert.equal(solution.regions.bottom.rect.width, solution.stage.width);
   assert.equal(solution.regions.right.rect.height, 900 - 38, 'the panels column takes the height under the band');
-  assert.equal(solution.viewport.height, 489);
+  assert.equal(solution.viewport.height, 491);
   const full = solve(1440, 900, {layout: arranged('animate', entry => ({...entry, bottomSpan: 'full'}))});
   assert.equal(full.regions.bottom.rect.width, full.stage.width + 1 + full.regions.right.size);
 });

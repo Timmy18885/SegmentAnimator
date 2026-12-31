@@ -7,14 +7,14 @@
  * shortcut. */
 @layer components {
   .ui-icon-button {
-    --_s: var(--control-md);
+    --_s: var(--icon-box-md);
     --_r: var(--radius-md);
     --_bg: transparent;
     --_bg-hover: var(--surface-hover);
     --_bg-active: var(--surface-pressed);
     --_fg: var(--text-2);
     --_fg-hover: var(--text-1);
-    --icon-size: var(--icon-lg);
+    --icon-size: var(--icon-glyph);
     position: relative;
     display: inline-grid; place-items: center; flex: none;
     inline-size: var(--_s); block-size: var(--_s); padding: 0;
@@ -32,9 +32,9 @@
     --_bg: var(--accent-soft); --_bg-hover: var(--accent-soft-hover); --_bg-active: var(--accent-soft-hover);
     --_fg: var(--accent); --_fg-hover: var(--accent-text);
   }
-  .ui-icon-button[data-size="xs"] { --_s: var(--control-xs); --_r: var(--radius-sm); --icon-size: var(--icon-sm); }
-  .ui-icon-button[data-size="sm"] { --_s: var(--control-sm); --_r: var(--radius-sm); --icon-size: var(--icon-md); }
-  .ui-icon-button[data-size="lg"] { --_s: var(--control-lg); --_r: var(--radius-lg); --icon-size: var(--icon-lg); }
+  .ui-icon-button[data-size="xs"] { --_s: var(--icon-box-xs); --_r: var(--radius-sm); --icon-size: var(--icon-sm); }
+  .ui-icon-button[data-size="sm"] { --_s: var(--icon-box-sm); --_r: var(--radius-sm); --icon-size: var(--icon-glyph-sm); }
+  .ui-icon-button[data-size="lg"] { --_s: var(--icon-box-lg); --_r: var(--radius-lg); --icon-size: var(--icon-glyph); }
   .ui-icon-button[data-variant="soft"] { --_bg: var(--control-soft); --_bg-hover: var(--control-soft-hover); --_bg-active: var(--control-soft-pressed); --_fg: var(--text-1); }
   .ui-icon-button[data-tone="danger"] { --_fg-hover: var(--danger-text); --_bg-hover: var(--danger-soft); }
   .ui-icon-button[data-shape="round"] { --_r: var(--radius-pill); }

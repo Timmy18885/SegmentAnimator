@@ -1,83 +1,60 @@
-/* Onion skin settings (onion-controls.mjs, onion-frame-field.mjs) on the kit
- * (experience.md revision 5): the kit's popover with the title's on/off
- * switch, then
- *
- *   Before / After   the side's colour dot (its picker), its name (drag it to
- *                    scrub the span) and the kit's stepper
- *   Opacity          a slider row with a typeable value
- *   whose            All figures / Selected as a full-width segmented control
- *   the look         Tint and Fade as switch rows
- *   More             a disclosure row: sampling, spacing and drawing order
- *
- * While onion skin is off the settings stay editable, drawn quieter. */
+/* The onion skins' panel (onion-controls.mjs): the parts that can be on at once (the pinned frames, and one of the two
+ * relative ones, joined because one replaces the other), then each part's own settings: a colour, an opacity and the
+ * pinned frames; how many before and after, and a bar per frame whose height is its opacity. Whose figures and how they
+ * look come last. */
 @layer features {
-  .onion-popover { inline-size: 288px; max-inline-size: calc(100vw - var(--space-4)); max-block-size: calc(100dvh - var(--space-4)); }
-  .onion-popover .ui-popover-title { display: flex; align-items: center; gap: var(--space-2); }
-  .onion-popover .ui-popover-title > svg { flex: none; inline-size: var(--icon-md); block-size: var(--icon-md); color: var(--text-2); }
-  .onion-popover .onion-power { margin-inline-end: var(--space-1); }
-  .onion-body { gap: var(--space-1); padding-block-end: var(--space-2); transition: opacity var(--dur-fast) var(--ease-out); }
-  .onion-popover:where([data-enabled="false"]) .onion-body { opacity: 0.6; }
+  .onion-popover { inline-size: 344px; max-inline-size: calc(100vw - var(--space-4)); max-block-size: calc(100dvh - var(--space-4)); }
+  .onion-popover .onion-key { margin-inline-end: auto; padding-inline-start: var(--space-2); font: var(--type-small); color: var(--text-3); }
+  .onion-popover .ui-popover-title { flex: none; }
+  .onion-body { gap: 0; padding-block-end: var(--space-2-5); }
+  .onion-off { margin: var(--space-2) 0 0; font: var(--type-small); color: var(--text-3); }
 
-  /* Before / After: colour, name, stepper. */
-  .onion-frame-pair { display: grid; gap: var(--space-1); }
-  .onion-frame-field { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--control-lg); }
-  .onion-frame-field .onion-scrub {
-    display: flex; align-items: center; justify-content: flex-start; flex: 1; min-inline-size: 0; block-size: var(--control-md);
-    padding: 0; border: 0; border-radius: var(--radius-sm);
-    background: none; color: var(--text-2); font: var(--type-small); text-align: start; cursor: ew-resize; touch-action: none;
+  .onion-parts { display: flex; align-items: stretch; gap: var(--space-1-5); }
+  .onion-plus { align-self: center; color: var(--text-3); }
+  .onion-either { display: flex; flex: 2; }
+  .onion-part {
+    display: grid; flex: 1 1 0; justify-items: center; gap: 2px; min-inline-size: 0; padding: 5px var(--space-1) 4px; border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+    background: var(--surface-sunken); color: var(--text-1); font: var(--type-small); white-space: nowrap; cursor: default;
   }
-  .onion-frame-field .onion-scrub:where(:hover:not(:disabled)) { color: var(--text-1); }
-  .onion-frame-field .onion-scrub:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .onion-frame-field .onion-scrub:disabled { cursor: default; }
-  .onion-color { display: grid; place-items: center; flex: none; inline-size: 20px; block-size: 20px; margin: 0; }
-  .onion-color > input {
-    inline-size: 14px; block-size: 14px; padding: 0; border: 0; border-radius: 50%; background: none;
-    box-shadow: 0 0 0 1px var(--line-2);
-  }
+  .onion-part > svg { inline-size: 15px; block-size: 15px; }
+  .onion-part:where(:hover) { background: var(--surface-hover); }
+  .onion-part[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .onion-part:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .onion-either > .onion-part:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .onion-either > .onion-part:last-child { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+
+  .onion-section { margin-block-start: var(--space-2-5); padding-block-start: var(--space-2); box-shadow: inset 0 1px 0 var(--line-1); }
+  .onion-section[hidden] { display: none; }
+  .onion-line { display: flex; align-items: center; gap: var(--space-2); min-block-size: 24px; font: var(--type-ui); }
+  .onion-line > .onion-slider { flex: 1; min-inline-size: 0; }
+  .onion-line > output { inline-size: 40px; text-align: end; font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .onion-gap { flex: 1; }
+  .onion-color { display: grid; flex: none; margin: 0; }
+  .onion-color > input { inline-size: 18px; block-size: 18px; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: none; overflow: hidden; }
   .onion-color > input::-webkit-color-swatch-wrapper { padding: 0; }
-  .onion-color > input::-webkit-color-swatch { border: 0; border-radius: 50%; }
-  .onion-color > input::-moz-color-swatch { border: 0; border-radius: 50%; }
-  .onion-color > input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .onion-color > input::-webkit-color-swatch { border: 0; border-radius: 0; }
+  .onion-color > input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .onion-stepper { display: inline-flex; align-items: center; gap: 1px; }
+  .onion-stepper > span { margin-inline-end: var(--space-1); }
+  .onion-stepper > output { min-inline-size: 14px; text-align: center; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 
-  /* A typeable value in a quiet well (Opacity's percent, the sample spacing). */
-  .onion-popover .onion-value {
-    display: inline-flex; align-items: center; justify-content: flex-end; flex: none; inline-size: 56px; block-size: var(--control-md);
-    margin: 0; padding-inline: var(--space-1-5); border-radius: var(--radius-md); background: var(--surface-sunken);
-    color: var(--text-1); font: var(--type-value);
-  }
-  .onion-popover .onion-value:focus-within { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent-line), 0 0 0 3px var(--focus-halo); }
-  .onion-popover .onion-value > input {
-    inline-size: 100%; min-inline-size: 0; padding: 0; border: 0; outline: none; background: transparent; color: inherit;
-    font: inherit; font-variant-numeric: tabular-nums; text-align: end; appearance: textfield;
-  }
-  .onion-popover .onion-value > input::-webkit-inner-spin-button,
-  .onion-popover .onion-value > input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-  .onion-popover .onion-value > small { margin-inline-start: 1px; font: var(--type-small); color: var(--text-3); }
-  .onion-opacity { grid-template-columns: minmax(56px, max-content) minmax(0, 1fr) 56px; min-block-size: var(--control-lg); }
-  .onion-scope { margin-block: var(--space-1); }
-  .onion-looks, .onion-more-body { display: grid; }
-  .onion-row > .ui-select { flex: 0 1 160px; }
+  .onion-levels { display: flex; align-items: stretch; gap: 2px; margin-block-start: var(--space-1-5); touch-action: none; }
+  .onion-level { display: flex; flex: 1; flex-direction: column; gap: 2px; min-inline-size: 0; }
+  .onion-level-name { block-size: 16px; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--text-1); font: var(--type-small); font-size: 10px; font-variant-numeric: tabular-nums; cursor: default; }
+  .onion-level-name:where(:hover) { background: var(--surface-hover); }
+  .onion-level.off > .onion-level-name { color: var(--text-3); }
+  .onion-level-bar { position: relative; block-size: 74px; border: 1px solid var(--line-2); background: var(--surface-sunken); cursor: ns-resize; }
+  .onion-level-bar:focus-visible, .onion-level-name:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .onion-level-bar > i { position: absolute; inset: auto 0 0; block-size: var(--level, 0%); background: var(--onion-before); pointer-events: none; }
+  .onion-level[data-side="1"] > .onion-level-bar > i { background: var(--onion-after); }
+  .onion-levels > .onion-link { align-self: center; margin-block-start: 16px; inline-size: 18px; }
 
-  /* The frames fixed along the ruler: a chip each, then the one under the playhead. */
-  .onion-fixed { display: grid; grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: var(--space-1) var(--space-2); align-items: center; padding-block: var(--space-1); }
-  .onion-fixed-list { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  .onion-fixed-chip { font-variant-numeric: tabular-nums; }
+  .onion-fixed-list { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1-5); }
+  .onion-fixed-chip { --_px: var(--space-1-5); font-variant-numeric: tabular-nums; }
+  .onion-fixed-chip:not([data-variant]) { box-shadow: inset 0 0 0 1px var(--onion-fixed); background: color-mix(in srgb, var(--onion-fixed) 18%, transparent); }
   .onion-fixed-chip > svg { inline-size: 10px; block-size: 10px; }
-  .onion-fixed-hint { grid-column: 1 / -1; margin: 0; font: var(--type-small); color: var(--text-3); }
 
-  /* More: a disclosure row with a chevron that turns when it opens. */
-  .onion-more { margin: var(--space-1) calc(-1 * var(--space-4)) calc(-1 * var(--space-2)); padding: var(--space-1) var(--space-4) var(--space-2); box-shadow: inset 0 1px 0 var(--line-1); }
-  .onion-more > summary {
-    display: flex; align-items: center; gap: var(--space-1-5); min-block-size: var(--control-md); list-style: none;
-    font: var(--type-small-strong); color: var(--text-2); cursor: default;
-  }
-  .onion-more > summary::-webkit-details-marker { display: none; }
-  .onion-more > summary::before {
-    content: ""; inline-size: 12px; block-size: 12px; background: var(--text-3);
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M6 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
-    transition: rotate var(--dur-fast) var(--ease-out);
-  }
-  .onion-more:where([open]) > summary::before { rotate: 90deg; }
-  .onion-more > summary:where(:hover) { color: var(--text-1); }
-  .onion-more > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .onion-checks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1-5) var(--space-2); margin-block-start: var(--space-2-5); font: var(--type-ui); }
+  .onion-check { display: flex; align-items: center; gap: var(--space-1-5); min-inline-size: 0; }
+  .onion-check > input { flex: none; margin: 0; accent-color: var(--accent-line); }
 }

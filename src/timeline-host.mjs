@@ -50,6 +50,11 @@ export function createTimelineHost(ctx) {
     setPlaybackRange,
     setRowHeight: (value) => ctx.commitSettings({timelineRowHeight: value}),
   });
+  /** `range` inside the animation as it is now. One that reached the last frame (`tail`) keeps reaching it; another ends where it was put, as soon as there is room again. */
+  const fitted = range => {
+    const total = editor.totalTicks, chosen = range.chosen ?? range.endTick, {start, end} = normalizePlaybackRange({...range, endTick: range.tail ? total : chosen}, total);
+    return end > start ? {startTick: start, endTick: end, tail: Boolean(range.tail), chosen} : null;
+  };
 
   // Playback limits belong to the document's timeline session, independently
   // of the editing selection. A replacement document starts with its full span.
@@ -59,8 +64,7 @@ export function createTimelineHost(ctx) {
       state.loopRange = null;
       header.closePlaybackRange();
     } else if (state.loopRange && (detail.timing || detail.structural || detail.kind === 'history')) {
-      const {start, end} = normalizePlaybackRange(state.loopRange, editor.totalTicks);
-      state.loopRange = end > start ? {startTick: start, endTick: end} : null;
+      state.loopRange = fitted(state.loopRange);
     } else return;
     header.sync();
   });
@@ -68,8 +72,7 @@ export function createTimelineHost(ctx) {
   function setPlaybackRange(range) {
     ctx.pause();
     ctx.cancelWarmPlayback();
-    const {start, end} = normalizePlaybackRange(range, editor.totalTicks);
-    state.loopRange = range && end > start ? {startTick: start, endTick: end} : null;
+    state.loopRange = range && fitted({startTick: range.startTick, endTick: range.endTick, tail: range.tail ?? range.endTick >= editor.totalTicks});
     header.sync();
     ctx.warmPlayback();
   }

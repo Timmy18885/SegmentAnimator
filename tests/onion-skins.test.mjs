@@ -10,8 +10,9 @@ import {engineBuilt} from './support/engine-node.mjs';
 import {ownedEditor} from './support/owned-editor.mjs';
 
 const options = {demo: false, layerTimeline: true};
-const PLANNED = ['onionMode', 'onionStep', 'onionRangeBefore', 'onionRangeAfter', 'onionScope', 'onionJoined', 'onionOpacity', 'onionFade', 'onionTint',
-  'onionBeforeColor', 'onionAfterColor', 'onionShowOnTop', 'onionBefore', 'onionAfter'];
+/** A request that leaves the plan to the engine: counts of keys or frames around the playhead. The interface sends its own plan (last tests). */
+const COUNTED = {onionMode: 'keyframes', onionStep: 1, onionRangeBefore: null, onionRangeAfter: null, onionScope: 'all', onionJoined: true, onionOpacity: 0.36, onionFade: true, onionTint: true,
+  onionBeforeColor: '#ff5f43', onionAfterColor: '#43b57a', onionShowOnTop: false, onionBefore: 1, onionAfter: 1};
 
 /** Three stored poses of one figure at x = 100, 200 and 300, ten ticks each; the first two held (constant) over twenty ticks. */
 function fixture({count = 3, objects = 1, duration = 10} = {}) {
@@ -27,10 +28,7 @@ async function open(report = fixture(), steps = editor => editor.sheetSetEasing(
 }
 
 /** What the engine plans for the settings (counts, not fixed distances, unless the settings say otherwise). */
-const plan = (editor, settings = {}, {hidden = [], selected = []} = {}) => {
-  const normalized = normalizeEditorSettings({onionBefore: 1, onionAfter: 1, ...settings});
-  return editor._shown.skins({...Object.fromEntries(PLANNED.map(key => [key, normalized[key] ?? null])), hidden, selected});
-};
+const plan = (editor, settings = {}, {hidden = [], selected = []} = {}) => editor._shown.skins({...COUNTED, ...settings, hidden, selected});
 /** The x of the first figure's origin in each skin. */
 const roots = skins => skins.ghosts.map(ghost => ghost.roots.filter((_, at) => at % 3 === 1)[0]);
 /** The slots of each skin that are not drawn. */
@@ -207,7 +205,7 @@ test('a hidden layer shows none of its figures in a skin, and showing it again b
 test('fixed frames stay whatever the playhead does, once each, and never the frame on show', {skip: !engineBuilt}, async () => {
   const {editor, owner} = await open();
   try {
-    const fixed = onionFixed => editor._shown.skins({...Object.fromEntries(PLANNED.map(key => [key, normalizeEditorSettings({onionBefore: 0, onionAfter: 0, onionOpacity: 0.4})[key] ?? null])), onionFixed, hidden: [], selected: []});
+    const fixed = onionFixed => editor._shown.skins({...COUNTED, onionBefore: 0, onionAfter: 0, onionOpacity: 0.4, onionFixed, hidden: [], selected: []});
     editor.seek(10);
     assert.deepEqual(fixed([]).ghosts, []);
     const skins = fixed([0, 20, 20, 10, 9999]);
@@ -242,18 +240,26 @@ test('ranges beyond ten show all the samples there are, and no more than the lim
   } finally { owner.release(); }
 });
 
-test('the controller builds what the engine plans from: the range the settings reach in this document, the selection and the hidden figures', {skip: !engineBuilt}, async () => {
+test('the engine draws the plan of the controller as it is: each frame with its opacity, side and layer', {skip: !engineBuilt}, async () => {
   const {editor, owner} = await open(fixture({count: 12}), null);
-  const settings = normalizeEditorSettings({onionBefore: 2, onionAfter: 2, onionRangeBefore: 30, onionRangeAfter: 30, onionScope: 'selected'});
-  const controller = new OnionController({editor, getSettings: () => settings, getEnabled: () => true, onCommit() {}, onToggle() {}, onRender() {}, onError(error) { throw error; }});
+  let settings = normalizeEditorSettings({onionRelative: 'frames', onionFixed: true, onionBeforeLevels: [0.5, 0, 0.2], onionAfterLevels: [0.4], onionFixedOpacity: 0.3, onionFixedColor: '#102030', onionScope: 'selected'});
+  const controller = new OnionController({editor, getSettings: () => settings, getEnabled: () => true, onCommit(patch) { settings = normalizeEditorSettings({...settings, ...patch}); }, onToggle() {}, onRender() {}, onError(error) { throw error; }});
+  const skins = () => editor._shown.skins(controller.request({selected: [1], hidden: []})).ghosts.map(({tick, opacity}) => [tick, Math.round(opacity * 100) / 100]).sort((a, b) => a[0] - b[0]);
   try {
     editor.seek(50);
+    controller.setFixed(5); controller.setFixed(49);
     const request = controller.request({selected: new Set([1]), hidden: new Set([2])});
     assert.deepEqual([request.hidden, request.selected], [[2], [1]]);
-    assert.equal(request.onionBefore, 3, 'the poses within thirty ticks before: 40, 30 and 20');
-    assert.equal(request.onionAfter, 3);
-    assert.equal(editor._shown.skins(request).ghosts.length, 6);
-    assert.deepEqual(controller.request({selected: new Set([1]), hidden: new Set()}).hidden, []);
-    assert.deepEqual(controller.request({selected: new Set([1]), hidden: new Set()}).selected, [1]);
+    assert.deepEqual(skins(), [[5, 0.3], [47, 0.2], [49, 0.3], [51, 0.4]], 'a pinned frame wins over the same one before the playhead');
+    const tint = editor._shown.skins(controller.request({selected: [1], hidden: []})).ghosts.find(ghost => ghost.tick === 5).tint;
+    assert.deepEqual([...tint], [0x10, 0x20, 0x30]);
+    controller.setPart('fixed', false);
+    assert.deepEqual(skins(), [[47, 0.2], [49, 0.5], [51, 0.4]]);
+    // Only where something changes: a held pose counts once, and a layer that stands still has none.
+    editor.sheetSetEasing(['layer-1'], 0, 119, {interpolation: 'constant'});
+    controller.setPart('relative', 'changes');
+    assert.deepEqual(skins(), [[20, 0.2], [40, 0.5], [60, 0.4]], 'the poses 40, 30 (off) and 20 before; 60 after');
+    controller.setPart('relative', null);
+    assert.deepEqual(controller.request({selected: [], hidden: []}).onionPlan.length > 0, true, 'switching the last part off is the O key, which the host turns');
   } finally { controller.destroy(); owner.release(); }
 });

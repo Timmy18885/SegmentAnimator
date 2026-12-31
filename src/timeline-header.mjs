@@ -12,21 +12,22 @@ import {t as interfaceText, messageText as sayTimeline} from './localization.mjs
  *              together (#range-edit: shown with its word and count only while
  *              it can apply; not on a one-frame file)
  *   transport  in the middle: Loop, Play and the playback range
- *   end        Layer height and Frame width (timeline-size-controls.mjs), Fit
- *              timeline, then after a hairline Auto key, Onion (a split
- *              button) and Timeline ⋯ (#timeline-menu-button) with the rare
- *              rows
+ *   end        Onion (a split button), then Layer height and Frame width
+ *              (timeline-size-controls.mjs) and the island's window buttons.
+ *              Auto key is in Settings; the rest is in the menus and keys
  *
  * The touch interface has no keys for the rest, so there it adds Add frame,
- * First frame, previous, next, Audio, the zoom slider and #expand-timeline.
+ * First frame, previous, next, Audio, the zoom slider, #expand-timeline and
+ * Timeline ⋯ (#timeline-menu-button) with the rare rows, Auto key among them.
  *
  * The grid takes the island's whole width.
  *
  * The clusters never touch: the grid keeps a gap between them and slides the
  * transport right into free space; when the header is still too narrow the
  * zoom slider folds, followed by labels and then controls as listed in
- * HEADER_FOLDS. Commands remain available in Timeline ⋯ when their controls
- * fold; the minimal tier starts with glyphs.
+ * HEADER_FOLDS. Under touch the commands remain in Timeline ⋯ when their
+ * controls fold; the pointer's bar has no menu, so only words fold there
+ * (SLIM_FOLDS). The minimal tier starts with glyphs.
  * The fold measures the header only when its width or its words change,
  * never while playing. At the minimal tier First frame, Loop, Audio and Edit
  * together fold into Timeline ⋯, and Edit together never shows in Draw or
@@ -50,19 +51,23 @@ import {createPopover} from './ui/ui-popover.mjs';
 import {setAttr, setHidden, setProp, setText, setVar} from './ui/dom-write.mjs';
 import {bandBottom} from './shell/topbar.mjs';
 import {createSizeControls} from './timeline-size-controls.mjs';
+import {FRAME_RANGE} from './timeline-rows.mjs';
 import {normalizePlaybackRange, playbackRangeFromFrames} from './playback-window.mjs';
 
 /**
- * What folds, in order (experience.md §1.8, revision 4.3): the zoom slider (Ctrl + wheel and Fit still zoom), Edit
- * together's word, Next copy's word and Auto key's word. Auto key and Playback range then move into
+ * What folds, in order (experience.md §1.8, revision 4.3): the zoom slider (Ctrl + wheel still zooms), Edit
+ * together's word and Next copy's word. Playback range then moves into
  * Timeline ⋯ before Add frame loses its word; Next copy follows. The same commands and
  * values remain available there, including with expanded translated captions.
  */
-export const HEADER_FOLDS = Object.freeze(['zoom', 'together', 'cel', 'autokey', 'autokeymenu', 'playbackrangemenu', 'add', 'celmenu']);
-const WORDS = 7;
+export const HEADER_FOLDS = Object.freeze(['zoom', 'together', 'cel', 'playbackrangemenu', 'add', 'celmenu']);
+/** The pointer's bar: words only, then its name and the time beside the frame, as nothing there may move into a menu. */
+export const SLIM_FOLDS = Object.freeze(['together', 'cel', 'title', 'time', 'rate']);
+const WORDS = 5;
 
 /** Which folds a header applies: the first `count` of HEADER_FOLDS; at the minimal tier every word from the start. */
-export function headerFolds(count, {tier = 'wide'} = {}) {
+export function headerFolds(count, {tier = 'wide', slim = false} = {}) {
+  if (slim) return SLIM_FOLDS.slice(0, Math.max(0, count));
   return HEADER_FOLDS.slice(0, Math.max(0, tier === 'minimal' ? Math.max(WORDS, count) : count));
 }
 
@@ -105,7 +110,7 @@ export function createTimelineHeader(ctx, host) {
   start.classList.add('tl-start');
   transport.classList.add('tl-transport');
   end.classList.add('tl-end');
-  // The view tools (zoom, Fit, Tall) lead the end cluster, so the grid and the cards take the island's whole width.
+  // The view tools (zoom, sizes, Tall) lead the end cluster under touch; the pointer's bar has the onion skins first.
   rulerTools.classList.add('tl-ruler-tools');
   end.prepend(rulerTools);
   rulerTools.setAttribute('role', 'group');
@@ -174,27 +179,37 @@ export function createTimelineHeader(ctx, host) {
   loop.classList.add('tl-loop');
   kit(loop, [], {quiet: ''});
   if (!loop.hasAttribute('aria-label')) localizedAttribute(loop, 'aria-label', "timeline.loop", {});
-  const playbackLimits = element('button', null, 'ui-button tl-playback-range');
+  /** The range as it was when its button took it away, until the next document. */
+  let formerRange = null;
+  const playbackLimits = element('button', null, 'ui-icon-button tl-playback-range');
   playbackLimits.id = 'playback-range-button';
   playbackLimits.type = 'button';
-  playbackLimits.dataset.variant = 'ghost';
+  playbackLimits.dataset.quiet = '';
   playbackLimits.setAttribute('aria-pressed', 'false');
-  localizedMarkup(playbackLimits, `${icon('stretch-horizontal')}<span class="tl-playback-range-label"></span>`);
+  localizedMarkup(playbackLimits, `${icon('range')}`);
   localizedAttribute(playbackLimits, 'aria-label', 'timeline.playbackRange');
   loop.after(playbackLimits);
-  // A click switches the range: the selected frames, else the whole animation, whose brackets are then dragged on the
-  // ruler (timeline-ruler-marks.mjs). The exact frames are a right click away; touch, with no brackets, opens them.
+  // A click switches the range: the selected frames, the one it had, else the whole animation, whose brackets are then
+  // dragged on the ruler (timeline-ruler-marks.mjs). A right click has the other ways; touch, with no brackets, opens the exact frames.
   const exactRange = () => playbackRangePopover?.isOpen ? playbackRangePopover.hide('toggle') : openPlaybackRange();
+  const framesRange = (first, last) => playbackRangeFromFrames(first, last, ctx.editor.totalTicks);
+  const selectedFrames = () => { const {start, end} = host.timeline?.selectedTimeRange ?? {}; return end - start > 1 ? framesRange(start + 1, end) : null; };
+  const rangeItems = () => [
+    {label: say('timeline.rangeAll'), labelKey: 'timeline.rangeAll', labelParams: {}, run: () => applyPlaybackRange(framesRange(1, ctx.editor.totalTicks))},
+    {label: say('timeline.rangeSelected'), labelKey: 'timeline.rangeSelected', labelParams: {}, disabled: !selectedFrames(), run: () => applyPlaybackRange(selectedFrames())},
+    {label: say('timeline.rangeExact'), labelKey: 'timeline.rangeExact', labelParams: {}, run: () => setTimeout(openPlaybackRange)},
+    null,
+    {label: say('timeline.rangeRemove'), labelKey: 'timeline.rangeRemove', labelParams: {}, disabled: !ctx.state.loopRange, run: () => applyPlaybackRange(null)},
+  ];
   playbackLimits.addEventListener('click', () => {
     if (document.documentElement.dataset.input === 'touch') return exactRange();
-    if (ctx.state.loopRange) return applyPlaybackRange(null);
-    const {start, end} = host.timeline?.selectedTimeRange ?? {}, total = ctx.editor.totalTicks;
-    applyPlaybackRange(playbackRangeFromFrames(...(end - start > 1 ? [start + 1, end] : [1, total]), total));
+    if (ctx.state.loopRange) { formerRange = ctx.state.loopRange; return applyPlaybackRange(null); }
+    applyPlaybackRange(selectedFrames() ?? formerRange ?? framesRange(1, ctx.editor.totalTicks));
   });
   playbackLimits.addEventListener('contextmenu', event => {
     event.preventDefault();
     // Where the menu comes with the press, its release would close what opened before it.
-    const open = () => setTimeout(exactRange);
+    const open = () => setTimeout(() => (document.documentElement.dataset.input === 'touch' ? exactRange() : toggleMenu(playbackLimits, rangeItems, say('timeline.playbackRange'))));
     if (event.buttons) window.addEventListener('pointerup', open, {once: true, capture: true}); else open();
   });
   // The readout is a button that opens Go to frame; its text stays #time-display's.
@@ -220,18 +235,8 @@ export function createTimelineHeader(ctx, host) {
   readout.addEventListener('click', () => (goTo?.isOpen ? goTo.hide('toggle') : openGoToFrame()));
   controls.querySelector(':scope > .fps-control')?.classList.add('tl-fps');
 
-  // ---- End: Auto key (Advanced), Onion, Audio, Timeline… (a folded timeline) and Timeline ⋯ ----
+  // ---- End: Onion, Audio, Timeline… (a folded timeline) and, under touch, Timeline ⋯ ----
   const onion = end.querySelector('.timeline-onion-controls');
-  // A record-style toggle: its dot turns red and the playhead follows while edits key the playhead.
-  const autoKey = element('button', null, 'tl-autokey');
-  autoKey.type = 'button';
-  autoKey.dataset.action = 'toggle-auto-key';
-  autoKey.setAttribute('aria-pressed', 'false');
-  localizedAttribute(autoKey, 'aria-label', "timeline.autoKey", {});
-  localizedAttribute(autoKey, 'data-tooltip', "timeline.autoKeyTip", {});
-  localizedMarkup(autoKey, `<span class="tl-autokey-dot" aria-hidden="true"></span><span class="ui-label" ${messageAttributes("timeline.autoKey", {})}>${say("timeline.autoKey")}</span>`);
-  kit(autoKey, ['ui-button'], {size: 'sm', variant: 'ghost'});
-  onion.before(autoKey);
   onion.classList.add('tl-onion');
   kit(onion, ['ui-split']);
   onion.setAttribute('role', 'group');
@@ -250,7 +255,7 @@ export function createTimelineHeader(ctx, host) {
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.addEventListener('click', () => toggleMenu(menuButton, () => timelineMenuItems(), say("timeline.menu")));
 
-  // ---- The ruler's tools: zoom, Fit timeline, Tall timeline ----
+  // ---- The view tools: the zoom slider and Tall timeline under touch, one sizes button for the pointer ----
   const zoomTools = rulerTools.querySelector('.timeline-actions');
   zoomTools.hidden = false;
   zoomTools.classList.add('tl-zoom');
@@ -260,9 +265,6 @@ export function createTimelineHeader(ctx, host) {
   const zoom = $('timeline-zoom');
   zoom.classList.add('sheet-zoom');
   kit(zoom, ['ui-slider'], {quiet: ''});
-  const fit = translatedElement(iconButton(rulerTools, 'fit', say("timeline.fit"), {size: 'sm'}), "timeline.fit", {}, 'aria-label');
-  fit.classList.add('tl-fit');
-  fit.addEventListener('click', () => run(() => host.timeline?.fitAll?.()));
   const tall = $('expand-timeline');
   tall.classList.add('tl-tall');
   kit(tall, ['ui-icon-button'], {size: 'sm', quiet: ''});
@@ -271,7 +273,7 @@ export function createTimelineHeader(ctx, host) {
   localizedMarkup(tall, icon('panel-bottom'));
   appendLocalized(rulerTools, tall);
   // The pointer interface: one button that opens Layer height and Frame width as two sliders, in place of the zoom slider.
-  const sizes = createSizeControls({parent: rulerTools, before: fit, iconButton, menuOptions: () => menuOptions(), say,
+  const sizes = createSizeControls({parent: rulerTools, iconButton, menuOptions: () => menuOptions(), say,
     timeline: () => host.timeline, rowHeight: () => ctx.state.settings.timelineRowHeight, setRowHeight: value => host.setRowHeight?.(value)});
 
   // ---- Menus ----
@@ -297,8 +299,8 @@ export function createTimelineHeader(ctx, host) {
       items.push({label: say("timeline.onionSettings"), labelKey: "timeline.onionSettings", labelParams: {}, icon: 'onion', run: () => $('onion-settings-button').click()}, null);
     }
     // The touch timeline's action bar needs the header's room: Auto key is a row here (features/touch.css).
-    if (!simple && (root.input === 'touch' || (toolbar.dataset.fold ?? '').split(' ').includes('autokeymenu'))) {
-      items.push({label: say("timeline.autoKey"), labelKey: "timeline.autoKey", labelParams: {}, icon: 'circle', checked: autoKey.getAttribute('aria-pressed') === 'true', run: action('toggle-auto-key')}, null);
+    if (!simple && root.input === 'touch') {
+      items.push({label: say("timeline.autoKey"), labelKey: "timeline.autoKey", labelParams: {}, icon: 'circle', checked: Boolean(ctx.state.settings?.autoKey), run: action('toggle-auto-key')}, null);
     }
     const phone = root.input === 'touch' && root.form === 'phone';
     if (sheetButton && !sheetButton.hidden)
@@ -312,7 +314,6 @@ export function createTimelineHeader(ctx, host) {
     if (tier === 'minimal' || phone) {
       const mode = document.querySelector('.workspace')?.dataset.mode;
       items.push(
-        {label: fit.getAttribute('aria-label'), icon: 'fit', run: () => run(() => host.timeline?.fitAll?.())},
         {label: say("timeline.firstFrame"), labelKey: "timeline.firstFrame", labelParams: {}, icon: 'first', shortcut: shortcut('first-frame'), run: action('first-frame')},
         {label: say("timeline.loop"), labelKey: "timeline.loop", labelParams: {}, icon: 'loop', checked: Boolean(ctx.state.loop), run: action('toggle-loop')},
         {label: say("timeline.audio"), labelKey: "timeline.audio", labelParams: {}, icon: 'music', checked: audio.getAttribute('aria-pressed') === 'true', run: action('toggle-audio')},
@@ -323,7 +324,7 @@ export function createTimelineHeader(ctx, host) {
     }
     // Playback range is a row here only while its button beside Loop is folded away.
     if (!playbackLimits.getClientRects().length)
-      items.push({label: say("timeline.playbackRange"), labelKey: "timeline.playbackRange", icon: 'stretch-horizontal', run: openPlaybackRange}, null);
+      items.push({label: say("timeline.playbackRange"), labelKey: "timeline.playbackRange", icon: 'range', run: openPlaybackRange}, null);
     items.push(
       {label: say("timeline.lastFrame"), labelKey: "timeline.lastFrame", labelParams: {}, icon: 'last', shortcut: shortcut('last-frame'), run: action('last-frame')},
       {label: say("timeline.previousKey"), labelKey: "timeline.previousKey", labelParams: {}, icon: 'chevron-left', shortcut: shortcut('previous-keyframe'), run: action('previous-keyframe')},
@@ -456,23 +457,23 @@ export function createTimelineHeader(ctx, host) {
   const title = toolbar.querySelector(':scope > .timeline-title'), rate = controls.querySelector(':scope > .fps-control');
   /** The slim bar names itself and says where the animation is at its start, so only playback is in the middle. */
   function placeReadout(pointer) {
-    if (pointer) { start.prepend(title, readout, rate); controls.prepend(loop); play.after(playbackLimits); }
-    else { toolbar.prepend(title); play.after(next, loop); loop.after(playbackLimits, readout); controls.append(rate); }
+    if (pointer) { start.prepend(title, readout, rate); controls.prepend(loop); play.after(playbackLimits); onion.after(rulerTools); }
+    else { toolbar.prepend(title); play.after(next, loop); loop.after(playbackLimits, readout); controls.append(rate); end.prepend(rulerTools); }
   }
   function syncFolds() {
     // The pointer interface keeps its bar slim: stepping is on the keys (, and .), adding frames and music in the menus,
     // and the timeline has one mode. The touch interface, without keys, keeps those buttons.
     const pointer = document.documentElement.dataset.input !== 'touch';
     toolbar.toggleAttribute('data-slim', pointer);
-    for (const node of [addFrame, previous, next, tall, zoomTools]) setHidden(node, pointer);
+    for (const node of [addFrame, previous, next, tall, zoomTools, menuButton]) setHidden(node, pointer);
     sizes.setShown(pointer);
     if (pointer !== slim) placeReadout(slim = pointer);
     const minimal = document.documentElement.dataset.tier === 'minimal', mode = workspace?.dataset.mode;
     for (const button of [first, audio]) setHidden(button, minimal || pointer);
-    for (const button of [loop, playbackLimits]) setHidden(button, minimal);
+    for (const button of [loop, playbackLimits]) setHidden(button, minimal && !pointer);
     // Without the timeline stylesheet the header keeps today's sizes, which leave no room for Timeline ⋯ at the
     // minimal width; its rows are the Animation menu's there (Last frame, the key jumps, and the folded buttons).
-    setHidden(menuButton, minimal && !styled);
+    if (!pointer) setHidden(menuButton, minimal && !styled);
     // In Simple, Edit together is the frame bar's switch (sheet-filmstrip.mjs), the same command and state.
     if (setHidden(range, simple || minimal || oneFrame || mode === 'rig' || mode === 'draw')) requestFold();
   }
@@ -489,9 +490,9 @@ export function createTimelineHeader(ctx, host) {
     if (!toolbar.isConnected || !toolbar.clientWidth) return;
     const tier = document.documentElement.dataset.tier ?? 'wide';
     let count = 0;
-    const apply = () => setAttr(toolbar, 'data-fold', headerFolds(count, {tier}).join(' ') || null);
+    const steps = slim ? SLIM_FOLDS : HEADER_FOLDS, apply = () => setAttr(toolbar, 'data-fold', headerFolds(count, {tier, slim}).join(' ') || null);
     apply();
-    while (overflowing() && count < HEADER_FOLDS.length) { count++; apply(); }
+    while (overflowing() && count < steps.length) { count++; apply(); }
   }
   const resize = new ResizeObserver(() => requestFold());
   resize.observe(toolbar);
@@ -525,16 +526,14 @@ export function createTimelineHeader(ctx, host) {
     get actions() { return actions; },
     /** Add frame's and Next copy's wrapper: an audio clip's selection hides them (audio-timeline.mjs). */
     frameTools: frameWrap,
-    /** The zoom range and Fit's name for the mounted component (Advanced's frames or Simple's cards). */
+    /** The zoom range for the mounted component (Advanced's frames or Simple's cards). */
     mount(timeline) {
       const simple = Boolean(timeline.strip);
-      const range = timeline.zoomRange ?? {min: 1, max: 36};
+      const range = timeline.zoomRange ?? FRAME_RANGE;
       setProp(zoom, 'min', String(range.min));
       setProp(zoom, 'max', String(range.max));
       this.setZoom(simple ? timeline.cardWidth : timeline.pxPerTick);
       setAttr(rulerTools, 'data-mode', simple ? 'simple' : 'advanced');
-      localizedAttribute(fit, 'aria-label', simple ? 'timeline.fitFilmstrip' : 'timeline.fit');
-      localizedAttribute(fit, 'data-tooltip', (simple ? "timeline.fitFilmstrip" : "timeline.fitTip"), (simple ? {} : {}));
       if (simple) this.setNextCopy({shown: false});
       setSimple(simple);
       requestFold();
@@ -569,9 +568,7 @@ export function createTimelineHeader(ctx, host) {
       setAttr(playbackLimits, 'aria-pressed', String(active));
       const key = active ? `${ctx.state.loopRange.startTick}-${ctx.state.loopRange.endTick}` : '';
       if (key !== shownRange) { shownRange = key; host.timeline?.update?.(); }
-      const {start, end} = normalizePlaybackRange(ctx.state.loopRange, ctx.editor.totalTicks);
-      if (setText(playbackLimits.lastChild, active ? `${start + 1}–${end}` : '')) requestFold();
-      localizedAttribute(playbackLimits, 'data-tooltip', active ? 'timeline.playbackRangeActive' : 'timeline.playbackRange', {first: start + 1, last: end});
+      localizedAttribute(playbackLimits, 'data-tooltip', 'timeline.rangeTip');
     },
     /** Edit together (#range-edit): never on a one-frame file; its word shows while it applies, so the fold may change. */
     setEditTogether({oneFrame: single = false, ready = false} = {}) {
@@ -587,6 +584,8 @@ export function createTimelineHeader(ctx, host) {
     playbackRange: () => ctx.state.loopRange,
     playing: () => ctx.state.playing,
     setPlaybackRange: applyPlaybackRange,
-    closePlaybackRange: () => playbackRangePopover?.hide('timeline-reset'),
+    closePlaybackRange: () => { formerRange = null; playbackRangePopover?.hide('timeline-reset'); },
+    /** The layers' height, from the edge of a layer's name. */
+    setRowHeight: value => host.setRowHeight?.(value),
   };
 }

@@ -29,16 +29,19 @@ import {AudioTimeline} from './audio-timeline.mjs';
 import {onFontsReady} from './ui/font-loading.mjs';
 import {openMenu,menuFor} from './ui/ui-menu.mjs';
 
-import {ROW,HEADER,sheetRowLayout,shortSheet} from './timeline-rows.mjs';
-import {EASE_BADGE,FIXED_STRIP,easeBadgeAt,paintEaseBadges,paintExposureMarks,paintFixedStrip} from './timeline-marks.mjs';
-import {beginRulerMark,cancelRulerMark,endRulerMark,moveRulerMark,paintRangeBand,paintRulerMarks,rulerMarkAt} from './timeline-ruler-marks.mjs';
+import {ROW,HEADER,ROW_RANGE,FRAME_WIDTH,FRAME_RANGE,RULER_STRIP,sheetRowLayout,shortSheet} from './timeline-rows.mjs';
+import {paintPoses} from './timeline-marks.mjs';
+import {beginRulerMark,cancelRulerMark,endRulerMark,moveRulerMark,paintRangeBand,paintRulerMarks,playheadTabShift,rangeBrackets,resetRulerMark,rulerLanes,rulerZone} from './timeline-ruler-marks.mjs';
+import {cellZone,lastSelectedRow,previewTrack,repeatCount,repeatSelection,sameZone,stateDrag} from './timeline-cell-gestures.mjs';
+import {createTimelineHints} from './timeline-hints.mjs';
 import {TOUCH_ZOOM,timelineTouchMethods} from './touch/timeline-scrubber.mjs';
 import {findFigureType} from './figure-types.mjs';
 
-/** The tall tier's content row and ruler (timeline-rows.mjs holds the whole row geometry: 26px Camera and Scene,
- * 34px rows and a 26px ruler at the short tier). */
+/** The first height of a content row and of the ruler (timeline-rows.mjs holds the whole row geometry). */
 export {ROW,HEADER};
 const MAX_SCROLL=8000000;
+/** The layer names' width at first. */
+const LABEL_WIDTH=218;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 /** A wheel event's zoom factor: a mouse notch is about 16%, a trackpad's small deltas zoom gently and continuously. */
 export const wheelZoom=event=>Math.exp(-clamp((event.deltaMode===1?event.deltaY*33:event.deltaY),-240,240)*.0015);
@@ -47,7 +50,7 @@ const element=(tag,parent,className,text)=>{const node=document.createElement(ta
  * not the number of frames, layers, instances or nested clip frames. */
 export class Timeline{
   constructor(container,editor,options={}){
-    this.editor=editor;this.container=container;Object.assign(this,options);this.events=new AbortController();this.labels=[];this.pxPerTick=this._touch()?TOUCH_ZOOM.initial:14;this.labelWidth=this._touch()?220:280;
+    this.editor=editor;this.container=container;Object.assign(this,options);this.events=new AbortController();this.labels=[];this.pxPerTick=this._touch()?TOUCH_ZOOM.initial:FRAME_WIDTH;this.labelWidth=this._touch()?220:LABEL_WIDTH;
     this.ownsLayerView=!options.layerView;this.layerView??=new TimelineLayerView(editor);
     this.selectedLayers=new Set([editor.activeLayerId]);this.start=this.end=Math.max(0,Math.floor(editor.tick));this.selectedTrackId=editor.activeLayerId;
     attachTimelineHotkeys(this);
@@ -99,14 +102,14 @@ export class Timeline{
     this._on(this.scroll,'scroll',()=>{this._cachedOffsetX=undefined;if(this.motionTip&&!this.gesture)this.motionTip.hidden=true;if(this.layerDrag?.active)this._layerDragTrack();this.update();});this._on(this.scroll,'pointerdown',event=>this._pointerDown(event));this._on(this.scroll,'pointermove',event=>this._pointerMove(event));this._on(this.scroll,'pointerup',event=>this._pointerUp(event));this._on(this.scroll,'pointercancel',()=>this._cancelGesture());this._on(this.scroll,'lostpointercapture',()=>{if(!this.gesture?.touch)this._cancelGesture();});
     this._on(this.scroll,'contextmenu',event=>{event.preventDefault();const hit=this._hit(event);if(hit.row<0||!this.tracks[hit.row])return this._menu(event,{view:true});if(this.tracks[hit.row]?.kind==='folder')return this.folderMenu(event,this.tracks[hit.row].id);if(this.tracks[hit.row]?.kind.startsWith('vfx')){this._selectVfxRow(this.tracks[hit.row]);return;}if(!this._contains(hit))this._selectCell(hit);this._menu(event);});
     this._on(this.scroll,'dblclick',event=>this._doubleClick(event));
-    this._on(this.main,'pointerleave',()=>{if(!this.gesture){this.hover=null;this._syncMotionTip(null);this.update();}});
+    this._on(this.main,'pointerleave',()=>{if(!this.gesture){this.hover=this.zone=null;this.hints?.hide();this._syncMotionTip(null);this.update();}});
     this._on(this.scroll,'keydown',event=>this._keyDown(event));this._on(this.labelViewport,'wheel',event=>this._wheelRows(event),{passive:false});
-    this._on(this.scroll,'wheel',event=>{if(event.ctrlKey||event.metaKey){event.preventDefault();this.setZoom(this.pxPerTick*wheelZoom(event),event.clientX-this.scroll.getBoundingClientRect().left);}else if(event.shiftKey){event.preventDefault();this.scroll.scrollLeft+=event.deltaY||event.deltaX;}},{passive:false});
+    this._on(this.scroll,'wheel',event=>{const ruled=!this._touch()&&!event.shiftKey&&!event.deltaX&&event.clientY-this.scroll.getBoundingClientRect().top<this.layout.header;this.hints?.hide();if(ruled||event.ctrlKey||event.metaKey){event.preventDefault();this.setZoom(this.pxPerTick*wheelZoom(event),event.clientX-this.scroll.getBoundingClientRect().left);}else if(event.shiftKey){event.preventDefault();this.scroll.scrollLeft+=event.deltaY||event.deltaX;}},{passive:false});
     this._on(this.divider,'pointerdown',event=>{this._columnDrag={x:event.clientX,width:this.labelViewport.getBoundingClientRect().width||this.labelWidth};this.divider.setPointerCapture(event.pointerId);});
     this._on(this.divider,'pointermove',event=>{if(this._columnDrag){this.labelWidth=clamp(this._columnDrag.width+event.clientX-this._columnDrag.x,140,420);this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();}});this._on(this.divider,'pointerup',()=>{this._columnDrag=null;});
     this.divider.tabIndex=0;this.divider.setAttribute('aria-orientation','vertical');
-    this._on(this.divider,'keydown',event=>{if(!["ArrowLeft","ArrowRight","Home"].includes(event.key))return;event.preventDefault();event.stopPropagation();this.labelWidth=event.key==='Home'?(this._touch()?220:280):clamp(this.labelWidth+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?40:10),140,420);this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();});
-    this._on(this.divider,'dblclick',()=>{this.labelWidth=this._touch()?220:280;this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();});
+    this._on(this.divider,'keydown',event=>{if(!["ArrowLeft","ArrowRight","Home"].includes(event.key))return;event.preventDefault();event.stopPropagation();this.labelWidth=event.key==='Home'?(this._touch()?220:LABEL_WIDTH):clamp(this.labelWidth+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?40:10),140,420);this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();});
+    this._on(this.divider,'dblclick',()=>{this.labelWidth=this._touch()?220:LABEL_WIDTH;this.root.style.setProperty('--sheet-label',`${this.labelWidth}px`);this.resize();});
     this._on(this.divider,'lostpointercapture',()=>{this._columnDrag=null;});
     this.thumbnails=new LayerThumbnails(editor,()=>{if(!this.disposed)this.update();});this.thumbnails.invalidate();
     this._on(editor,'change' ,event=>{const d=event.detail??{};this.thumbnails.invalidate();if(d.kind==='document'){this.cameraMotionsCollapsed=false;this.collapsedFolders=new Set();this.layerQuery='';this.focusedLayerIds=null;this.layerSearch.value='';}
@@ -118,6 +121,7 @@ export class Timeline{
     this._on(this.layerView,'change',()=>{this._cancelGesture();this.anchor=this.hover=null;this._reindex();this.scroll.scrollTop=0;this.update();});
     this._on(window,'styk-theme-change',()=>{this._refreshThemeColors();this.update();});onFontsReady(()=>this.update(),{signal:this.events.signal});
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(this.root);this._reindex();this._refreshThemeColors();this.resize();
+    if(!this._touch())this.hints=createTimelineHints();
     this._offOnion=this.onionController?.subscribe?.(()=>this._syncOnion());
     mountTimelineNavigation(this);this._mountLayerDrag();this.header?.setZoom(this.pxPerTick);
     if(this._touch()){this._mountTouchActions();requestAnimationFrame(()=>{this.revealSelectedLayer();this.centerTick();});}
@@ -173,9 +177,9 @@ export class Timeline{
    * one of them changes. It writes the ruler's height and where the scrolling rows start as custom properties, which
    * the label column, the playhead's tab and the overlays read (features/timeline.css). */
   _layoutRows(){
-    const short=shortSheet(),touch=this._touch(),tracks=this.tracks??[],viewport=this.height||Infinity,rowHeight=this.getSettings?.().timelineRowHeight,key=this._layoutKey;
-    if(this.layout&&key?.tracks===tracks&&key.short===short&&key.viewport===viewport&&key.touch===touch&&key.rowHeight===rowHeight)return this.layout;
-    this._layoutKey={tracks,short,viewport,touch,rowHeight};const layout=this.layout=sheetRowLayout(tracks,{short,viewport,touch,rowHeight});this.labelSignature=null;
+    const short=shortSheet(),touch=this._touch(),tracks=this.tracks??[],viewport=this.height||Infinity,rowHeight=this.getSettings?.().timelineRowHeight,lanes=rulerLanes(this).length,key=this._layoutKey;
+    if(this.layout&&key?.tracks===tracks&&key.short===short&&key.viewport===viewport&&key.touch===touch&&key.rowHeight===rowHeight&&key.lanes===lanes)return this.layout;
+    this._layoutKey={tracks,short,viewport,touch,rowHeight,lanes};const layout=this.layout=sheetRowLayout(tracks,{short,viewport,touch,rowHeight,lanes});this.labelSignature=null;
     for(const [name,value] of [['--sheet-ruler',`${layout.header}px`],['--sheet-body-top',`${layout.contentTop}px`]])
       if(this.root.style.getPropertyValue(name)!==value)this.root.style.setProperty(name,value);
     return layout;
@@ -216,10 +220,11 @@ export class Timeline{
   _refreshThemeColors(){
     const css=getComputedStyle(this.root),token=name=>css.getPropertyValue(name).trim(),color=name=>token(`--sheet-${name}`);
     this.colors=Object.fromEntries(['surface','hover','line','ink','muted','accent','selected','span','tween','camera-accent','camera-tint','scene-accent','scene-tint',
-      'key-outline','cel','cel-line','draw-line','fx','layer','row-alt','lane','end','tick','cell','cell-tween','cell-blank','cell-divider','cell-selected',...MOTION_COLORS].map(name=>[name,color(name)]));
+      'key-outline','cel','cel-line','draw-line','fx','layer','row-alt','lane','end','tick','cell','cell-tween','cell-blank','cell-divider','cell-selected','five','column','held','tweened','tween-ink','past','head','range','range-fill','playhead',...MOTION_COLORS].map(name=>[name,color(name)]));
     Object.assign(this.colors,{'accent-soft':token('--accent-soft')||this.colors.selected,'accent-line':token('--accent-line')||this.colors.accent,'accent-text':token('--accent-text')||this.colors.accent});
     this.colors.cel||=this.colors.span;this.colors['cel-line']||=this.colors.line;this.colors['draw-line']||=this.colors.accent;this.colors.fx||=this.colors.accent;this.colors['key-outline']||=this.colors.muted;
     this.colors.cell||=this.colors.hover;this.colors['cell-tween']||=this.colors.tween;this.colors['cell-blank']||=this.colors['cel-line'];this.colors['cell-divider']||=this.colors.surface;this.colors['cell-selected']||=this.colors['accent-soft'];
+    for(const [name,like] of [['five','row-alt'],['column','lane'],['held','cell'],['tweened','cell-tween'],['tween-ink','accent'],['past','hover'],['head','row-alt'],['range','ink'],['range-fill','accent-soft'],['playhead','accent']])this.colors[name]||=this.colors[like];
     this.colors.layer||=this.colors.ink;this.colors['row-alt']||=this.colors.hover;this.colors.lane||=this.colors.line;this.colors.end||=this.colors.muted;this.colors.tick||=this.colors.line;
     this.font=token('--font-ui')||css.fontFamily;
   }
@@ -236,7 +241,7 @@ export class Timeline{
   setZoom(value,anchor){const old=this.pxPerTick,range=this.zoomRange;let center;
     if(anchor===undefined){const tick=Math.floor(this.editor.tick)+.5,x=tick*old-this._offsetX();anchor=this._touch()||x<0||x>this.width?this.width/2:x;center=tick;}
     else center=(this._offsetX()+anchor)/old;
-    this.pxPerTick=clamp(Number(value)||14,range.min,range.max);this.header?.setZoom(this.pxPerTick);this._extent();this._scrollToX(center*this.pxPerTick-anchor);this.audio?.update();}
+    this.pxPerTick=clamp(Number(value)||FRAME_WIDTH,range.min,range.max);this.header?.setZoom(this.pxPerTick);this._extent();this._scrollToX(center*this.pxPerTick-anchor);this.audio?.update();}
   /** A pause that changes nothing asks for no frame: a stepping key calls it before the seek, and a frame it asked for would run before the stage's own. */
   setPaused(value){if(this.paused===value)return;const resumed=this.paused&&!value;this.paused=value;this.update(Boolean(resumed));if(resumed)this._centerSoon();}
   update(dirty=true){
@@ -254,6 +259,8 @@ export class Timeline{
       !detail.camera&&!detail.motionPath);
   }
   render(){this.update();}
+  /** The playhead's tab steps aside where it would cover a bracket of the range (the line stays on its frame). */
+  _placeTab(x=(Math.floor(this.pendingScrub??this.editor.tick)+.5)*this.pxPerTick-this.offsetX()){setStyle(this.playheadLabel,'translate',`${this._touch()?0:playheadTabShift(this,x)}px 0`);}
   /** Keeps the playhead in view after a seek: stepping, the transport and Go to frame always bring it back; playback
    * pages the grid only while the playhead was in view, so scrolling away to look at other frames is left alone.
    * A drag scrolls by its own edge (_edgeScroll) and the touch timeline keeps its playhead centred. */
@@ -273,8 +280,7 @@ export class Timeline{
     // would force a layout on every seek.
     const tick=Math.floor(this.pendingScrub??this.editor.tick);this._followPlayhead(tick);
     const x=(tick+.5)*this.pxPerTick-this.offsetX();this.playhead.style.transform=`translateX(${x}px)`;
-    setText(this.playheadLabel,String(tick+1));
-
+    setText(this.playheadLabel,String(tick+1));this._placeTab(x);
   }
   /**
    * Paints the grid (experience.md §5.7) as a sheet of frame cells: every row is a lane with a hairline under it, every
@@ -294,11 +300,17 @@ export class Timeline{
     const ruler=layout.header,bodyTop=layout.contentTop,count=this.tracks.length,pinned=layout.pinned?layout.system:0;
     const first=Math.floor(sx/step),last=Math.ceil((sx+w)/step),interval=step<2?50:step<5?20:step<9?10:5;
     const firstRow=clamp(Math.max(layout.at(bodyTop-ruler+sy),pinned),0,count),lastRow=clamp(layout.at(h-ruler+sy)+1,firstRow,count);
-    const endX=this.editor.totalTicks*step-sx;
+    const total=this._previewTracks(),endX=total*step-sx,touch=this._touch();
     // The backdrop of a band of the grid: the shaded column under each of the ruler's numbers (every 5th frame; wider
     // apart zoomed out; in the ruler only, the bars' seams count frames below), and the quiet area past the end behind
     // a clear end line.
     const backdrop=(top,bottom)=>{
+      if(!touch){
+        ctx.fillStyle=c.surface;ctx.fillRect(0,top,w,bottom-top);
+        if(top<ruler){ctx.fillStyle=c.head;ctx.fillRect(0,top,w,ruler-top);}
+        if(endX<w){const x=Math.max(0,endX);ctx.fillStyle=c.past;ctx.fillRect(x,top,w-x,bottom-top);if(endX>0){ctx.fillStyle=c.lane;ctx.fillRect(Math.round(endX),top,1,bottom-top);}}
+        return;
+      }
       ctx.fillStyle=c.surface;ctx.fillRect(0,top,w,bottom-top);
       ctx.fillStyle=c['row-alt'];const shade=Math.min(bottom,ruler)-top;
       if(shade>0)for(let tick=Math.max(0,first);tick<=last;tick++)if((tick+1)%interval===0)ctx.fillRect(Math.round(tick*step-sx),top,Math.max(1,Math.round(step)),shade);
@@ -310,11 +322,11 @@ export class Timeline{
     const region=(top,bottom,from,to,offset)=>{
       if(bottom<=top||to<=from)return;
       ctx.save();ctx.beginPath();ctx.rect(0,top,w,bottom-top);ctx.clip();
-      // The frame grid the bars lie on: a quiet line at each frame, a clearer one at each of the ruler's numbers.
-      if(!this._touch()){
-        const until=Math.min(last,this.editor.totalTicks-1);
-        if(step>=7){ctx.fillStyle=c.lane;ctx.globalAlpha=.55;for(let tick=Math.max(1,first);tick<=until;tick++)ctx.fillRect(Math.round(tick*step-sx),top,1,bottom-top);ctx.globalAlpha=1;}
-        ctx.fillStyle=c.line;for(let tick=Math.ceil(Math.max(1,first)/interval)*interval;tick<=until;tick+=interval)ctx.fillRect(Math.round(tick*step-sx),top,1,bottom-top);
+      // The frames the bars lie on: a quiet line at each one and a shaded column every fifth, never strong lines.
+      if(!touch){
+        const until=Math.min(last,total-1);
+        if(step>=5){ctx.fillStyle=c.five;for(let tick=Math.floor(Math.max(0,first)/5)*5+4;tick<=until;tick+=5)ctx.fillRect(tick*step-sx,top,step,bottom-top);}
+        if(step>=7){ctx.fillStyle=c.column;for(let tick=Math.max(1,first);tick<=until;tick++)ctx.fillRect(Math.round(tick*step-sx),top,1,bottom-top);}
       }
       // A hairline under every lane.
       ctx.fillStyle=c.lane;
@@ -322,12 +334,12 @@ export class Timeline{
       for(let index=from;index<to;index++)this._paintRow(ctx,index,ruler+layout.top(index)-offset,layout.size(index),first,last,sx);
       ctx.restore();
     };
-    this._grip=this._exposureGrip();
+    this._grip=touch?this._exposureGrip():null;
     region(bodyTop,h,firstRow,lastRow,sy);
     // The pinned rows over the scrolling ones; a hairline under them once rows have scrolled beneath.
     if(pinned){backdrop(ruler,bodyTop);region(ruler,bodyTop,0,pinned,0);if(sy>0){ctx.fillStyle=c.line;ctx.fillRect(0,bodyTop-1,w,1);}}
     const g=this.gesture;
-    if(g?.kind==='move'&&(g.delta||g.rowDelta)||g?.kind==='resize'){
+    if(touch&&(g?.kind==='move'&&(g.delta||g.rowDelta)||g?.kind==='resize')||g?.kind==='move'&&g.rowDelta){
       ctx.save();ctx.beginPath();ctx.rect(0,ruler,w,h-ruler);ctx.clip();
       ctx.strokeStyle=c['accent-line'];ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
       for(const id of this.ids){const row=this.tracks.findIndex(t=>t.id===id)+(g.rowDelta??0);if(row<0||row>=count)continue;
@@ -357,11 +369,35 @@ export class Timeline{
     if(!this.selectedLayers.has(layer.id))return;
     const c=this.colors,step=this.pxPerTick,x=this.start*step-sx,width=(this.end-this.start+1)*step;
     if(x+width<-4||x>this.width+4)return;
+    if(!this._touch())return this._paintPointerSelection(ctx,layer,y,size,sx);
     const {top,height}=this._cellBox(y,size),radius=Math.min(2,width/2,height/2);
     ctx.fillStyle=c['cell-selected'];ctx.beginPath();ctx.roundRect(x+1,top,Math.max(2,width-2),height,radius);
     if(layer.drawing)ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=1;
     ctx.strokeStyle=c['accent-line'];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,top-2,Math.max(2,width),height+4,Math.min(3,width/2));ctx.stroke();
     if(this._touch()&&layer.id===this.selectedTrackId&&(this.touchRange||this.end>this.start))this._paintTouchHandles(ctx,y,size,sx);
+  }
+  /** The pointer's selection: a wash and one thin outline over the cells, where a drag would leave them, and the corner that repeats them. */
+  _paintPointerSelection(ctx,layer,y,size,sx){
+    const g=this.gesture,c=this.colors,step=this.pxPerTick,length=this.end-this.start+1;
+    const start=this.start+(g?.kind==='move'&&!g.rowDelta?g.delta:0),width=(g?.kind==='repeat'?g.count*length:length)*step,x=start*step-sx;
+    ctx.save();ctx.fillStyle=ctx.strokeStyle=c.accent;ctx.globalAlpha=.3;ctx.fillRect(x,y,width,size-1);ctx.globalAlpha=1;
+    ctx.lineWidth=1;ctx.strokeRect(Math.round(x)+.5,y+.5,Math.round(width)-1,size-2);
+    if(length>1&&!layer.locked&&this.tracks[lastSelectedRow(this)]?.id===layer.id){
+      const corner=this.zone?.kind==='repeat'||g?.kind==='repeat'?9:7;
+      ctx.fillRect(x+width-corner+2,y+size-corner-1,corner,corner);ctx.strokeStyle=c.surface;ctx.strokeRect(x+width-corner+1.5,y+size-corner-1.5,corner,corner);
+    }
+    ctx.restore();
+  }
+  /** The rows as the gesture in progress would leave them, and how long the animation would be. */
+  _previewTracks(){
+    const g=this.gesture,total=this.editor.totalTicks;this.previews=null;
+    if(this._touch()||!['move','resize','repeat'].includes(g?.kind))return total;
+    this.previews=new Map();let end=total;
+    for(const id of new Set(g.kind==='resize'?[g.span.id]:this.ids)){
+      const track=previewTrack(this.editor.report._styk.layerSheet.tracks[id],g,{id,selected:this.selectedLayers.has(id),start:this.start,end:this.end,drawing:Boolean(this.editor.getLayer(id)?.drawing)});
+      this.previews.set(id,track);end=Math.max(end,track.end);
+    }
+    return end;
   }
   /**
    * A row's exposures and keys (the VFX and camera-motion lanes paint themselves). An exposure is one rounded bar from
@@ -374,12 +410,19 @@ export class Timeline{
     if(layer.kind.startsWith('vfx')){paintVfxRow(this,ctx,layer,y,size);return;}
     if(layer.kind==='folder')return;
     if(layer.kind==='motion'){paintMotionRow(this,ctx,layer,y,size);return;}
-    const track=this.editor.report._styk.layerSheet.tracks[layer.id],cy=y+size/2;
+    const track=this.previews?.get(layer.id)??this.editor.report._styk.layerSheet.tracks[layer.id],cy=y+size/2;
     const color=layer.kind==='camera'?c['camera-accent']:layer.kind==='scene'?c['scene-accent']:c.ink;
     if(track){
       const from=Math.max(0,sheetKeyAt(track,first).index),blankOf=key=>key.empty??(key.value?.frameId===null);
-      const {top,height}=this._cellBox(y,size);
-      if(!layer.drawing){
+      const {top,height}=this._cellBox(y,size),touch=this._touch(),look=this.getSettings?.()??{},zone=this.gesture?null:this.zone;
+      if(!layer.drawing&&!touch){
+        const tone=look.timelineTint!=='all'?null:layer.kind==='layer'?LAYER_COLORS[layer.color]??c.layer:color;
+        if(layer.visible===false)ctx.globalAlpha=.4;
+        paintPoses(ctx,track,{from,last,step,sx,w,top,height,colors:c,tone,look:look.timelineTween,hot:zone?.id===layer.id?{[zone.kind]:zone.start}:{}});
+        ctx.globalAlpha=1;
+        this._paintSelection(ctx,layer,y,size,sx);
+      }
+      else if(!layer.drawing){
         // One path per fill; bars are clipped a little past the view, so a long hold stays one cheap shape.
         const held=new Path2D(),tweened=new Path2D(),blank=new Path2D(),seams=new Path2D(),lo=-8,hi=w+8;
         for(let i=from;i<track.keys.length;i++){
@@ -389,11 +432,10 @@ export class Timeline{
           if(blankOf(key)){blank.roundRect(a+.5,top+.5,Math.max(0,b-a-1),height-1,radius);continue;}
           const tween=next&&!blankOf(next)&&!['hold','constant'].includes(key.interpolation);
           (tween?tweened:held).roundRect(a,top,Math.max(0,b-a),height,radius);
-          if(step>=10&&this._touch())for(let tick=Math.max(key.tick+1,first);tick<end&&tick<=last+1;tick++)seams.rect(Math.round(tick*step-sx)-.5,top+4,1,height-8);
+          if(step>=10)for(let tick=Math.max(key.tick+1,first);tick<end&&tick<=last+1;tick++)seams.rect(Math.round(tick*step-sx)-.5,top+4,1,height-8);
         }
         const tone=layer.kind==='layer'?LAYER_COLORS[layer.color]??c.layer:color;
-        ctx.fillStyle=tone;ctx.globalAlpha=.42;ctx.fill(held);ctx.globalAlpha=this._touch()?.68:.32;ctx.fill(tweened);ctx.globalAlpha=1;
-        if(!this._touch())paintExposureMarks(ctx,track.keys,{from,first,last,end:track.end,step,sx,w,top,height,cy,tone,colors:c});
+        ctx.fillStyle=tone;ctx.globalAlpha=.42;ctx.fill(held);ctx.globalAlpha=.68;ctx.fill(tweened);ctx.globalAlpha=1;
         ctx.fillStyle=c['cell-divider'];ctx.fill(seams);
         ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.strokeStyle=c['cell-blank'];ctx.stroke(blank);ctx.setLineDash([]);
         this._paintSelection(ctx,layer,y,size,sx);
@@ -414,29 +456,36 @@ export class Timeline{
         this._paintSelection(ctx,layer,y,size,sx);
       }
       // Keys: ink dots at the start of their bar (Camera gold, Scene violet); blank keys and cel starts hollow.
-      const dot=this._touch()?Math.max(3,Math.min(size>=40?7:5.5,step*.3)):Math.max(2.5,Math.min(size<=24?3.5:4.5,step*.34)),rowSelected=this.selectedLayers.has(layer.id),picked=tick=>rowSelected&&tick>=this.start&&tick<=this.end;
+      if(touch||layer.drawing){
+      const dot=touch?Math.max(3,Math.min(size>=40?7:5.5,step*.3)):Math.max(2.5,Math.min(size<=24?3.5:4.5,step*.34)),rowSelected=false;
       const filled=new Path2D(),hollow=new Path2D();
       for(let i=from;i<track.keys.length;i++){
         const key=track.keys[i];if(key.tick>last)break;if(key.tick<first||layer.drawing&&isGap(key))continue;const x=(key.tick+.5)*step-sx;
         if(layer.drawing||blankOf(key)){hollow.moveTo(x+dot*.85,cy);hollow.arc(x,cy,dot*.85,0,Math.PI*2);}
-        // A pose that moves on to the next is a diamond, a held one a dot.
-        else if(!this._touch()&&track.keys[i+1]&&!blankOf(track.keys[i+1])&&!['hold','constant'].includes(key.interpolation)){const d=dot*1.15;filled.moveTo(x,cy-d);filled.lineTo(x+d,cy);filled.lineTo(x,cy+d);filled.lineTo(x-d,cy);filled.closePath();}
         else{filled.moveTo(x+dot,cy);filled.arc(x,cy,dot,0,Math.PI*2);}
       }
-      ctx.fillStyle=this._touch()?color:c.ink;ctx.fill(filled);
+      ctx.fillStyle=color;ctx.fill(filled);
       ctx.lineWidth=1.5;ctx.fillStyle=c.surface;ctx.fill(hollow);ctx.strokeStyle=layer.drawing?c['draw-line']:color;ctx.stroke(hollow);
-      if(!layer.drawing&&!layer.locked)paintEaseBadges(ctx,track.keys,{from,first,last,step,sx,cy,size,colors:c,hover:this.hoverEase?.id===layer.id?this.hoverEase.start:null});
+      }
+      const picked=tick=>this.selectedLayers.has(layer.id)&&tick>=this.start&&tick<=this.end;
       // The hovered frame: an outline, so the frame a click lands on is plain (not over the selection, which has its own).
-      const hover=this.hover;
-      if(hover?.row===index&&!this.gesture&&hover.tick>=0&&hover.tick<this.editor.totalTicks&&!picked(hover.tick)){ctx.strokeStyle=c.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(hover.tick*step-sx+.75,top-1.25,step-1.5,height+2.5,Math.min(3,step/2));ctx.stroke();}
+      const hover=touch||this.zone?.kind==='select'&&this.zone.cursor==='cell'?this.hover:null;
+      if(hover?.row===index&&!this.gesture&&hover.tick>=0&&hover.tick<this.editor.totalTicks&&!picked(hover.tick)){ctx.strokeStyle=c.muted;ctx.lineWidth=touch?1.5:1;ctx.beginPath();if(touch)ctx.roundRect(hover.tick*step-sx+.75,top-1.25,step-1.5,height+2.5,Math.min(3,step/2));else ctx.rect(hover.tick*step-sx+.5,top+.5,step-1,height-1);ctx.stroke();}
       // The selected exposure's end: a grip to drag, holding the pose longer or shorter (today's edge drag). It shows
       // while the pointer is on the row (or dragging it), so a still grid carries no stray marks.
+      const edge=touch?null:this.gesture?.kind==='resize'?{id:this.gesture.span.id,end:this.gesture.span.end+this.gesture.delta}:zone?.kind==='edge'?zone:null;
+      if(edge?.id===layer.id){ctx.fillStyle=c.accent;ctx.fillRect(edge.end*step-sx-1.5,y,3,size-1);}
       const grip=this._grip;
       if(grip?.id===layer.id&&(this.hover?.row===index||this.gesture?.kind==='resize')){const x=grip.end*step-sx;if(x>-4&&x<w+4){ctx.fillStyle=c['accent-line'];ctx.beginPath();ctx.roundRect(x-1.5,cy-7,3,14,1.5);ctx.fill();}}
     }
     // Camera with its Motion row collapsed: a ribbon under its keys says where the camera moves.
     if(layer.kind==='camera'&&this.cameraMotionsCollapsed)paintMotionRibbon(this,ctx,y,size);
-    if(layer.locked){ctx.fillStyle=c.surface;ctx.globalAlpha=.45;ctx.fillRect(0,y,w,size);ctx.globalAlpha=1;}
+    if(layer.locked&&this._touch()){ctx.fillStyle=c.surface;ctx.globalAlpha=.45;ctx.fillRect(0,y,w,size);ctx.globalAlpha=1;}
+    // A locked layer is crossed with faint lines, so its poses stay readable.
+    else if(layer.locked){
+      ctx.save();ctx.beginPath();ctx.rect(0,y,w,size-1);ctx.clip();ctx.strokeStyle=c.muted;ctx.globalAlpha=.25;ctx.lineWidth=1;ctx.beginPath();
+      for(let x=-(sx%9)-size;x<w;x+=9){ctx.moveTo(x,y+size);ctx.lineTo(x+size,y);}ctx.stroke();ctx.restore();
+    }
   }
   /**
    * The ruler: frame numbers every 5 frames across the visible span (past the end too, in a lighter weight), none
@@ -445,7 +494,7 @@ export class Timeline{
   _paintRuler(ctx,{first,last,interval,sx,w,ruler,endX}){
     const c=this.colors,step=this.pxPerTick,playX=(Math.floor(this.pendingScrub??this.editor.tick)+.5)*step-sx;
     // The ruler shares the grid's backdrop (its numbers sit on the shaded columns); a tick at each frame's edge.
-    paintRangeBand(ctx,this,{sx,ruler});
+    if(!this._touch())return this._paintPointerRuler(ctx,{first,last,sx,w,ruler});
     ctx.fillStyle=c.line;ctx.fillRect(0,ruler-1,w,1);
     if(step>=6){ctx.fillStyle=c.tick;for(let tick=Math.max(1,first);tick<=last;tick++)ctx.fillRect(Math.round(tick*step-sx),ruler-5,1,4);}
     ctx.textAlign='center';ctx.textBaseline='middle';
@@ -456,8 +505,6 @@ export class Timeline{
       if(Math.abs(x-playX)<15+half+2)continue;
       ctx.font=`${tick<total?500:400} 11px ${this.font}`;ctx.fillStyle=c.muted;ctx.fillText(label,x,cy);
     }
-    if(this._fixedStrip())paintFixedStrip(ctx,this.onionController,{step,sx,w,endX,colors:c,hover:this.hover?.row===-1&&this.hover.y<FIXED_STRIP?this.hover.tick:null});
-    paintRulerMarks(ctx,this,{sx,w,ruler});
     const g=this.gesture;let timing=null;
     if(g?.kind==='move'&&g.delta)timing=`${this.start+1} → ${this.start+g.delta+1}`;
     else if(g?.kind==='resize'&&g.delta)timing=`${g.span.end} → ${g.span.end+g.delta}`;
@@ -468,22 +515,29 @@ export class Timeline{
       ctx.fillStyle=c['accent-text'];ctx.fillText(timing,x+6,cy);
     }
   }
-  /** The ruler shows the onion skins' reach and fixed frames: it is painted again when they change, not at every sync. */
+  /** The pointer's ruler: the range, a number every fifth frame (every one close up), a tick per frame, the onion strips and the brackets. */
+  _paintPointerRuler(ctx,{first,last,sx,w,ruler}){
+    const c=this.colors,step=this.pxPerTick,total=this.editor.totalTicks,every=step>=26?1:step>=7?5:step>=4?10:step>=3?20:step>=1.5?50:100;
+    const now=Math.floor(this.pendingScrub??this.editor.tick),base=(now+.5)*step-sx,playX=base+playheadTabShift(this,base),tab=Math.max(step,String(now+1).length*7+9)/2+11;
+    const lanes=rulerLanes(this).length,under=lanes*RULER_STRIP,brackets=rangeBrackets(this),y=(under+ruler)/2-1;
+    paintRangeBand(ctx,this,{ruler});
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`11px ${this.font}`;
+    for(let tick=Math.max(0,first);tick<=last;tick++){
+      const x=tick*step-sx,number=tick+1,big=number%5===0||tick===0,middle=x+step/2;
+      if(step>=4){ctx.globalAlpha=.55;ctx.fillStyle=c.muted;ctx.fillRect(Math.round(x),ruler-(big?6:4),1,big?5:3);ctx.globalAlpha=1;}
+      if(number%every!==0&&tick!==0||Math.abs(middle-playX)<tab||brackets&&(Math.abs(middle-brackets.start)<17||Math.abs(middle-brackets.end)<17))continue;
+      ctx.fillStyle=tick<total?c.ink:c.muted;ctx.fillText(String(number),middle,y);
+    }
+    ctx.fillStyle=c.lane;ctx.fillRect(0,ruler-1,w,1);
+    paintRulerMarks(ctx,this,{sx,w,ruler,first,last});this._placeTab();
+  }
+  /** The ruler shows the onion skins' frames: it is painted again when they change, not at every sync. */
   _syncOnion(){
-    const {fixed,settings}=this.onionController,{before,after}=this.onionController.snapshot(),key=[this.onionController.getEnabled(),settings.onionBeforeColor,settings.onionAfterColor,before.span,after.span,...fixed].join();
-    if(key!==this._onionKey){this._onionKey=key;this.update();}
+    const {fixed,settings,lanes}=this.onionController,key=[this.onionController.getEnabled(),lanes,settings.onionRelative,settings.onionWrap,settings.onionBeforeColor,settings.onionAfterColor,settings.onionFixedColor,settings.onionBeforeLevels,settings.onionAfterLevels,fixed].join('|');
+    if(key!==this._onionKey){const lanesKey=lanes.join();this._onionKey=key;if(lanesKey!==this._lanesKey){this._lanesKey=lanesKey;this._extent();}this.update();}
   }
-  /** The ruler's top edge fixes frames as onion skins, one per click, while the onion skins are on. */
-  _fixedStrip(){return Boolean(this.onionController?.getEnabled())&&!this._touch();}
-  _fixedHit(hit){return hit.row<0&&hit.y>=0&&hit.y<FIXED_STRIP&&hit.tick<this.editor.totalTicks&&this._fixedStrip();}
-  /** The curve between two keys under the pointer: the exposure whose easing a click opens. */
-  _easeHit(hit){
-    const layer=this.tracks[hit.row];if(!layer||layer.drawing||layer.locked||!this.editor.getLayer(layer.id)||this._touch())return null;
-    const track=this.editor.report._styk.layerSheet.tracks[layer.id],{index}=track?sheetKeyAt(track,hit.tick):{index:-1};
-    const badge=track&&easeBadgeAt(track.keys,index,this.pxPerTick);if(!badge)return null;
-    const inside=Math.abs(hit.x+this._offsetX()-badge.x)<=EASE_BADGE/2+2&&Math.abs(hit.y-this.rowY(hit.row)-this.rowSize(hit.row)/2)<=EASE_BADGE/2+2;
-    return inside?{id:layer.id,start:track.keys[index].tick}:null;
-  }
+  /** What the pointer is over: the ruler's marks, then the cells. */
+  _zoneAt(hit){return hit.row<0?rulerZone(this,hit):cellZone(this,hit);}
   /** The selected exposure (one layer, unlocked): its layer, first frame and end, for the end grip and its drag. */
   _exposureGrip(){
     if(this.ids.length!==1||this.gesture&&this.gesture.kind!=='resize')return null;
@@ -511,7 +565,7 @@ export class Timeline{
    */
   _paintLabels(first,last,sy){
     const layout=this.layout,pinned=layout.pinned?layout.system:0;
-    const pictures=!this._touch()&&layout.row>=32;const signature=[pinned,layout.header,layout.row,pictures?this.thumbnails.version:'',this.editor.layerViewKey,this.editor.activeLayerId,this.editor._selectedCameraMotion,this.editor._selectedVfxClip,vfxChannelRevision(this.editor),this.layerDrag?.active?`${this.layerDrag.id}/${this.layerDrag.inside}`:'',...this.ids].join(':');
+    const pictures=!this._touch()&&layout.row>=30;const signature=[pinned,layout.header,layout.row,pictures?this.thumbnails.version:'',this.editor.layerViewKey,this.editor.activeLayerId,this.editor._selectedCameraMotion,this.editor._selectedVfxClip,vfxChannelRevision(this.editor),this.layerDrag?.active?`${this.layerDrag.id}/${this.layerDrag.inside}`:'',...this.ids].join(':');
     if(signature!==this.labelSignature){this.labelSignature=signature;this.labelStamp=(this.labelStamp??0)+1;this.labelWindow=null;}
     const view=`${first}:${last}:${sy}`;if(view===this.labelWindow)return;this.labelWindow=view;
     const rows=[];for(let index=0;index<pinned;index++)rows.push(index);for(let index=Math.max(first,pinned);index<last;index++)rows.push(index);
@@ -532,6 +586,8 @@ export class Timeline{
         const eye=this._button(node,'eye',interfaceText("layerTimeline.toggleLayerVisibility"),()=>{const row=this.tracks.find(t=>t.id===node._id);if(row?.kind.startsWith('vfx'))return;return row?.kind==='motion'?this._toggleMotionLane(row):this.editor.setLayerVisible(node._id,!row.visible);});eye.classList.add('sheet-layer-state');
         const lock=this._button(node,'lock',interfaceText("layerTimeline.toggleLayerLock"),()=>this.editor.setLayerLocked(node._id,!this.editor.getLayer(node._id).locked));lock.classList.add('sheet-layer-state');
         const more=element('button',node,'icon-button sheet-layer-state sheet-layer-more');more.type='button';localizedMarkup(more,icon('more'));more.setAttribute('aria-haspopup','menu');this._on(more,'click',event=>{event.stopPropagation();this._layerMenu(node,{clientX:0,clientY:0,currentTarget:more});});
+        stateDrag(this,eye,node,'visible');stateDrag(this,lock,node,'locked');
+        const edge=element('i',node,'sheet-layer-edge');localizedAttribute(edge,'data-tooltip','layerTimeline.hint.rowEdge',{});this._rowEdge(edge,node);
         node._name=name;node._eye=eye;node._lock=lock;node._more=more;this._on(node,'contextmenu',event=>{event.preventDefault();this._layerMenu(node,event);});this.labels.push(node);
       }
       // A node taken for another row goes after the row before it; one renaming its old row saves that name first.
@@ -569,6 +625,14 @@ export class Timeline{
       for (const attribute of ['aria-label', 'title']) localizedAttribute(node._lock, attribute, layer.locked ? 'layerTimeline.unlockName' : 'layerTimeline.lockName', {name});
     }
     for(const node of free){if(this.renaming?.node===node)this.renaming.finish(true,true);if(!node.hidden)node.hidden=true;}
+  }
+  /** The lower edge of a row's name: a drag changes the height of every layer. */
+  _rowEdge(edge,node){
+    let drag=null;
+    this._on(edge,'pointerdown',event=>{if(event.button!==0||this._touch())return;event.preventDefault();event.stopPropagation();const row=this.layout.row;drag={y:event.clientY,row,share:node.getBoundingClientRect().height/row||1};edge.setPointerCapture(event.pointerId);});
+    this._on(edge,'pointermove',event=>{if(!drag)return;const height=clamp(Math.round(drag.row+(event.clientY-drag.y)/drag.share),ROW_RANGE.min,ROW_RANGE.max);if(height!==this.layout.row)this.header?.setRowHeight?.(height);});
+    for(const name of ['pointerup','pointercancel'])this._on(edge,name,()=>{drag=null;});
+    this._on(edge,'dblclick',event=>{event.stopPropagation();this.header?.setRowHeight?.(ROW);});
   }
   /** A layer's (or folder's) own menu, from its ⋯ button or a right-click on its row. */
   _layerMenu(node,event){
@@ -640,7 +704,7 @@ export class Timeline{
     this.update();
   }
   _doubleClick(event){
-    const hit=this._hit(event),layer=this.tracks[hit.row];if(!layer)return;if(layer.kind==='folder')return this.toggleLayerFolder(layer.id);if(layer.kind.startsWith('vfx'))return this._selectVfxRow(layer);if(layer.kind==='motion')return this._selectMotionRow(layer,hit.tick);
+    const hit=this._hit(event),layer=this.tracks[hit.row];if(hit.row<0)return resetRulerMark(this,this._zoneAt(hit));if(!layer)return;if(layer.kind==='folder')return this.toggleLayerFolder(layer.id);if(layer.kind.startsWith('vfx'))return this._selectVfxRow(layer);if(layer.kind==='motion')return this._selectMotionRow(layer,hit.tick);
     const track=this.editor.report._styk.layerSheet.tracks[layer.id],{key,next}=sheetKeyAt(track,hit.tick);
     if(key?.tick!==hit.tick||layer.drawing&&isGap(key)){this._selectCell(hit);if(layer.drawing)this.addFrameCell();else this.addTrackKey();}
     else{if(!this._contains(hit))this._selectCell(hit);this.showEasingPopover(event);}
@@ -655,6 +719,7 @@ export class Timeline{
    * for moving the selection, and the grip shrinks toward today's 4px edge. */
   _resizeHit(hit){
     const grip=this.gesture?null:this._exposureGrip();
+    if(!this._touch()){const zone=hit&&hit.row>=0?cellZone(this,hit):null;return zone?.kind==='edge'?{id:zone.id,start:zone.start,end:zone.end}:null;}
     if(!hit||hit.row<0||!grip||this.tracks[hit.row]?.id!==grip.id)return null;
     const dx=hit.x+this._offsetX()-grip.end*this.pxPerTick;
     const inward=Math.max(4,Math.min(12,(grip.end-grip.start)*this.pxPerTick/2-1));
@@ -676,13 +741,17 @@ export class Timeline{
     if(event.clientX>=bounds.left+this.scroll.clientWidth||event.clientY>=bounds.top+this.scroll.clientHeight)return;
     if(event.button!==0)return;this.onSeek?.();const hit=this._hit(event,bounds);if(hit.row>=this.tracks.length)return;
     try{this.scroll.setPointerCapture(event.pointerId);}catch{/* a replayed tap's finger has already lifted (touch/timeline-touch.mjs) */}this.scroll.focus({preventScroll:true});
-    if(this._fixedHit(hit)){this.onionController.setFixed(hit.tick);this.update();event.preventDefault();return;}
-    const mark=hit.row<0&&rulerMarkAt(this,hit);if(mark){this.gesture=beginRulerMark(this,mark,event);this.update();event.preventDefault();return;}
+    this.hints?.hide();const zone=this._zoneAt(hit);
+    if(zone?.kind==='fixed'){this.onionController.setFixed(hit.tick);this.update();event.preventDefault();return;}
+    if(hit.row<0&&zone){this.gesture=beginRulerMark(this,zone,event);this.update();event.preventDefault();return;}
     if(hit.row<0){this.gesture={kind:'scrub',pointer:event.pointerId};this.onScrubStart?.();this.pendingScrub=hit.tick;this.update(false);event.preventDefault();return;}
     this.audio?.clearSelection();
     if(this.tracks[hit.row]?.kind==='folder'){this.toggleLayerFolder(this.tracks[hit.row].id);event.preventDefault();return;}
     if(this._motionDown(event,hit))return;
-    const ease=!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&this._easeHit(hit);
+    const plain=!event.shiftKey&&!event.ctrlKey&&!event.metaKey;
+    if(zone?.kind==='repeat'&&plain){this.gesture={kind:'repeat',count:1,hit,pointer:event.pointerId,x:event.clientX,y:event.clientY};event.preventDefault();return;}
+    if(zone?.kind==='grip'&&plain){this.gesture={kind:'grip',start:zone.start,hit,pointer:event.pointerId,x:event.clientX,y:event.clientY};event.preventDefault();return;}
+    const ease=plain&&!event.altKey&&zone?.kind==='ease'?{id:zone.id,start:zone.start}:null;
     if(ease){this.gesture={kind:'ease',...ease,hit,pointer:event.pointerId};event.preventDefault();return;}
     const selected=this._contains(hit),span=this._resizeHit(hit),layer=this.tracks[hit.row];
     if(span&&!event.shiftKey&&!event.altKey){this.gesture={kind:'resize',span,hit,pointer:event.pointerId,x:event.clientX,y:event.clientY,delta:0};event.preventDefault();return;}
@@ -698,19 +767,27 @@ export class Timeline{
     if(this._motionMove(event))return;
     const bounds=this.scroll.getBoundingClientRect();
     if(!this.gesture&&(event.clientX>=bounds.left+this.scroll.clientWidth||event.clientY>=bounds.top+this.scroll.clientHeight)){
-      if(this.hover){this.hover=null;this._syncMotionTip(null);this.update();}return;
+      if(this.hover){this.hover=this.zone=null;this.hints?.hide();this._syncMotionTip(null);this.update();}return;
     }
     const hit=this._hit(event,bounds),g=this.gesture;
     if(!g){
-      const resize=this._resizeHit(hit),motion=this._motionCursor(hit),ease=this._easeHit(hit),mark=rulerMarkAt(this,hit)?.kind??null;if(mark!==this.hoverMark){this.hoverMark=mark;this.update();}this.scroll.style.cursor=ease||this._fixedHit(hit)?'pointer':hit.row<0?'ew-resize':resize?'ew-resize':motion??'default';this._syncMotionTip(hit);
-      if(this.hover?.tick!==hit.tick||this.hover?.row!==hit.row||Boolean(resize)!==this.hoverResize||ease?.start!==this.hoverEase?.start||ease?.id!==this.hoverEase?.id||hit.row<0&&hit.y<FIXED_STRIP!==this.hover?.y<FIXED_STRIP){this.hover=hit;this.hoverEase=ease;this.hoverResize=Boolean(resize);this.update();}return;
+      const resize=this._touch()?this._resizeHit(hit):null,motion=this._motionCursor(hit),zone=this._zoneAt(hit);if(!sameZone(zone,this.zone)){this.zone=zone;this.update();}
+      this.scroll.style.cursor=zone?.cursor??(hit.row<0?'ew-resize':resize?'ew-resize':motion??'default');this._syncMotionTip(hit);this.hints?.hover(zone?.hint,event);
+      if(this.hover?.tick!==hit.tick||this.hover?.row!==hit.row||Boolean(resize)!==this.hoverResize){this.hover=hit;this.hoverResize=Boolean(resize);this.update();}return;
     }
     if(g.kind==='ease')return;
-    if(g.kind==='ruler-mark')moveRulerMark(this,g,hit);
+    if(g.kind==='grip'){
+      if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)<=4)return;
+      // The key moves by its strip: it is selected as the drag starts, then the drag is the selection's own.
+      this._selectCell({...g.hit,tick:g.start});if(this.gesture!==g||this.start!==g.start)return this._cancelGesture();
+      g.kind='move';g.delta=g.rowDelta=0;g.copy=event.altKey;
+    }
+    if(g.kind==='ruler-mark')this.hints?.say(moveRulerMark(this,g,hit,event),event);
+    else if(g.kind==='repeat'){if(Math.abs(event.clientX-g.x)>4||g.count>1){g.count=repeatCount(this,hit);this.hints?.say(['layerTimeline.hint.times',{count:g.count}],event);this.update();}}
     else if(g.kind==='scrub'){this.pendingScrub=hit.tick;this.update(false);}
-    else if(g.kind==='select'){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};this.update();}}
-    else if(g.kind==='resize'){g.delta=Math.max(g.span.start+1-g.span.end,Math.round((event.clientX-g.x)/this.pxPerTick));this.update();}
-    else if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){g.delta=Math.max(-this.start,hit.tick-g.hit.tick);g.rowDelta=clamp(hit.row,0,this.tracks.length-1)-g.hit.row;this.update();}
+    else if(g.kind==='select'){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};this.update();const count=Math.abs(hit.tick-g.hit.tick)+1;if(count>1)this.hints?.say(['layerTimeline.hint.frames',{count}],event);else this.hints?.hide();}}
+    else if(g.kind==='resize'){const span=g.span.end-g.span.start;g.delta=Math.max(1-span,Math.round((event.clientX-g.x)/this.pxPerTick));if(g.delta||g.said){g.said=true;this.hints?.say(['layerTimeline.hint.lengthChange',{from:span,to:span+g.delta}],event);}this.update();}
+    else if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){g.delta=Math.max(-this.start,hit.tick-g.hit.tick);g.rowDelta=clamp(hit.row,0,this.tracks.length-1)-g.hit.row;if(!this._touch())g.copy=event.altKey;this.hints?.say([g.copy?'layerTimeline.hint.copyKey':'layerTimeline.hint.moveKey',{from:this.start+1,to:this.start+g.delta+1}],event);this.update();}
     this._edgeScroll(event,bounds);
   }
   /** A drag near the grid's edge scrolls it, faster the closer the pointer is, for as long as it stays there: a range,
@@ -740,17 +817,18 @@ export class Timeline{
     if(this._motionUp())return;
     const g=this.gesture;if(!g)return;
     if(g.kind==='select'&&Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)>4){const hit=this._hit(event);this.pendingCell={...hit,row:clamp(hit.row,0,this.tracks.length-1)};}
-    this._flushScrub({force:true});this.gesture=null;
+    this._flushScrub({force:true});this.gesture=null;this.hints?.hide();
     if(g.kind==='ruler-mark'){endRulerMark(this,g);if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);this.update();return;}
     if(g.kind==='ease'){
       if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);
-      const at=this._easeHit(this._hit(event));if(at?.id!==g.id||at.start!==g.start)return;
+      const at=this._zoneAt(this._hit(event));if(at?.kind!=='ease'||at.id!==g.id||at.start!==g.start)return;
       this._selectCell({...g.hit,tick:g.start});
       // After the press ends: its light dismiss would close a popover opened during it.
       setTimeout(()=>{if(!this.disposed)this.showEasingPopover({clientX:event.clientX,clientY:event.clientY-8});});return;
     }
-    if(g.kind==='resize'&&g.delta)this._run(()=>this.editor.sheetSetDuration(g.span.end+g.delta-g.span.start,g.span.id,g.span.start));
-    else if(g.kind==='resize'&&Math.abs(event.clientX-g.x)<=4&&!this._contains(g.hit))this._selectCell(g.hit);
+    if(g.kind==='resize'&&g.delta){this._run(()=>this.editor.sheetSetDuration(g.span.end+g.delta-g.span.start,g.span.id,g.span.start));if(!this._touch())this._selectCell({row:this.tracks.findIndex(row=>row.id===g.span.id),tick:g.span.start});}
+    else if((g.kind==='resize'||g.kind==='grip')&&Math.abs(event.clientX-g.x)<=4&&!this._contains(g.hit))this._selectCell(g.hit);
+    else if(g.kind==='repeat'&&g.count>1){if(repeatSelection(this,g.count))this.end=this.start+(this.end-this.start+1)*g.count-1;}
     else if(g.kind==='move'&&(g.delta||g.rowDelta)){
       const destinations=this.ids.map(id=>this.tracks[this.tracks.findIndex(t=>t.id===id)+g.rowDelta]?.id);
       const done=this._run(()=>{
@@ -764,7 +842,7 @@ export class Timeline{
     if(this.scroll.hasPointerCapture(event.pointerId))this.scroll.releasePointerCapture(event.pointerId);
     this.onRangeChange?.(this.selectedFrameIndices);this.update();this._centerSoon();
   }
-  _cancelGesture(){this._edge=this._edgeClock=null;if(this.motionTip)this.motionTip.hidden=true;if(this.gesture?.kind==='scrub')this.onScrubEnd?.();if(this.gesture?.kind==='camera-motion')this.onCameraMotionPreview?.(null);if(this.gesture?.kind==='ruler-mark')cancelRulerMark(this);this.gesture=null;this.pendingScrub=null;this.pendingCell=null;this.update();}
+  _cancelGesture(){this._edge=this._edgeClock=null;if(this.motionTip)this.motionTip.hidden=true;if(this.gesture?.kind==='scrub')this.onScrubEnd?.();if(this.gesture?.kind==='camera-motion')this.onCameraMotionPreview?.(null);if(this.gesture?.kind==='ruler-mark')cancelRulerMark(this);this.gesture=null;this.hints?.hide();this.pendingScrub=null;this.pendingCell=null;this.update();}
   /** `evaluate: false`: a step of a run of steps in a dense scene, which shows prepared frames (docs/TIMELINE.md). */
   seek(tick,{evaluate=true}={}){if(!Number.isInteger(tick)||tick<0)throw messageError(new Error(''), "errors.layerTimeline.chooseAValidFrame", {});this.onSeek?.();this.start=this.end=tick;this.editor.seek(tick,{allowBeyondEnd:true,evaluate});this.update();}
   revealPlayhead(){if(this._touch())return this.centerTick(undefined,{smooth:true});const x=this.editor.tick*this.pxPerTick,left=this._offsetX();if(x<left)this._scrollToX(x);else if(x>left+this.width-30)this._scrollToX(x-this.width+60);}
@@ -779,9 +857,7 @@ export class Timeline{
   nextDrawing(blank=false){return this._run(()=>this.editor.nextDrawing([this.editor.activeLayerId],{blank}));}
   /** A blank or copied drawing at the selected cell of the selected drawing rows. */
   drawingKeyHere(blank=false){return this._run(()=>this.editor.drawingKey(this.ids,this.start,{blank}));}
-  /** Fit timeline: the whole animation in the grid's width. */
-  fitAll(){return this.fitFrameRange();}
-  get zoomRange(){return this._touch()?{min:TOUCH_ZOOM.min,max:TOUCH_ZOOM.max}:{min:1,max:36};}
+  get zoomRange(){return this._touch()?{min:TOUCH_ZOOM.min,max:TOUCH_ZOOM.max}:FRAME_RANGE;}
   addFrameCell(){if(this.editor.getLayer(this.editor.activeLayerId)?.drawing)return this._run(()=>this.editor.addDrawingFrame(this.editor.activeLayerId,this.start));const onKey=this.ids.length>0&&this.ids.every(id=>this.editor.layerFrameKeys(id).some(key=>key.tick===this.start));return onKey?this.duplicateFrameAfter():this.addTrackKey();}
   addTrackKey(){return this._run(()=>this.editor.sheetInsertKey(this.ids,this.start));}
   duplicateFrameAfter(){return this._run(()=>{const result=this.editor.sheetDuplicateFrameAfter(this.ids);this.start=this.end=this.editor.tick;this.revealPlayhead();return result;});}
@@ -810,16 +886,20 @@ export class Timeline{
     const editor=this.editor,selected=editor.getLayer(this.selectedTrackId),locked=this.ids.some(id=>editor.getLayer(id)?.locked);
     // The grid's own menu (the ruler, the empty rows): the view, then the layers, then Camera and Scene.
     if(this.tracks.find(row=>row.id===this.selectedTrackId)?.kind==='folder')return this.folderMenu(event,this.selectedTrackId);
-    const hit=view&&event.clientX?this._hit(event):null,ruled=hit?.row<0&&hit.tick<editor.totalTicks&&this.onionController;
-    if(view)return showTimelineMenu(this,event,[ruled&&[
-      {heading:interfaceText('filmstrip.card',{frame:hit.tick+1}),headingKey:'filmstrip.card',headingParams:{frame:hit.tick+1}},
-      {label:interfaceText('onionControls.fixFrame'),labelKey:'onionControls.fixFrame',symbol:'onion',checked:this.onionController.isFixed(hit.tick),action:()=>this.onionController.setFixed(hit.tick)},
-    ],[
-      {heading:interfaceText("layerTimeline.view")},
-      {label:interfaceText("layerTimeline.fitAnimation"), labelKey: "layerTimeline.fitAnimation",symbol:'fit',action:()=>this.fitFrameRange()},
-      {label:interfaceText("layerTimeline.fitSelectedFrames"), labelKey: "layerTimeline.fitSelectedFrames",symbol:'maximize',action:()=>this.fitFrameRange(true)},
-      {label:interfaceText("layerTimeline.revealPlayhead"), labelKey: "layerTimeline.revealPlayhead",symbol:'chevron-right',action:()=>this.revealPlayhead()},
-    ],[
+    const hit=view&&event.clientX?this._hit(event):null;
+    if(hit?.row<0&&hit.tick<editor.totalTicks&&this.onionController){
+      const onion=this.onionController,range=this.header?.playbackRange?.(),total=editor.totalTicks,set=(startTick,endTick)=>()=>this.header.setPlaybackRange({startTick,endTick,tail:endTick===total});
+      return showTimelineMenu(this,event,[[
+        {heading:interfaceText('filmstrip.card',{frame:hit.tick+1}),headingKey:'filmstrip.card',headingParams:{frame:hit.tick+1}},
+        {label:interfaceText('onionControls.fixFrame'),labelKey:'onionControls.fixFrame',symbol:'pin',checked:onion.isFixed(hit.tick),action:()=>onion.setFixed(hit.tick)},
+        {label:interfaceText('onionControls.releaseAll'),labelKey:'onionControls.releaseAll',disabled:!onion.fixed.length,action:()=>onion.clearFixed()},
+      ],[
+        {label:interfaceText('timeline.rangeStartsHere'),labelKey:'timeline.rangeStartsHere',symbol:'range',action:set(hit.tick,Math.max(hit.tick+1,range?.endTick??total))},
+        {label:interfaceText('timeline.rangeEndsHere'),labelKey:'timeline.rangeEndsHere',action:set(Math.min(hit.tick,range?.startTick??0),hit.tick+1)},
+        {label:interfaceText('timeline.rangeRemove'),labelKey:'timeline.rangeRemove',disabled:!range,action:()=>this.header.setPlaybackRange(null)},
+      ]]);
+    }
+    if(view)return showTimelineMenu(this,event,[[
       {heading:interfaceText("layerTimeline.layers")},
       ...this.layerFolderMenuItems(),
       {label:interfaceText("layerTimeline.findLayers"), labelKey: "layerTimeline.findLayers",symbol:'search',shortcut:'Ctrl+F',action:()=>this.openLayerSearch()},
@@ -864,7 +944,7 @@ export class Timeline{
        locked&&{disabled:this.ids.some(id=>editor.isLayerFocusLocked(id)),label:interfaceText("layerTimeline.unlockLayers"), labelKey: "layerTimeline.unlockLayers",symbol:'unlock',action:()=>{for(const id of this.ids)editor.setLayerLocked(id,false);}}],
     ]);
   }
-  destroy(){this._offOnion?.();this.thumbnails.destroy();this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.root.remove();}
+  destroy(){this._offOnion?.();this.hints?.destroy();this.thumbnails.destroy();this.layerFilterPopover?.destroy();if(this.ownsLayerView)this.layerView.destroy();this.editor.clearLayerFocus();this.disposed=true;this._unmountTouchActions();cancelAnimationFrame(this._centerFrame??0);this.audio?.destroy();this._cancelGesture();this.events.abort();this.menuEvents?.abort();this.observer.disconnect();if(this.raf)cancelAnimationFrame(this.raf);this.menu?.remove();this.easingPopover?.hidePopover();this.headerTools.classList.remove('audio-selection');this.root.remove();}
 }
 
 Object.assign(Timeline.prototype,cameraMotionTimelineMethods,timelineOrganizationMethods,timelineTouchMethods);

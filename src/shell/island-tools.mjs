@@ -1,6 +1,6 @@
 /**
  * The window buttons of a panel group (dock-host.mjs), at the end of its header: float it, float it and pin it, fold it
- * to icons; on a floating window, pin it (it stays in front and where it is), fold it to its icons and dock it back.
+ * to icons (the timeline to its bar, where the same button opens it again); on a floating window, pin it (it stays in front and where it is), fold it to its icons and dock it back.
  * A folded floating window shows its panels as icons, one press away. The pointer interface only (features/panels.css
  * hides them from touch, whose sheets have their own controls).
  */
@@ -22,7 +22,7 @@ export function createIslandTools({document: doc, workspace, show, glyphOf, name
     const {group, active, float, pinned} = state;
     if (command === 'float') workspace.float(active);
     else if (command === 'dock') workspace.dockFloat(float);
-    else if (command === 'fold') workspace.collapse(group, true);
+    else if (command === 'fold') workspace.collapse(group);
     else if (float) workspace.pinFloat(float, !pinned);
     else { workspace.float(active); workspace.pinPanel(active, true); }
   }
@@ -55,7 +55,11 @@ export function createIslandTools({document: doc, workspace, show, glyphOf, name
     for (const {id, docked, float} of TOOLS) {
       const button = bar.buttons.get(id), key = state.float ? float : docked;
       setHidden(button, !key || folded);
-      if (key) for (const attribute of ['aria-label', 'data-tooltip']) localizedAttribute(button, attribute, id === 'pin' && state.pinned ? 'dockTabs.unpin' : key);
+      const closed = id === 'fold' && state.collapsed && !state.float;
+      if (key) for (const attribute of ['aria-label', 'data-tooltip']) localizedAttribute(button, attribute, id === 'pin' && state.pinned ? 'dockTabs.unpin' : closed ? 'dockTabs.expand' : key);
+      // A group that keeps its header while collapsed shows which way the button goes.
+      if (id === 'fold' && state.foldable && button.dataset.glyph !== String(closed)) { button.dataset.glyph = String(closed); localizedMarkup(button, icon(closed ? 'unfold-vertical' : 'fold-vertical')); }
+      if (id === 'fold') setAttr(button, 'aria-expanded', state.float ? null : String(!closed));
       if (id === 'pin') setAttr(button, 'aria-pressed', state.float ? String(Boolean(state.pinned)) : null);
     }
     // Folded: an icon per panel that opens the window again on that panel.

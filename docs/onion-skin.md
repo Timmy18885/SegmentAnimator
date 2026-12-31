@@ -1,7 +1,7 @@
 # Onion skin sampling
 
 Onion skin starts enabled each session. Press O or use the timeline's Onion skin
-button to toggle it; its range and appearance preferences stay saved.
+button to toggle it; what is on, the opacities and the appearance stay saved.
 
 The engine's session plans the skins (`styk-edit/src/onion_skins.rs`) and the stage
 draws them (`styk-wasm` `Stage::set_onions`); the interface sends the settings, the
@@ -9,6 +9,15 @@ selection and the figures it hides (`OnionController.request`) and holds no ghos
 its own. Each skin is the document evaluated at its tick, the same `evaluatedFrame`
 scene as the editor and the stage, so it shows the committed pose, never the draft of
 a gesture in progress.
+
+**The plan is the interface's.** `src/onion-plan.mjs` lists the skins as `onionPlan`, `[{tick, side, distance, opacity, layer}]`,
+and the engine draws exactly those: `side` -1 takes the colour of Before, 1 of After and 0 of the fixed frames
+(`onionFixedColor`); with a `layer` only that layer is drawn, otherwise the whole frame. The ruler's strips show the same
+list. *Relative* takes the frames one by one; *Only changes* walks each visible layer's keys, counting a held pose once,
+skipping blank ones and poses that look the same as the one before, and taking a movement frame by frame. *Go around*
+continues at the other end of the playback range. The frame on show is never a skin.
+
+A request without `onionPlan` leaves the plan to the engine, as below: tests and tools use it, the interface doesn't.
 
 Keyframe mode samples each visible user layer's keys independently when a layer
 sheet exists. Camera, Scene and other layers cannot use up its neighbouring poses;

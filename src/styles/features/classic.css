@@ -48,7 +48,7 @@
   :where(:root:not([data-input="touch"])) .workspace-switch .ui-dot { display: none; }
   :where(:root:not([data-input="touch"])) .shell-top .workspace-switch { --_h: 32px; block-size: 32px; }
   :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item { block-size: 32px; padding-inline: var(--space-3); border-inline-start: 1px solid var(--surface-field); border-radius: 0; color: var(--text-1); }
-  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item[aria-pressed="true"] { background: var(--accent-line); color: #0c1a26; /* artwork: ink on the accent */ font-weight: var(--weight-semibold); box-shadow: none; }
+  :where(:root:not([data-input="touch"])) .workspace-switch .ui-segmented-item[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); font-weight: var(--weight-semibold); box-shadow: none; }
 
   /* ---- Panels: a header row with tabs that join the panel under them ---- */
   :where(:root:not([data-input="touch"])) .shell-island > .shell-tabs {
@@ -81,7 +81,7 @@
   .rail-props > .ui-quick { flex-direction: column; align-items: center; gap: 2px; margin: 0; container-type: normal; }
   :where(.shell-rail[data-columns]) > .rail-props > .ui-quick { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
   .rail-props .ui-quick-sep { display: none; }
-  .rail-props .ui-button.ui-quick-word { --_bg: transparent; flex: none; inline-size: 30px; block-size: 28px; padding: 0; border-radius: var(--radius-sm); }
+  .rail-props .ui-button.ui-quick-word { --_bg: transparent; flex: none; inline-size: var(--icon-box-tool); block-size: var(--icon-box-lg); padding: 0; border-radius: var(--radius-sm); }
   .rail-props .ui-quick-word > .ui-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   :where(:root[data-chrome="compact"]) .rail-props .ui-button.ui-quick-word { block-size: 25px; }
   :where(.workspace:is([data-rail="top"], [data-rail="bottom"])) > .shell-rail > .rail-props { margin: 0 0 0 var(--space-2); padding: 0 0 0 var(--space-2); box-shadow: inset 1px 0 0 var(--line-2); }
@@ -89,6 +89,15 @@
 
   /* A switch of two or three choices: joined buttons, the chosen one pressed. */
   :where(:root:not([data-input="touch"])) .ui-segmented-item:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) { box-shadow: inset 0 0 0 1px var(--line-control); }
+
+  /* The tools' squares and glyphs follow the icon size of the settings. */
+  :where(:root:not([data-input="touch"])) .shell-rail .ui-tool-button { --icon-size: var(--icon-glyph-tool); }
+  :where(:root:not([data-input="touch"])) .shell-rail .tool-dock .ui-tool-button { inline-size: var(--icon-box-tool); block-size: var(--icon-box-tool); }
+  :where(:root:not([data-input="touch"])) .ui-tool-button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  :where(:root:not([data-input="touch"])) .ui-tool-button:where([aria-pressed="true"]) > .ui-tool-tick { background: var(--text-3); }
+
+  /* A window's own buttons only say with their glyph whether it is open. */
+  :where(:root:not([data-input="touch"])) .shell-island-tools > .ui-icon-button[aria-expanded="true"]:where(:not(:hover)) { background: transparent; color: var(--text-2); }
 
   /* A pressed toggle: filled and outlined in the accent. */
   :where(:root:not([data-input="touch"])) :is(.ui-icon-button, .ui-button, .ui-tool-button)[aria-pressed="true"] { background: var(--accent-soft); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--accent-line); }
@@ -103,9 +112,7 @@
   .tl-start > .tl-readout > .tl-frames { font-weight: var(--weight-semibold); color: var(--text-1); }
   :where(.timeline-toolbar:not([data-slim])) .tl-frames { display: none; }
   .tl-start > .tl-fps { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-small); color: var(--text-2); }
-  :where(.timeline-toolbar[data-slim]) .tl-autokey > .ui-label { display: none; }
-  :where(.timeline-toolbar[data-slim]) .tl-autokey { --_px: 0px; inline-size: 26px; }
-  :where(.timeline-toolbar[data-slim]) .tl-play { inline-size: 26px; block-size: 26px; border-radius: var(--radius-sm); }
+  :where(.timeline-toolbar[data-slim]) .tl-play { inline-size: 26px; block-size: var(--icon-box-md); border-radius: var(--radius-sm); }
   .tl-size-popover { min-inline-size: 0; inline-size: 84px; }
   .tl-size-popover > .ui-popover-body { padding: 0; overflow: visible; }
   .tl-size-body { display: grid; grid-template-columns: 1fr 1fr; padding: var(--space-2) var(--space-1); }
@@ -114,8 +121,6 @@
   .tl-size-column > .tl-size-slider { writing-mode: vertical-lr; direction: rtl; inline-size: 120px; block-size: 18px; }
   .tl-size-column > .tl-size-slider::-webkit-slider-runnable-track { background: linear-gradient(to top, var(--slider-fill) var(--_p), var(--slider-track) var(--_p)); }
   .tl-size-column > output { font: var(--type-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
-  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { content: ""; position: absolute; inset: 1px auto 2px 0; inline-size: 4px; background: var(--layer-color); }
-  :where(:root:not([data-input="touch"])) .sheet-layer-name > .sheet-layer-dot { display: none; }
   /* The layer's picture stands on the stage's paper in both themes. */
   .sheet-layer-name > .sheet-layer-thumb { flex: none; block-size: calc(100% - 4px); max-block-size: 44px; inline-size: auto; aspect-ratio: 3 / 2; margin-inline-start: 3px; background: #d9dbde; /* artwork: paper */ }
   :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-name { block-size: 100%; }
@@ -137,7 +142,7 @@
   :where(:root:not([data-input="touch"])) .shell-rail :where(.tool-dock) { gap: 2px; padding: 0; }
   .rail-figure { display: grid; justify-items: center; gap: 2px; margin-block-start: var(--space-1); padding-block-start: var(--space-1); box-shadow: inset 0 1px 0 var(--line-2); }
   .rail-figure:where([hidden]) { display: none; }
-  .rail-figure > .ui-tool-button { inline-size: 30px; block-size: 28px; }
+  .rail-figure > .ui-tool-button { inline-size: var(--icon-box-tool); block-size: var(--icon-box-lg); }
   :where(:root[data-chrome="compact"]) .rail-figure > .ui-tool-button { block-size: 25px; }
   :where(:root[data-chrome="compact"]) .rail-figure { gap: 0; margin-block-start: 2px; padding-block-start: 2px; }
   :where(:root:not([data-input="touch"])) .shell-rail > :is(.tool-dock, .rail-figure) { flex: none; }
@@ -196,11 +201,44 @@
   :where(:root:not([data-input="touch"]) #user-library) .library-foot { background: var(--surface-well); padding-inline: var(--space-1); }
   :where(:root:not([data-input="touch"]) #user-library) .library-project > summary { background: var(--surface-well); }
 
-  /* ---- The layers' names: eye and lock first, then the layer's picture and name ---- */
-  :where(:root:not([data-input="touch"])) .layer-timeline { --sheet-label: 280px; }
-  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer { padding-inline: var(--space-1) var(--space-1); }
-  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-state { order: -1; }
+  /* ---- The layers' names, as in Flash: a dot for the eye and the lock at rest, their glyph once they are on or the row is
+     under the pointer, and the layer's colour in one small square. No other mark of the timeline takes that colour. ---- */
+  :where(:root:not([data-input="touch"])) .layer-timeline { --sheet-label: 218px; }
+  :where(:root:not([data-input="touch"])) .layer-timeline .sheet-label-head { gap: 0; padding-inline: 7px 3px; align-items: end; padding-block-end: 3px; background: var(--sheet-head); }
+  :where(:root:not([data-input="touch"])) .layer-timeline .sheet-label-head > .sheet-label-title { align-self: center; font: var(--type-small); letter-spacing: 0; text-transform: none; }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer { gap: 1px; padding-inline: 2px; }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="folder"], [data-kind="vfx"], [data-kind="motion"]) { padding-inline-start: 6px; }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer[data-selected="true"] { background: var(--surface-selected); }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-state { order: -1; position: relative; inline-size: var(--icon-box-xs); block-size: min(var(--icon-box-xs), 100%); }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-state > svg { inline-size: var(--icon-glyph-sm); block-size: var(--icon-glyph-sm); }
+  :where(:root:not([data-input="touch"])) :where(.sheet-layer:not(:hover, :focus-within)) > .sheet-layer-state:not([data-on="true"]) > svg { opacity: 0; }
+  :where(:root:not([data-input="touch"])) :where(.sheet-layer:not(:hover, :focus-within)) > .sheet-layer-state:not([data-on="true"], .sheet-layer-more)::after {
+    content: ""; position: absolute; inset: calc(50% - 1.5px) auto auto calc(50% - 1.5px); inline-size: 3px; block-size: 3px; border-radius: 50%; background: var(--text-3);
+  }
   :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-more { order: 2; }
   :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-camera-disclosure { order: -1; }
-  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="layer"])::before { position: static; order: 0; align-self: stretch; inline-size: 5px; margin: 1px 0 2px var(--space-1); content: ""; background: var(--layer-color); }
+  :where(:root:not([data-input="touch"])) .sheet-layer > .sheet-layer-name { gap: 6px; padding-inline: 3px 0; }
+  :where(:root:not([data-input="touch"])) .sheet-layer-name > .sheet-layer-dot { --_s: 9px; margin: 0; border-radius: 0; box-shadow: 0 0 0 1px var(--sheet-line); }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="camera"], [data-kind="scene"]) { background: var(--sheet-head); }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="camera"], [data-kind="scene"]) > .sheet-layer-name { color: var(--text-1); }
+  :where(:root:not([data-input="touch"])) .sheet-labels > .sheet-layer:where([data-kind="camera"], [data-kind="scene"]) > .sheet-layer-name > svg { color: var(--text-3); }
+  /* The lower edge of a row changes the height of them all. */
+  .sheet-layer-edge { position: absolute; inset: auto 0 0; block-size: 4px; cursor: ns-resize; }
+  .sheet-layer-edge:hover { background: var(--accent-line); opacity: 0.6; }
+  :where(:root[data-input="touch"]) .sheet-layer-edge { display: none; }
+
+  /* The playhead's tab stands on the numbers' row, under the onion skin's lanes. */
+  :where(:root:not([data-input="touch"])) .layer-timeline .sheet-playhead > span {
+    inset-block: calc(var(--sheet-ruler, var(--timeline-header)) - 21px) auto; min-inline-size: 22px; block-size: 18px; padding: 0 3px; border-radius: 1px; line-height: 18px;
+  }
+
+  /* What a press on the timeline does, beside the pointer (timeline-hints.mjs). */
+  .timeline-hint {
+    position: fixed; inset: 0 auto auto 0; z-index: var(--z-floating); max-inline-size: 260px; padding: 3px 7px; border-radius: var(--radius-sm);
+    background: var(--surface-inverse); color: var(--text-inverse); font: var(--type-small); pointer-events: none;
+  }
+  .timeline-hint:where([hidden]) { display: none; }
+  .timeline-hint > b { display: block; font-weight: var(--weight-semibold); }
+  .timeline-hint > span { display: block; color: var(--text-inverse-2); }
+  .timeline-hint > span:where([hidden]) { display: none; }
 }

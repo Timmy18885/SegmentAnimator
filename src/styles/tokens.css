@@ -106,13 +106,15 @@
     --blue-550: #0a8ae6;      /* 1-2px rings on light, 3.12:1 [mist-200] */
     --blue-600: #006dd1;      /* site --blue-ink, 5.11:1 [paper] */
     --blue-700: #0059ab;      /* blue text on mist-200, 6.00:1 */
-    --blue-420: #4a9fe0;      /* dark: a calmer accent on the classic greys, 4.3:1 [grey-800] */
-    --blue-300: #8cc8f5;      /* dark: blue text on the pressed tint, 5.0:1 [blue-820] */
-    --blue-820: #1f4f78;      /* dark: a pressed or selected control */
-    --blue-810: #286191;
-    --blue-840: #21445f;      /* dark: a selected row */
-    --blue-150: #b9d8f0;      /* light: a pressed or selected control */
-    --blue-170: #a5ccea;
+    --blue-420: #7ba7d0;      /* dark: the accent, a grey blue: the strong colours are the layers', 4.8:1 [grey-800] */
+    --blue-300: #aecbe8;      /* dark: blue text on the pressed tint, 4.6:1 [blue-820] */
+    --blue-820: #46525e;      /* dark: a pressed or selected control */
+    --blue-810: #505e6c;
+    --blue-840: #3f4a55;      /* dark: a selected row */
+    --blue-150: #b7cadb;      /* light: a pressed or selected control */
+    --blue-170: #a7bdd1;    /* light: that, hovered */
+    --blue-560: #3a74ab;      /* light: the accent, a grey blue, 3.7:1 [grey-140] */
+    --blue-710: #2a5780;      /* light: blue text on the pressed tint, 4.5:1 [blue-150] */
     --blue-850: #17344d;
     --blue-900: #132a3e;
 
@@ -314,7 +316,7 @@
     --dot-size: 1px;
 
     /* Geometry mirrored by JavaScript constants. Change both together. */
-    --timeline-row: 40px;         /* layer-timeline.mjs ROW */
+    --timeline-row: 26px;         /* timeline-rows.mjs ROW */
     --timeline-header: 32px;      /* layer-timeline.mjs HEADER */
     --audio-row: 64px;            /* audio-timeline.mjs ROW (unchanged in this programme) */
     --audio-ruler: 22px;          /* audio-timeline.mjs RULER */
@@ -324,6 +326,29 @@
   }
   /* The compact chrome of windows under 801px tall gives the stage the band's air (layout-solver.mjs chromeFor). */
   :root[data-chrome="compact"] { --topbar-h: max(36px, calc(36px / var(--ui-scale))); }
+
+  /* Settings > Interface > Icons (settings.iconSize): compact is the pointer interface's own size, large is what it had
+     before. Fields and words keep their size; only the glyphs and the squares that hold them shrink. */
+  :root {
+    --icon-box-xs: 20px;
+    --icon-box-sm: 21px;
+    --icon-box-md: 22px;
+    --icon-box-lg: 24px;
+    --icon-box-tool: 26px;
+    --icon-glyph-sm: 14px;
+    --icon-glyph: 15px;
+    --icon-glyph-tool: 16px;
+  }
+  :root:is([data-icons="large"], [data-input="touch"]) {
+    --icon-box-xs: var(--control-xs);
+    --icon-box-sm: var(--control-sm);
+    --icon-box-md: var(--control-md);
+    --icon-box-lg: var(--control-lg);
+    --icon-box-tool: 30px;
+    --icon-glyph-sm: var(--icon-md);
+    --icon-glyph: var(--icon-lg);
+    --icon-glyph-tool: var(--icon-xl);
+  }
 
   /* The touch interface (docs/TOUCH.md): every control grows to a fingertip's target, the icons with it. A phone's
      targets are at least 44px, a tablet's 40; the safe areas keep controls off notches and the home indicator. */
@@ -399,9 +424,9 @@
     --text-placeholder: var(--grey-60);
     --text-inverse: var(--paper);             /* on --surface-inverse, 19.41 */
     --text-inverse-2: rgba(255, 255, 255, 0.68);
-    --text-on-accent: var(--ink-900);         /* on --accent #0d99ff, 6.49 */
-    --text-on-strong: var(--paper);           /* on --accent-strong (#0a8ae6): 3.63, glyphs and bold words only */
-    --text-link: var(--blue-600);
+    --text-on-accent: var(--paper);           /* on --accent, 4.9 */
+    --text-on-strong: var(--paper);           /* on --accent-strong, 4.9 */
+    --text-link: var(--blue-710);
 
     /* Lines. line-1..3 are decorative; line-control meets 3:1 for control boundaries */
     --line-1: var(--grey-200);
@@ -410,22 +435,22 @@
     --line-control: var(--grey-560);
 
     /* Accent: one blue, four jobs */
-    --accent: var(--blue-500);                /* fills and graphics: playhead, keys, selection marks */
-    --accent-strong: var(--blue-550);         /* vivid fills behind white glyphs: the active tool, switch on, checkbox */
-    --accent-line: var(--blue-550);           /* 1-2px rings: selection outline, focus, drop zones */
-    --accent-text: var(--blue-700);
-    --accent-text-strong: var(--blue-700);    /* blue text on well, pressed and hover tints: 6.00 [well] 5.91 [accent-soft-hover] */
+    --accent: var(--blue-560);                /* fills and graphics: playhead, keys, selection marks */
+    --accent-strong: var(--blue-560);         /* vivid fills behind white glyphs: the active tool, switch on, checkbox */
+    --accent-line: var(--blue-560);           /* 1-2px rings: selection outline, focus, drop zones */
+    --accent-text: var(--blue-710);
+    --accent-text-strong: var(--blue-710);    
     --accent-soft: var(--blue-150);
     --accent-soft-hover: var(--blue-170);
 
     /* Selection */
     --selection-fill: var(--blue-150);
-    --selection-line: var(--blue-550);
-    --selection-text: var(--blue-700);
+    --selection-line: var(--blue-560);
+    --selection-text: var(--blue-710);
     --text-selection: rgba(13, 153, 255, 0.22); /* ::selection */
 
     /* Focus */
-    --focus-ring: var(--blue-550);            /* outset rings: 3.63 [surface] 3.36 [sunken, field] 3.12 [well] */
+    --focus-ring: var(--blue-560);            /* outset rings: 3.7 [surface] 4.6 [sunken] */
     --inverse-focus: var(--blue-400);         /* ring on --surface-inverse (toasts, range chip): 8.23 */
     --export-focus: var(--ink-900);           /* ring on the lime export pane: 15.04 */
     --focus-halo: rgba(13, 153, 255, 0.18);   /* field double ring */
@@ -447,7 +472,7 @@
     --switch-knob-off: var(--slate-600);
     --switch-knob-on: var(--paper);
     --slider-track: var(--grey-200);
-    --slider-fill: var(--blue-500);
+    --slider-fill: var(--blue-560);
     --slider-thumb: var(--paper);
     --value-fill: var(--grey-180);
     --value-fill-hover: var(--grey-200);
@@ -568,8 +593,8 @@
     --text-placeholder: var(--grey-420);
     --text-inverse: var(--ink-900);
     --text-inverse-2: rgba(12, 13, 18, 0.64);
-    --text-on-accent: var(--ink-900);         /* 6.49 on #0d99ff */
-    --text-on-strong: var(--ink-900);         /* dark --accent-strong is #0d99ff: ink, never white */
+    --text-on-accent: var(--ink-900);         
+    --text-on-strong: var(--ink-900);         /* dark --accent-strong is light: ink, never white */
     --text-link: var(--blue-400);
 
     --line-1: var(--grey-840);
@@ -738,14 +763,14 @@
     --sheet-line: var(--grey-250);
     --sheet-ink: var(--ink-900);              /* key fill without a layer colour */
     --sheet-muted: var(--grey-60);
-    --sheet-accent: var(--blue-550);          /* keys, tween lines, range outline: 3.63 on white */
+    --sheet-accent: var(--blue-560);          /* the selection's outline */
     --sheet-selected: var(--blue-150);
     --sheet-span: var(--grey-200);
     --sheet-tween: var(--blue-100);           /* tween span */
     --sheet-camera-accent: var(--gold-500);   /* the camera's colour everywhere (its section badge, the stage frame) */
     --sheet-camera-tint: var(--gold-50);
     --sheet-layer: var(--slateblue-400);
-    --sheet-lane: var(--grey-200);
+    --sheet-lane: var(--grey-220);
     --sheet-tick: var(--grey-220);
     --sheet-scene-accent: var(--violet-500);
     --sheet-scene-tint: var(--violet-50);
@@ -763,7 +788,7 @@
     --sheet-cell-tween: rgba(124, 92, 255, 0.3);  /* a tween's bar: time's violet */
     --sheet-cell-divider: rgba(255, 255, 255, 0.55);
     --sheet-cell-blank: var(--grey-500);
-    --sheet-cell-selected: rgba(13, 153, 255, 0.32);  /* the selected frames' wash, over the bars */
+    --sheet-cell-selected: rgba(58, 116, 171, 0.32);  /* the selected frames' wash, over the bars */
     --sheet-hatch: rgba(12, 13, 18, 0.05);
     --sheet-end: var(--grey-560);
     --sheet-playhead: var(--red-600);
@@ -784,6 +809,17 @@
     --sheet-fx-line: var(--rose-700);         /* 5.78 */
     --sheet-draw-line: var(--orange-700);     /* 5.55 */
     --sheet-key-outline: rgba(12, 13, 18, 0.28);  /* 1px edge: defines light hues (gold) on white without a black ring */
+    /* The pointer interface's timeline (timeline-marks.mjs, timeline-ruler-marks.mjs): greys for what is held, one muted
+       blue for what moves; a layer's colour stays on its mark. */
+    --sheet-five: #e9e9e9;                    /* every fifth frame's column */
+    --sheet-column: #e2e2e2;                  /* the line at each frame */
+    --sheet-held: #dadada;
+    --sheet-tweened: #b9c7df;
+    --sheet-tween-ink: #3f5b89;               /* 4.0 [sheet-tweened] */
+    --sheet-past: #d3d3d3;                    /* after the last frame */
+    --sheet-head: #cfcfcf;
+    --sheet-range: #4b5157;                   /* the playback range's ends */
+    --sheet-range-fill: #dde3e9;
 
     --audio-ink: var(--mint-700);
     --audio-fill: var(--mint-50);
@@ -829,7 +865,7 @@
     --sheet-cell-tween: rgba(124, 92, 255, 0.5);
     --sheet-cell-divider: rgba(0, 0, 0, 0.28);
     --sheet-cell-blank: var(--grey-560);
-    --sheet-cell-selected: rgba(74, 159, 224, 0.42);
+    --sheet-cell-selected: rgba(123, 167, 208, 0.4);
     --sheet-hatch: rgba(255, 255, 255, 0.04);
     --sheet-end: var(--grey-500);
     --sheet-playhead: var(--red-500);
@@ -848,6 +884,15 @@
     --sheet-fx-line: var(--rose-300);         /* 6.84 */
     --sheet-draw-line: var(--orange-500);     /* 5.94 */
     --sheet-key-outline: rgba(0, 0, 0, 0.55);  /* decorative in dark: every layer hue is >= 3:1 on the rows */
+    --sheet-five: #313131;
+    --sheet-column: #343434;
+    --sheet-held: #474747;
+    --sheet-tweened: #46566f;
+    --sheet-tween-ink: #a9bfe0;               /* 4.0 [sheet-tweened] */
+    --sheet-past: #212121;
+    --sheet-head: #303030;
+    --sheet-range: #c4c4c4;
+    --sheet-range-fill: #3d4248;
 
     --audio-ink: var(--mint-300);
     --audio-fill: var(--mint-900);
@@ -858,6 +903,23 @@
     --canvas-label-text: var(--ink-900);
     --canvas-pivot: var(--ink-900);          /* the artboard stays white in dark */
     --canvas-muted: var(--slate-450);
+  }
+
+  /* The pointer interface keeps strong colours for the layers' marks: what a panel or an effect is, its glyph and its name
+     say, not a colour of its own. */
+  :root[data-theme]:not([data-input="touch"]) {
+    --tint-select-soft: var(--surface-well);
+    --tint-select-ink: var(--text-2);
+    --tint-time-soft: var(--surface-well);
+    --tint-time-ink: var(--text-2);
+    --tint-library-soft: var(--surface-well);
+    --tint-library-ink: var(--text-2);
+    --tint-draw-soft: var(--surface-well);
+    --tint-draw-ink: var(--text-2);
+    --tint-fx-soft: var(--surface-well);
+    --tint-fx-ink: var(--text-2);
+    --tint-camera-soft: var(--surface-well);
+    --tint-camera-ink: var(--text-2);
   }
 
   /* ------------------------------------------------------------------------
@@ -950,6 +1012,7 @@
       --sheet-ink: CanvasText; --sheet-muted: CanvasText; --sheet-accent: Highlight; --sheet-selected: Canvas;
       --sheet-span: GrayText; --sheet-tween: GrayText; --sheet-playhead: Highlight; --sheet-playhead-ink: HighlightText; --sheet-playhead-tab: Highlight; --sheet-cel: Canvas; --sheet-cel-line: CanvasText;
       --sheet-end: CanvasText; --sheet-hatch: GrayText; --sheet-key-outline: CanvasText;
+      --sheet-five: Canvas; --sheet-column: Canvas; --sheet-held: GrayText; --sheet-tweened: GrayText; --sheet-tween-ink: Canvas; --sheet-past: Canvas; --sheet-head: Canvas; --sheet-range: CanvasText; --sheet-range-fill: Canvas;
       --sheet-cell: GrayText; --sheet-cell-tween: GrayText; --sheet-cell-divider: Canvas; --sheet-cell-blank: CanvasText; --sheet-cell-selected: Highlight;
       --canvas-selection: Highlight;
       --canvas-label-bg: CanvasText; --canvas-label-text: Canvas; --canvas-muted: GrayText;

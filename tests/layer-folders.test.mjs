@@ -70,7 +70,7 @@ test('arranging layers restacks them and changes their folder in one undo step',
 test('the pinned rows leave room for three content rows before they scroll with them', () => {
   const rows=lanes=>[{kind:'camera'},...Array.from({length:lanes},()=>({kind:'motion'})),{kind:'scene'},{kind:'layer'}];
   assert.equal(sheetRowLayout(rows(2),{viewport:290}).pinned,true);
-  assert.equal(sheetRowLayout(rows(3),{viewport:290}).pinned,false);
+  assert.equal(sheetRowLayout(rows(7),{viewport:290}).pinned,false);
   assert.equal(sheetRowLayout(rows(8),{viewport:800}).pinned,true,'Half of a tall grid still pins');
 });
 test('collapse and folder search preserve visibility and fixed row geometry', () => {

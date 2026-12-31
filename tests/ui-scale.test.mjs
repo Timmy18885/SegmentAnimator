@@ -28,7 +28,7 @@ test('The automatic scale is gone: it becomes 100%, and a chosen percentage stay
 });
 test('Settings saved before the smaller 100% keep their size on screen, and the wheel zooms',()=>{
  const old=normalizeEditorSettings({uiScale:80,uiScaleMode:'manual',canvasZoomGesture:'ctrl-scroll',onionAfterColor:'#549de7'});
- assert.deepEqual([old.uiScale,old.canvasZoomGesture,old.onionAfterColor],[100,'scroll','#43b57a'],'80% is the new 100%');
+ assert.deepEqual([old.uiScale,old.canvasZoomGesture,old.onionAfterColor],[100,'scroll','#3f9565'],'80% is the new 100%');
  assert.equal(normalizeEditorSettings({uiScale:100}).uiScale,100,'an untouched scale is still 100%');
  assert.deepEqual(normalizeEditorSettings(old),old,'migrated once');
  assert.equal(normalizeEditorSettings({...old,canvasZoomGesture:'ctrl-scroll'}).canvasZoomGesture,'ctrl-scroll','a choice made since stays');

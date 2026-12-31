@@ -176,44 +176,13 @@ uses that same variable frame-to-pixel mapping. Ctrl/Cmd-wheel zooms at the poin
 Simple cards retain viewport eviction and fixed, bounded thumbnail resolution.
 The contextual regression is `node tests/timeline-context.browser.mjs`.
 
-### Onion range and thumbnail lifetime
+### Onion skins and thumbnail lifetime
 
-Before/After are fixed output-frame distances from the playhead. Seeking,
-pending scrubs, panning, zooming and document boundaries never change these
-preferences. Nothing on the ruler changes them. Fixed frames are a separate
-list, one click each ([CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md)).
-
-The settings panel provides numeric fields, single-frame minus/plus buttons and
-label scrubbing, including when a marker is outside the viewport. Label scrubbing
-uses eight pointer pixels per output frame, or 32 with Shift held when the gesture
-starts; movement below one step does nothing.
-
-Sampling selects output frames or authored keys inside the requested range,
-respecting sample spacing and available document poses. It never rounds outward
-to a neighboring key. Only sample counts shrink near the document edges; the
-stored values, displayed values and visual offsets stay fixed. Ranges have no
-ten-frame cap.
-
-`onion-range.mjs` owns the cached document index and range/sample calculations.
-`onion-controller.mjs` owns the sole transient preference session and the fixed
-frames. `onion-frame-field.mjs` (through `onion-range-drag.mjs`) measures displacement
-from a fixed start; previews do not persist, and release commits once. Escape,
-pointer cancellation, blur, seeking, document edits and view disposal clear the
-session. A superseded view cannot commit another view's preview. Onion edits
-never enter document history. Native slider cancellation also suppresses its
-trailing release/change event.
-
-`onionRangeBefore`/`onionRangeAfter` store output-frame spans. The controller
-interprets legacy Before/After values as fixed distances (including their saved
-spacing), independent of document/key spacing, and persists the explicit pair
-on the first range/sampling edit.
-Colors and other settings retain their values. The views and the request that asks
-the engine for the skins (`OnionController.request`) share the same range calculation;
-the engine plans the skins ([onion-skin.md](onion-skin.md)) and keeps their evaluated poses
-while the document is the same, drawing the nearest forty-eight at most.
-
-Verification: `npm run test:onion:desktop` (`tests/onion-controls.desktop.mjs`), and the `onion-controller`,
-`onion-timeline-range`, and `onion-skins` unit tests. Desktop coverage includes native 75%, 100%, 150%, and 200% UI scaling.
+`onion-controller.mjs` owns what is on, the opacity of each frame, the pinned frames and the sole transient preference
+session: previews do not persist, and release commits once. Escape, pointer cancellation, blur, seeking, document edits and
+view disposal clear the session, and a superseded view cannot commit another view's preview. Onion edits never enter
+document history. What the parts are is in [CLASSIC-INTERFACE.md](CLASSIC-INTERFACE.md), how the frames are chosen and drawn
+in [onion-skin.md](onion-skin.md). Verification: the `onion-controller`, `timeline-ruler-marks` and `onion-skins` unit tests.
 
 Audio tracks share the timeline's existing scroll area. Opening audio or adding
 tracks preserves the user's timeline height; resizing remains a manual action.

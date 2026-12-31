@@ -84,9 +84,9 @@ export const SHELL_METRICS = deepFreeze({
   // #viewport: the stage island below its header row.
   stageMin: {width: 360, height: 200},
   stageHead: 32,
-  // The tools are a bar along an edge of the stage's #viewport, its left by default: 40px (32px tools), 34px (26px
-  // tools) at the minimal width, the low height tier and in the compact chrome. The artboard keeps clear of it at fit.
-  rail: {width: 40, compact: 34, margin: 0},
+  // The tools are a bar along an edge of the stage's #viewport, its left by default: 34px, whatever the
+  // size of its icons. The artboard keeps clear of it at fit.
+  rail: {width: 34, compact: 34, margin: 0},
   width: {
     wide: {padEnd: 0, columnGap: 1, inset: 28, dock: {left: 232, right: 320}},
     regular: {padEnd: 0, columnGap: 1, inset: 28, dock: {left: 232, right: 296}},
@@ -99,17 +99,17 @@ export const SHELL_METRICS = deepFreeze({
   // The timeline's ruler and content rows per height tier. The short tier caps a
   // stored height at the default (the "short timeline").
   height: {
-    tall: {padBottom: 0, rowGap: 1, timeline: {ruler: 36, row: 40}},
-    short: {padBottom: 0, rowGap: 1, timeline: {ruler: 26, row: 34, capAtDefault: true}},
-    low: {padBottom: 0, rowGap: 1, timeline: {ruler: 26, row: 34}, compactRail: true, fold: {bottom: 'strip'}},
+    tall: {padBottom: 0, rowGap: 1, timeline: {ruler: 43, row: 26}},
+    short: {padBottom: 0, rowGap: 1, timeline: {ruler: 43, row: 26, capAtDefault: true}},
+    low: {padBottom: 0, rowGap: 1, timeline: {ruler: 43, row: 26}, compactRail: true, fold: {bottom: 'strip'}},
   },
   // #viewport's vertical insets by window height, [at least H, inset]: they give
   // way before the timeline's rows do. The horizontal inset is the width tier's.
   insets: [[801, 16], [0, 8]],
-  // Timeline rows: its header, the ruler, Camera and Scene pinned, then content
+  // Timeline rows: its header, the ruler with the onion skin's two lanes, Camera and Scene pinned, then content
   // rows. The default content slots by window height, [at least H, slots]; a
-  // half slot shows that more rows scroll below. Never fewer than two.
-  timeline: {header: 32, pinnedRow: 26, pinned: 2, minSlots: 2, slots: [[801, 5.5], [600, 4], [0, 3]]},
+  // half slot shows that more rows scroll below. Never fewer than three.
+  timeline: {header: 32, pinnedRow: 21, pinned: 2, minSlots: 3, slots: [[801, 8.5], [641, 6.5], [600, 5], [0, 3.5]]},
   floating: {margin: 8, width: 288, height: 520, minHeight: 240, offset: 16, cascade: 24},
   // The stage header's message slot: centred between the start and the end
   // cluster (view toggles, zoom, Fit), keeping `gap` from the end cluster on

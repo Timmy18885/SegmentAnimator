@@ -53,6 +53,14 @@ const shapes = Object.freeze({
   "stretch-vertical": '<path d="M12 4v16M9 7l3-3 3 3m-6 10 3 3 3-3M5 2h14M5 22h14"/>',
   "stretch-both": '<path d="M12 4v16M9 7l3-3 3 3m-6 10 3 3 3-3M4 12h16M7 9l-3 3 3 3m10-6 3 3-3 3"/>',
   "stretch-horizontal": '<path d="M4 12h16M7 9l-3 3 3 3m10-6 3 3-3 3M2 5v14M22 5v14"/>',
+  // The playback range between its two brackets, and two level bars for the timeline's sizes.
+  range: '<path d="M8 4H4v16h4M16 4h4v16h-4M8 12h8"/>',
+  bars: '<path d="M7 21v-6M7 9V3M4 12h6M17 21v-2M17 13V3M14 16h6"/>',
+  "unfold-vertical": '<path d="M12 21v-6M12 9V3M4 12h16M15 18l-3 3-3-3M15 6l-3-3-3 3"/>',
+  "fold-vertical": '<path d="M12 22v-6M12 8V2M4 12h16M15 19l-3-3-3 3M15 5l-3 3-3-3"/>',
+  // The onion skins' three kinds: pinned, one by one, and only where something changes.
+  "onion-frames": '<path d="M5 7v10M9 5v14M13 5v14" opacity=".55"/><path d="M17 4v16"/>',
+  "onion-changes": '<path d="M5 6v12M17 6v12"/><path d="M8 12h6M12 9.500l2.500 2.500-2.500 2.500"/><path d="M21 6v12" opacity=".5"/>',
   // Builder glyphs depict the actual operation on a joint or segment.
  "builder-chain": '<path d="M4 17l6-11 5 9 5-10"/><circle cx="4" cy="17" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="15" r="2"/>',
  "builder-snap": '<path d="M5 4v9a7 7 0 0 0 14 0V4h-5v9a2 2 0 0 1-4 0V4zM5 8h5m4 0h5"/>',

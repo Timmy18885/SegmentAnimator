@@ -1,5 +1,5 @@
 /* Split button (components.md "Split button"): a toggle or command and,
- * attached to it, a 24px-wide chevron that opens its settings or variants:
+ * attached to it, a narrow chevron (24px on touch) that opens its settings or variants:
  * Onion (#onion-button, #onion-settings-button), Motion paths (#paths-button,
  * .path-options-button), Grid (#canvas-guides-button,
  * #guides-options-button), New layer. The two halves share one hover so they
@@ -17,13 +17,14 @@
   .ui-split-more {
     --icon-size: 12px;
     display: inline-grid; place-items: center; flex: none;
-    inline-size: var(--control-sm); block-size: var(--control-md); padding: 0;
+    inline-size: var(--split-more, 16px); block-size: var(--icon-box-md); padding: 0;
     border: 1px solid transparent; border-radius: 0;
     border-start-end-radius: var(--radius-md); border-end-end-radius: var(--radius-md);
     background: transparent; color: var(--text-3);
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
     -webkit-app-region: no-drag;
   }
+  :where(:root:is([data-icons="large"], [data-input="touch"])) .ui-split-more { --split-more: var(--control-sm); }
   .ui-split-more > svg { inline-size: var(--icon-size); block-size: var(--icon-size); stroke-width: 2; }
   .ui-split-more:where(:hover, [aria-expanded="true"]):not(:disabled) { background: var(--surface-hover); color: var(--text-1); }
   .ui-split-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: var(--focus-offset); }
@@ -34,7 +35,7 @@
   .ui-split:where(:hover) > [aria-pressed="true"]:where(:not([data-quiet])) { background: var(--accent-soft-hover); }
   .ui-split:where(:hover) > [aria-pressed="true"]:where([data-quiet]) { background: var(--control-soft-hover); }
 
-  .ui-split:where([data-size="sm"]) > .ui-split-more { block-size: var(--control-sm); }
+  .ui-split:where([data-size="sm"]) > .ui-split-more { block-size: var(--icon-box-sm); }
 
   @media (forced-colors: active) {
     .ui-split { outline: 1px solid CanvasText; }
