@@ -216,6 +216,8 @@ export default Object.freeze({
   "app.joinFigure": "Join figure…",
   "app.theCameraFollowsTheSelectedFigures": "The camera follows the selected figures",
   "app.theCameraFollowsThisFigure": "The camera follows this figure",
+  "app.performanceOn": "Performance mode on",
+  "app.performanceOff": "Performance mode off",
   "app.motionPathsOn": "Motion paths on",
   "app.motionPathsOff": "Motion paths off",
   "app.autoKeyOnEditsAddKeyframesAtThe": "Auto key on: edits add keyframes at the playhead",

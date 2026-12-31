@@ -124,6 +124,7 @@ group('view', [
   ['toggle-unselected-handles', english["commands.toggleUnselectedHandles"], 'nodes', {labelKey: "commands.toggleUnselectedHandles", toggle: true, keywords: ['handles', 'unselected']}],
   ['toggle-motion-paths', english["commands.toggleMotionPaths"], 'route', {labelKey: "commands.toggleMotionPaths", toggle: true, keywords: ['trajectory', 'path']}],
   ['toggle-grid', english["commands.toggleGrid"], 'grid', {labelKey: "commands.toggleGrid", toggle: true, keywords: ['guides', 'show', 'hide']}],
+  ['toggle-performance', english["commands.togglePerformance"], 'gauge', {labelKey: "commands.togglePerformance", toggle: true, keywords: ['performance', 'fast', 'speed', 'quality']}],
   ['toggle-camera', english["commands.toggleCamera"], 'camera', {labelKey: "commands.toggleCamera", toggle: true, keywords: ['virtual camera', 'show', 'hide']}],
   ['toggle-selection-origins', english["commands.toggleSelectionOrigins"], 'cursor', {labelKey: "commands.toggleSelectionOrigins", toggle: true, keywords: ['marquee', 'rectangle']}],
   ['scene-settings', english["commands.sceneSettings"], 'scene', {labelKey: "commands.sceneSettings", keywords: ['canvas size', 'background', 'frame rate']}],
