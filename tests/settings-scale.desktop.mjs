@@ -13,13 +13,13 @@ try{
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1440,1000));
  await page.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());styk.settingsUI.open();});
  await screenshot('light.png');
- const original=await page.evaluate(()=>({revision:styk.editor.revision,dirty:styk.editor.dirty,zoom:styk.state.view.scale,dpr:devicePixelRatio}));
- // A new profile follows the screen (Automatic); the slider shows the scale in use and moving it makes it Custom.
+ const original=await page.evaluate(()=>({revision:styk.editor.revision,dirty:styk.editor.dirty,zoom:styk.state.view.scale,dpr:devicePixelRatio,zoom100:stykDesktop.getUIZoom()}));
+ // A new profile is at 100%, the size for its screen (ui-scale.mjs uiScaleBase).
  const slider=page.locator('[data-setting="uiScale"]'),start=Number(await slider.inputValue());
- check('A new profile scales automatically',await page.evaluate(()=>styk.state.settings.uiScaleMode==='auto'));
+ check('A new profile is at 100%',start===100);
  original.dpr/=start/100;
  await slider.focus();await slider.press('ArrowRight');
- check('Keyboard slider applies five percent step and a Custom scale',await page.evaluate(s=>styk.state.settings.uiScale===s+5&&styk.state.settings.uiScaleMode==='manual',start));
+ check('Keyboard slider applies five percent step',await page.evaluate(s=>styk.state.settings.uiScale===s+5,start));
  for(const percent of [75,125,150,200]){
   await slider.fill(String(percent));
   await page.waitForFunction(p=>Math.abs(devicePixelRatio/p.percent-p.original)<.001,{percent:percent/100,original:original.dpr});
@@ -28,7 +28,7 @@ try{
  }
  await screenshot('large.png');
  await page.locator('[data-scale-reset]').click();
- check('Reset returns to the automatic scale',await page.evaluate(()=>styk.state.settings.uiScaleMode==='auto'));
+ check('Reset returns to 100%',await page.evaluate(()=>styk.state.settings.uiScale===100));
  await page.waitForFunction(p=>Math.abs(devicePixelRatio/p.percent-p.original)<.001,{percent:start/100,original:original.dpr});
  await page.getByRole('tab',{name:'Canvas',exact:true}).click();await page.locator('[data-setting="outlineHandles"]').uncheck();check('Canvas switches still work',await page.evaluate(()=>!styk.state.settings.outlineHandles));
  await screenshot('canvas.png');
@@ -46,10 +46,10 @@ try{
  await page.evaluate(()=>styk.settingsUI.open());await screenshot('compact.png');
  check('Compact settings remain in viewport',await page.locator('.styk-settings').evaluate(e=>{const r=e.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));
  await page.evaluate(()=>styk.settingsUI.flush());
- check('Scale written to desktop preferences',await page.evaluate(async()=>{const s=await stykDesktop.getEditorSettings();return s.uiScale===150&&s.uiScaleMode==='manual';}));
+ check('Scale written to desktop preferences',await page.evaluate(async()=>{const s=await stykDesktop.getEditorSettings();return s.uiScale===150;}));
  await app.evaluate(({app})=>app.exit(0));app=await launch();page=await app.firstWindow();await page.waitForFunction(()=>window.styk?.ready,undefined,{timeout:60000});
  check('Scale restored after process restart',await page.evaluate(()=>styk.state.settings.uiScale===150));
- check('Native zoom restored',Math.abs(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.getZoomFactor())-1.5)<.001);
+ check('Native zoom restored',Math.abs(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.getZoomFactor())-1.5*original.zoom100)<.001);
  check('No renderer errors',errors.length===0);
  await writeFile(path.join(out,'report.json'),JSON.stringify({checks,errors},null,2));
 }finally{if(app)await app.evaluate(({app})=>app.exit(0)).catch(()=>{});}

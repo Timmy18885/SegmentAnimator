@@ -25,8 +25,10 @@ import {appendLocalized, localizedMarkup, localizedAttribute} from '../localizat
  * In Animate, `.rail-figure` shows the selected figure's own commands (flip,
  * order, duplicate, delete) under the tools for as long as one is selected.
  *
- * Build uses two columns, with part creation tools followed by branch scope,
- * Split, Duplicate branch, horizontal/vertical flips and Delete part.
+ * `.rail-props` takes its place for any other selection, with Properties' own
+ * quick actions (inspector-header.mjs draws them there).
+ *
+ * Build uses two columns: the tools, those actions and the branch scope.
  * syncRailQuick() reflects the branch scope toggle.
  */
 

@@ -67,12 +67,13 @@ function systemMemoryBytes() {
 contextBridge.exposeInMainWorld('stykDesktop', Object.freeze({
   isDesktop: true,
   // Page zoom keeps CSS layout, pointer coordinates and devicePixelRatio aligned.
-  // `base` is the zoom 100% stands for (src/ui-scale.mjs).
+  // `base` is the zoom 100% stands for on this screen (src/ui-scale.mjs).
   setUIScale: (percent, base = 1) => {
-    if (!Number.isFinite(percent) || percent < 75 || percent > 250 || percent % 5 !== 0 || !(base >= .5 && base <= 1))
+    if (!Number.isFinite(percent) || percent < 75 || percent > 250 || percent % 5 !== 0 || !(base >= .25 && base <= 4))
       throw messageError(new RangeError(''), 'desktop.preload.errors.uiScaleMustBe75200InStepsOf5', {});
     webFrame.setZoomFactor(percent * base / 100);
   },
+  getUIZoom: () => webFrame.getZoomFactor(),
   newWindow: () => ipcRenderer.invoke('styk:new-window'),
   beginSharedClipboardWrite: () => ipcRenderer.invoke('styk:shared-clipboard-write-begin'),
   writeSharedClipboardChunk: (token, bytes) => ipcRenderer.invoke('styk:shared-clipboard-write', token, bytes),

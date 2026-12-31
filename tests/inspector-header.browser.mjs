@@ -11,7 +11,7 @@ page.on('pageerror', error => errors.push(error.message));
 const check = (name, value) => { assert.ok(value, name); console.log('PASS', name); };
 const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 const name = () => page.locator('[data-slot=inspector-target] .ui-target-text').textContent();
-const quick = () => page.locator('[data-slot=inspector-head] .ui-quick button').evaluateAll(buttons => buttons.map(button => [button.dataset.action, button.textContent.trim()]));
+const quick = () => page.locator('[data-slot=rail-actions] .ui-quick button').evaluateAll(buttons => buttons.map(button => [button.dataset.action, button.textContent.trim()]));
 try {
   await page.goto(process.env.STYK_URL || 'http://127.0.0.1:47831');
   await page.waitForFunction(() => window.styk?.ready);
@@ -26,7 +26,8 @@ try {
   check('The header names the figure and keeps its kind for the shell', await name() === 'Walker' &&
     await page.locator('#inspector-context').textContent() === 'Figure' && await page.locator('#inspector').getAttribute('data-selection-kind') === 'figure');
   check('One menu button, in the kit\'s look', await page.locator('#object-actions.ui-icon-button').count() === 1);
-  assert.deepEqual(await quick(), [['mirror', 'Flip'], ['layer-front', 'Front'], ['layer-back', 'Back'], ['duplicate', 'Duplicate'], ['delete', 'Delete']]);
+  assert.deepEqual(await quick(), [], 'a figure has its own set in the tool bar');
+  assert.equal(await page.locator('.rail-figure').isVisible(), true);
   check('Quick actions: labelled tiles Flip · Front, Back · Duplicate, Delete', true);
   const figures = await page.evaluate(() => styk.editor.selectionFrame.objects.length);
   await page.locator('[data-slot=inspector-head] [data-action="duplicate"]').click();

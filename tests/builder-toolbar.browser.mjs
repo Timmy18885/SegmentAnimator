@@ -20,13 +20,14 @@ try {
  // No second row: nothing sits between the stage header and the canvas; Test rig and Done sit in the band.
  assert.equal(await page.locator('#builder-bar').count(),0);
  for(const selector of ['.titlebar [data-action="rig-test"]','#builder-done','.titlebar [data-action="export"]'])assert.equal(await page.locator(selector).isVisible(),true,selector);
- // The figure itself: its tiles add an image part, open the examples and fit it.
+ // The figure itself: its buttons, in the tool bar, add an image part, open the examples and fit it.
  assert.deepEqual(await page.locator('.ui-quick button').evaluateAll(list=>list.map(b=>b.dataset.action)),['add-sprite-segment','rig-examples','rig-connect','zoom-selection']);
- // The Edit joints tool's option: Drag. Whole branch and the part commands are the rail's quick actions, under the tools.
+ // The Edit joints tool's option: Drag. Whole branch is the rail's, under the tools.
  assert.equal(await page.locator('.stage-head #rig-mode').inputValue(),'move');
  assert.equal(await page.locator('.stage-head [data-action="toggle-builder-branch"]').count(),0);
  assert.deepEqual(await page.locator('.rail-quick button').evaluateAll(list=>list.map(b=>[b.dataset.action,b.getAttribute('aria-pressed')])),
-  [['toggle-builder-branch','false'],['split-segment',null],['duplicate-branch',null],['mirror-branch',null],['mirror-branch-vertical',null],['delete-single-segment',null]]);
+  [['toggle-builder-branch','false']]);
+ assert.equal(await page.locator('.shell-rail .ui-quick').count(),1);
  // Smart snapping is a one-click action in Structure's folded strip, which mirrors Structure's own Snap button.
  const snap=page.locator('.shell-strip-action[aria-label="Smart snapping"]');
  assert.equal(await snap.getAttribute('aria-pressed'),'true');
@@ -79,7 +80,7 @@ try {
  await page.setViewportSize({width:1000,height:760});await settle();await settle();
  assert.equal(await page.locator('.stage-head [data-action="builder-highlight"] .ui-label').isVisible(),false);
  assert.equal(await page.locator('.stage-head [data-action="builder-highlight"]').isVisible(),true);
- assert.equal(await page.locator('.rail-quick [data-action="delete-single-segment"]').isVisible(),true);
+ assert.equal(await page.locator('.rail-props [data-action="delete-single-segment"]').isVisible(),true);
  await page.screenshot({path:`${out}/compact-1000.png`});
  await page.locator('#builder-done').click();await settle();
  assert.equal(await page.evaluate(()=>styk.builder.active),false);

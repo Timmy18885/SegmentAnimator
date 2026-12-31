@@ -54,10 +54,6 @@ const messages = {
   "settings.language": "Idioma",
   "settings.donate": "Donar",
   "settings.uiScale": "Escala de la interfaz",
-  "settings.resetScale": "Volver a la escala automática",
-  "settings.autoScale": "Automático",
-  "settings.customScale": "Personalizado",
-  "settings.autoScaleNote": "Se adapta a tu pantalla: {scale}. Mueve el deslizador para elegir tu propia escala.",
   "settings.browserScale": "Usa los controles de zoom del navegador para cambiar el tamaño de la interfaz.",
   "settings.appearance": "Apariencia",
   "settings.theme": "Tema",
@@ -7200,7 +7196,9 @@ const messages = {
   "timeline.frameOfTotal": "{frame} de {total}",
   "timeline.size": "Alto de capa y ancho de fotograma",
   "layerTimeline.deleteDrawing": "Borrar dibujo",
-  "layerTimeline.deleteDrawings": "Borrar dibujos"
+  "layerTimeline.deleteDrawings": "Borrar dibujos",
+  "settings.resetScale": "Volver al 100 %",
+  "settings.relativeScaleNote": "El 100 % ocupa la misma parte de la pantalla en cualquier computadora."
 };
 for (const message of Object.values(messages)) if (typeof message === 'object') Object.freeze(message);
 export default Object.freeze(messages);

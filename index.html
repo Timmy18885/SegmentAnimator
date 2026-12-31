@@ -142,6 +142,8 @@
             <button type="button" class="tool ui-tool-button" data-tool="hand" data-icon="hand" aria-label="Pan canvas" data-i18n-aria-label="chrome.panCanvas"></button>
           </div>
           <!-- The selected figure's commands, in Animate while one is selected. -->
+          <!-- Properties' buttons for what is selected: a joint, a part, the camera… (src/inspector-header.mjs). -->
+          <div class="rail-props" data-slot="rail-actions" hidden></div>
           <div class="rail-figure" role="toolbar" aria-label="Selected figure" aria-orientation="vertical" hidden data-i18n-aria-label="chrome.selectedFigure">
             <button type="button" class="ui-tool-button" data-action="mirror" aria-label="Flip horizontally" data-tooltip="Flip horizontally" data-icon="flip" data-i18n-aria-label="commands.mirror" data-i18n-tooltip="commands.mirror"></button>
             <button type="button" class="ui-tool-button" data-action="mirror-vertical" aria-label="Flip vertically" data-tooltip="Flip vertically" data-icon="flip-vertical" data-i18n-aria-label="commands.mirrorVertical" data-i18n-tooltip="commands.mirrorVertical"></button>
@@ -152,14 +154,9 @@
             <button type="button" class="ui-tool-button" data-action="duplicate" aria-label="Duplicate" data-tooltip="Duplicate" data-icon="duplicate" data-i18n-aria-label="common.duplicate" data-i18n-tooltip="common.duplicate"></button>
             <button type="button" class="ui-tool-button" data-action="delete" aria-label="Delete" data-tooltip="Delete" data-icon="trash" data-i18n-aria-label="common.delete" data-i18n-tooltip="common.delete"></button>
           </div>
-          <!-- Build's creation commands, paired beneath the drawing tools. -->
+          <!-- What Build's commands act on; the commands themselves are Properties' (.rail-props). -->
           <div class="rail-quick" role="toolbar" aria-label="Build actions" aria-orientation="vertical" hidden data-i18n-aria-label="chrome.buildActions">
             <button type="button" class="ui-tool-button" data-action="toggle-builder-branch" aria-pressed="false" aria-label="Whole branch" data-tooltip="Whole branch" data-icon="builder-branch" data-i18n-aria-label="chrome.wholeBranch" data-i18n-tooltip="chrome.wholeBranch"></button>
-            <button type="button" class="ui-tool-button" data-action="split-segment" aria-label="Split part" data-tooltip="Split part" data-icon="builder-split" data-i18n-aria-label="chrome.splitPart" data-i18n-tooltip="chrome.splitPart"></button>
-            <button type="button" class="ui-tool-button" data-action="duplicate-branch" aria-label="Duplicate branch" data-tooltip="Duplicate branch" data-icon="duplicate" data-i18n-aria-label="chrome.duplicateBranch" data-i18n-tooltip="chrome.duplicateBranch"></button>
-            <button type="button" class="ui-tool-button" data-action="mirror-branch" aria-label="Flip branch horizontally" data-tooltip="Flip branch horizontally" data-icon="flip" data-i18n-aria-label="chrome.flipBranchHorizontally" data-i18n-tooltip="chrome.flipBranchHorizontally"></button>
-            <button type="button" class="ui-tool-button" data-action="mirror-branch-vertical" aria-label="Flip branch vertically" data-tooltip="Flip branch vertically" data-icon="flip-vertical" data-i18n-aria-label="chrome.flipBranchVertically" data-i18n-tooltip="chrome.flipBranchVertically"></button>
-            <button type="button" class="ui-tool-button" data-action="delete-single-segment" aria-label="Delete part" data-tooltip="Delete part" data-icon="trash" data-i18n-aria-label="chrome.deletePart" data-i18n-tooltip="chrome.deletePart"></button>
           </div>
         </nav>
         <main class="center shell-stage" aria-label="Stage" data-i18n-aria-label="chrome.stage">

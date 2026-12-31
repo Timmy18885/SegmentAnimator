@@ -244,7 +244,7 @@ Settings → Animation → Playback includes “Fit view when playback starts”
 by default. Disabling it preserves the current canvas zoom and pan on transport
 start. The preference persists through the existing editor settings store.
 
-`src/ui-scale.mjs` owns the 75%–250% presentation range (100% is a page zoom of 0.8, `UI_SCALE_BASE`; touch keeps 1), five-percent steps,
+`src/ui-scale.mjs` owns the 75%–250% presentation range (100% is a page zoom of 0.8 on a 1920 x 1080 screen and in proportion on any other, `uiScaleBase`; touch keeps 1), five-percent steps,
 normalization, and application through the narrow desktop `setUIScale` preload
 API. `EditorSettings` persists `uiScale` through the existing editor preferences
 store and reapplies it at startup. Old or invalid preferences default to 100%.
