@@ -54,7 +54,7 @@ commands and history entries ([History](#history)); the buffers stay here.
 
 ## MyPaint's brush engine
 
-`src/mypaint/` is a port of [libmypaint](https://github.com/mypaint/libmypaint) (ISC; `engine/licenses/libmypaint.LICENSE`)
+`src/mypaint/` is a port of [libmypaint](https://github.com/mypaint/libmypaint) (ISC; `assets/mypaint-brushes/libmypaint.LICENSE`)
 as of April 2026 (after 1.6): `settings.rs` (65 settings, 18 inputs), `brush.rs` (a `.myb` brush and its curves),
 `engine.rs` (events to dabs: `mypaint-brush.c`), `dab.rs` (a dab's mask, its blend modes and the colour under it:
 `mypaint-tiled-surface.c`, `brushmodes.c`), `color.rs` (HSV, HSL and the ten-band spectral mixing of pigment) and `rng.rs` (its
