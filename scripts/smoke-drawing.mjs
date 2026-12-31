@@ -115,7 +115,7 @@ try{
   check('the Draw view is turned and mirrored',await page.evaluate(()=>Math.abs(styk.state.view.rotation-35*Math.PI/180)<1e-6&&styk.state.view.flip===true));
   // What the cel holds under a point of the turned view (the stage's picture of each step is kept with STYK_SMOKE_SHOTS).
   const quiet=await alphaAt(cx-300,cy+200);
-  await page.locator('[data-tool="drawing-brush"]').click();await plain(page);
+  await page.locator('[data-tool="drawing-brush"]').click();await plain(page);await page.evaluate(()=>{styk.drawing.settings.size=20;});
   // The V's arms (the previous frame's stroke crosses its vertex in this view).
   const arms=()=>Promise.all([alphaAt(cx-30,cy+75),alphaAt(cx+30,cy+75)]),inkBefore=await arms();
   await stroke([{x:cx-60,y:cy+60},{x:cx,y:cy+90},{x:cx+60,y:cy+60}]);await onStage('painting on a turned view');
