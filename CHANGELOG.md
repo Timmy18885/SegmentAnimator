@@ -47,13 +47,6 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Updates and release notes come from SegmentAnimator’s own releases.
 - Brushes you saved are converted to MyPaint's engine. Paper grain and picture tips are left out. Drawings don't change.
 
-### Performance
-
-- Playback no longer stops where an effect starts.
-- Large 3D models, scaled up or zoomed in on, draw about twice as fast without a graphics card and are lighter with one.
-- Changing an effect responds sooner, most of all in performance mode.
-- Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
-
 ### Fixed
 
 - Onion skin no longer repeats the pose already on screen when you stand in the middle of a held pose.
@@ -62,12 +55,20 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Fixed some older Pivot figures (.stk) failing to import with “Unsupported STK layout”.
 - Fixed deep or long folder paths in the Library pushing the panel off the screen.
 
+### Performance
+
+- Playback no longer stops where an effect starts.
+- Large 3D models, scaled up or zoomed in on, draw about twice as fast without a graphics card and are lighter with one.
+- Changing an effect responds sooner, most of all in performance mode.
+- Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
+
 ### Removed
 
 - The original brush presets.
 - The Simple timeline.
 - The Home page. The app opens on the editor.
 - The app no longer sends usage statistics.
+
 
 ## [1.3.2]
 
