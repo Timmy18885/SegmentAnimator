@@ -52,6 +52,10 @@ pointer interface, this file is right.
 - Layer commands are in the layer's ⋯ button and its right-click menu. The + menu makes figure, drawing and **music**
   layers; tracks show as soon as a document has them.
 
+## Performance mode
+
+A gauge button beside the zoom. While it is on it is lit and shows its name ([PERFORMANCE-MODE.md](PERFORMANCE-MODE.md)).
+
 ## Onion skin
 
 - **Relative** is Before and After: two brackets on the ruler, red and green, dragged to show more or fewer frames

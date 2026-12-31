@@ -39,6 +39,8 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 ### Performance
 
 - Playback no longer stops where an effect starts.
+- Large 3D models, scaled up or zoomed in on, draw about twice as fast without a graphics card and are lighter with one.
+- Changing an effect responds sooner, most of all in performance mode.
 - Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
 
 ### Fixed

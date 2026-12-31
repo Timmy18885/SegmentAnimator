@@ -1,5 +1,7 @@
 # Performance: measuring the app
 
+What the app does to stay fast, and the performance mode: [PERFORMANCE-MODE.md](PERFORMANCE-MODE.md).
+
 How StykAnimate's speed is measured, explained and compared. One system answers three questions:
 
 1. **How does it feel?** Scenarios a person does (open, play, drag a joint, scrub, save, export) run in the real app with
