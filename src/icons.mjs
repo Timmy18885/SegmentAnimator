@@ -260,6 +260,7 @@ const shapes = Object.freeze({
   // The shell's panels (visual-system §10): Properties, VFX, Library, Structure, Timeline… and Layout.
   inspector:
     '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14 4v16"/><path d="M14 4h4.5A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14z" fill="currentColor" opacity=".2" stroke="none"/><path d="M16.6 9h1.8M16.6 12.5h1.8"/>',
+  gauge: '<path d="M4.6 17.5a8.6 8.6 0 1 1 14.8 0"/><path d="m12 14 3.8-5"/><path d="M12 14h.01"/>',
   fx: '<path d="M11.8 4.6c-2.4-.5-3.8.5-4.2 2.7L5.3 19.4"/><path d="M4.6 10.4h5.8"/><path d="m13.4 10.2 6.2 8.6M19.6 10.2l-6.2 8.6"/>',
   library: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 3v8l3-2 3 2V3"/>',
   // The Library's folder path and its public source (Lucide folder-plus, globe).

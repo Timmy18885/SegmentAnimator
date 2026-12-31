@@ -188,3 +188,34 @@ test('speed colours rank faster segments warmer and draw without errors', async 
   assert.equal(entry.screen.speed[0] < entry.screen.speed.at(-1), true);
 });
 
+
+test('trails nobody touches are painted once: a hover, a drag of one or a still overlay copies their picture', async () => {
+  const {MotionPathLayer} = await import('../src/motion-path-layer.mjs');
+  const calls = [], context = name => new Proxy({canvas: null}, {get: (target, key) => key in target ? target[key] : (...args) => { calls.push([name, key, args]); }, set: (target, key, value) => { target[key] = value; return true; }});
+  let now = 0, timer = null, asked = 0;
+  const layer = new MotionPathLayer({invalidate: () => asked++, now: () => now, later: work => { timer = work; return 1; }, cancel: () => { timer = null; },
+    createCanvas: (width, height) => ({width, height, getContext: () => context('picture')})});
+  const entry = (key, dx, version = 1) => { const ticks = Array.from({length: 300}, (_, tick) => tick); return {key, version, complete: true, playhead: null, ticks, points: new Map(ticks.map(tick => [tick, {tick, x: tick + dx, y: 10, key: false, missing: false}]))}; };
+  const paths = [entry('1:0', 0), entry('2:0', 40)].map(held => ({key: held.key, entry: held, color: '#123456', strong: false, lead: true, hover: null, dragging: null, influence: null}));
+  const view = {matrix: [1, 0, 0, 1, 0, 0], bounds: {width: 400, height: 300}, dpr: 1, tick: 5, relative: false, dots: true, speed: false, labels: true};
+  const draw = (list = paths, options = {}) => { calls.length = 0; layer.draw(context('overlay'), list, {...view, ...options}); return calls.filter(([name, key]) => name === 'overlay' && key === 'lineTo').length; };
+  draw(); now += 1000; draw(); draw();
+  assert.equal(layer.paints, 1, 'nothing changed');
+  assert.ok(draw([{...paths[0], hover: {tick: 9}}, paths[1]]) > 0, 'the trail pointed at is drawn over the picture');
+  assert.equal(layer.paints, 1);
+  // The playhead moves on: the first step paints, the ones that follow at once take the picture along, and rest paints it once more.
+  now += 1000; draw(paths, {tick: 6}); assert.equal(layer.paints, 2);
+  for (const tick of [7, 8, 9]) { now += 16; draw(paths, {tick}); }
+  assert.equal(layer.paints, 2);
+  now += 200; timer(); assert.equal(asked, 1); draw(paths, {tick: 9});
+  assert.equal(layer.paints, 3, 'at rest the picture is what the trails are');
+  // An edit moves one of them: it leaves the picture and is drawn by itself while the gesture lasts.
+  now += 1000;
+  const edited = {...paths[0], entry: entry('1:0', 5, 2)};
+  assert.ok(draw([edited, paths[1]], {tick: 9, editing: true}) > 0);
+  const painted = layer.paints; now += 1000;
+  draw([{...edited, entry: entry('1:0', 6, 3)}, paths[1]], {tick: 9, editing: true});
+  assert.equal(layer.paints, painted, 'the others are not painted again for it');
+  layer.draw(context('overlay'), [], view);
+  assert.equal(layer.canvas, null, 'no trails, no picture');
+});

@@ -106,6 +106,7 @@ fn draw(renderer: &mut Renderer, device: &wgpu::Device, queue: &wgpu::Queue, lis
     renderer.set_orientation(turn);
     renderer.set_paint_context(if look.canvas { PaintContext::CanvasDirect { background_bounds: [0.0, 0.0, world[0], world[1]] } } else { PaintContext::Native });
     renderer.set_shading_runs(runs);
+    renderer.set_flat_faces(runs);
     let view = ViewParams {
         matrix: turn.map_or(upright, |o| styk_eval::view::compose(o, upright)),
         artboard: [pan[0], pan[1], pan[0] + world[0] * zoom, pan[1] + world[1] * zoom],

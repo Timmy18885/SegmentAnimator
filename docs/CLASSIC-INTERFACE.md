@@ -74,6 +74,10 @@ pointer interface, this file is right.
 - Layer commands are in the layer's ⋯ button and its right-click menu. The + menu makes figure, drawing and **music**
   layers; tracks show as soon as a document has them.
 
+## Performance mode
+
+A gauge button beside the zoom. While it is on it is lit and shows its name ([PERFORMANCE-MODE.md](PERFORMANCE-MODE.md)).
+
 ## Onion skin
 
 Its panel (`src/onion-controls.mjs`) has no Off: two parts switch on their own, and with both off there is no onion skin.

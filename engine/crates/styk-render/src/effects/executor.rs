@@ -295,7 +295,8 @@ impl Executor {
         self.placed = placement.images.iter().map(|images| images.iter().map(|&t| t as usize).collect()).collect();
         let mut budget = self.compile_limit.unwrap_or(u32::MAX);
         self.passes.clear();
-        for (run, placed) in runs.iter().zip(&self.placed) {
+        let places = std::mem::take(&mut self.placed);
+        for (run, placed) in runs.iter().zip(&places) {
             let mut passes = Some(Vec::with_capacity(run.steps.len()));
             for step in &run.steps {
                 let record = &mut records[step.uniform as usize];
@@ -313,11 +314,7 @@ impl Executor {
                     Some(&index) => Some(index),
                     None if budget > 0 => {
                         budget -= 1;
-                        let pipeline = self.pipeline(device, &key.0, target);
-                        self.compiled.push(pipeline);
-                        self.pipelines.insert(key, self.compiled.len() - 1);
-                        self.stats.pipelines += 1;
-                        Some(self.compiled.len() - 1)
+                        Some(self.create(device, key))
                     }
                     None => None,
                 };
@@ -331,6 +328,7 @@ impl Executor {
             }
             self.passes.push(passes);
         }
+        self.placed = places;
         let work = work_bytes(self.float);
         let bytes = |p: &Pooled| p.size[0] as u64 * p.size[1] as u64 * super::recipe::texel_bytes(p.texel, work);
         self.stats.slot_bytes = self.pool.iter().map(bytes).sum();
@@ -354,6 +352,25 @@ impl Executor {
             }
             queue.write_buffer(&self.uniforms, 0, &bytes);
         }
+    }
+
+    /// Makes the pipeline `key` names and keeps it: its place in `compiled`.
+    fn create(&mut self, device: &wgpu::Device, key: (Variant, wgpu::TextureFormat)) -> usize {
+        let pipeline = self.pipeline(device, &key.0, key.1);
+        self.compiled.push(pipeline);
+        self.pipelines.insert(key, self.compiled.len() - 1);
+        self.stats.pipelines += 1;
+        self.compiled.len() - 1
+    }
+
+    /// Makes a pipeline a frame will need ([`super::ahead`]) before it does. Whether there was one to make.
+    pub fn create_ahead(&mut self, device: &wgpu::Device, (variant, texel): super::ahead::Wanted) -> bool {
+        let key = (variant, self.format(texel));
+        let missing = !self.pipelines.contains_key(&key);
+        if missing {
+            self.create(device, key);
+        }
+        missing
     }
 
     fn pipeline(&self, device: &wgpu::Device, variant: &Variant, target: wgpu::TextureFormat) -> wgpu::RenderPipeline {

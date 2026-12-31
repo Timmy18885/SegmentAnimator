@@ -7,13 +7,13 @@
   },
   "app.addedToAnimate": {
     "locations": [
-      "src/app.mjs:3812"
+      "src/app.mjs:3775"
     ],
     "context": "toast(interfaceText(\"app.addedToAnimate\", {name: figure.name}), \"app.addedToAnimate\", {name: figure.name});"
   },
   "app.addOrUnlockAnotherFigureToJoinTo": {
     "locations": [
-      "src/app.mjs:3866"
+      "src/app.mjs:3829"
     ],
     "context": "if (!targets.size) {toast(interfaceText(\"app.addOrUnlockAnotherFigureToJoinTo\"), \"app.addOrUnlockAnotherFigureToJoinTo\", {}); return;}"
   },
@@ -51,19 +51,19 @@
   },
   "app.appearanceCopied": {
     "locations": [
-      "src/app.mjs:4051"
+      "src/app.mjs:4014"
     ],
     "context": "if (state.builderAppearance) notify(interfaceText(\"app.appearanceCopied\"), \"app.appearanceCopied\", {});"
   },
   "app.appearancePasted": {
     "locations": [
-      "src/app.mjs:4055"
+      "src/app.mjs:4018"
     ],
     "context": "if (pasteBuilderAppearance(editor, state.builderAppearance, {branch:usesBuilderBranch(event)})) notify(interfaceText(\"app.appearancePasted\"), \"app.appearancePas"
   },
   "app.applyingLayerChanges": {
     "locations": [
-      "src/app.mjs:5281"
+      "src/app.mjs:5250"
     ],
     "context": "localizedText($(\"layer-progress-label\"), (latest.phase === \"staging\" ? \"app.applyingLayerChanges\" : \"app.preservingAnimation\"), (latest.phase === \"staging\" ? {}"
   },
@@ -75,208 +75,208 @@
   },
   "app.autoKeyOff": {
     "locations": [
-      "src/app.mjs:4269"
+      "src/app.mjs:4237"
     ],
     "context": "status(state.settings.autoKey ? {messageKey: \"app.autoKeyOnEditsAddKeyframesAtThe\", messageParams: {}} : {messageKey: \"app.autoKeyOff\", messageParams: {}});"
   },
   "app.autoKeyOnEditsAddKeyframesAtThe": {
     "locations": [
-      "src/app.mjs:4269"
+      "src/app.mjs:4237"
     ],
     "context": "status(state.settings.autoKey ? {messageKey: \"app.autoKeyOnEditsAddKeyframesAtThe\", messageParams: {}} : {messageKey: \"app.autoKeyOff\", messageParams: {}});"
   },
   "app.branchDuplicated": {
     "locations": [
-      "src/app.mjs:2330"
+      "src/app.mjs:2293"
     ],
     "context": "status(duplicate.branch ? {messageKey: \"app.branchDuplicated\", messageParams: {}} : {messageKey: \"app.segmentDuplicated\", messageParams: {}});"
   },
   "app.branchSelectedCopyOrEditTheCompleteBranch": {
     "locations": [
-      "src/app.mjs:3052"
+      "src/app.mjs:3015"
     ],
     "context": "notify(interfaceText(\"app.branchSelectedCopyOrEditTheCompleteBranch\"), \"app.branchSelectedCopyOrEditTheCompleteBranch\", {});"
   },
   "app.breakdown": {
     "locations": [
-      "src/app.mjs:520"
+      "src/app.mjs:518"
     ],
     "context": "const type = tweenerControls?.button?.getAttribute(\"aria-label\")?.replace(/ tweener$/, \"\") ?? interfaceText(\"app.breakdown\");"
   },
   "app.camera": {
     "locations": [
-      "src/app.mjs:2354"
+      "src/app.mjs:2317"
     ],
     "context": "label: interfaceText(\"app.camera\", {value: camera.kind === \"position\" ? {messageKey: \"app.move\"} : camera.kind === \"rotation\" ? {messageKey:\"app.rotate\"} : {mes"
   },
   "app.cancel": {
     "locations": [
-      "src/app.mjs:5300"
+      "src/app.mjs:5269"
     ],
     "context": "`<p id=\"layer-progress-label\" data-i18n=\"app.preservingAnimation\">${messageHTML(\"app.preservingAnimation\", {})}</p><progress id=\"layer-progress\" style=\"width:10"
   },
   "app.cancelChain": {
     "locations": [
-      "src/app.mjs:3779"
+      "src/app.mjs:3742"
     ],
     "context": "if(construction?.active) {showCommandMenu([messageTuple([\"chain-finish\",\"check\",interfaceText(\"app.finishChain\"),\"Enter\"], {2: {key: \"app.finishChain\", params: "
   },
   "app.cancelJoining": {
     "locations": [
-      "src/app.mjs:3839"
+      "src/app.mjs:3802"
     ],
     "context": "state.figureJoin ? interfaceText(\"app.cancelJoining\") : action?.kind === 'unjoin' ? interfaceText(\"app.unjoinFigure\") : interfaceText(\"app.joinFigure\"),"
   },
   "app.chooseAFigureJointToBeginAPolygon": {
     "locations": [
-      "src/app.mjs:2123"
+      "src/app.mjs:2086"
     ],
     "context": "toast(interfaceText(\"app.chooseAFigureJointToBeginAPolygon\"), \"app.chooseAFigureJointToBeginAPolygon\", {});"
   },
   "app.chooseAJointOnTheSourceFigure": {
     "locations": [
-      "src/app.mjs:2297",
-      "src/app.mjs:2299"
+      "src/app.mjs:2260",
+      "src/app.mjs:2262"
     ],
     "context": "? interfaceText(\"app.chooseAJointOnTheSourceFigure\")"
   },
   "app.chooseAJointOnThisFigureEscapeCancels": {
     "locations": [
-      "src/app.mjs:2408"
+      "src/app.mjs:2371"
     ],
     "context": "if(!target||target.g.obj.unique_id!==pending.uid){toast(interfaceText(\"app.chooseAJointOnThisFigureEscapeCancels\"), \"app.chooseAJointOnThisFigureEscapeCancels\","
   },
   "app.chooseAnAttachmentJoint": {
     "locations": [
-      "src/app.mjs:503"
+      "src/app.mjs:501"
     ],
     "context": "if (state.spritePlacement) return { key: \"sprite\", icon: \"image\", title: interfaceText(\"app.chooseAnAttachmentJoint\"), titleKey: \"app.chooseAnAttachmentJoint\", "
   },
   "app.chooseAnAttachmentJointEscToCancel": {
     "locations": [
-      "src/app.mjs:3445"
+      "src/app.mjs:3408"
     ],
     "context": "localizedText($(\"viewport-hint\"), \"app.chooseAnAttachmentJointEscToCancel\", {});"
   },
   "app.chooseAnUnlockedFigureJointToAttachThe": {
     "locations": [
-      "src/app.mjs:2298",
-      "src/app.mjs:2299"
+      "src/app.mjs:2261",
+      "src/app.mjs:2262"
     ],
     "context": ": interfaceText(\"app.chooseAnUnlockedFigureJointToAttachThe\"),"
   },
   "app.chooseAParentJoint": {
     "locations": [
-      "src/app.mjs:504"
+      "src/app.mjs:502"
     ],
     "context": "if (state.duplicatePlacement) return { key: \"duplicate\", icon: \"duplicate\", title: interfaceText(\"app.chooseAParentJoint\"), titleKey: \"app.chooseAParentJoint\", "
   },
   "app.chooseAParentJointForTheCopyEsc": {
     "locations": [
-      "src/app.mjs:3397"
+      "src/app.mjs:3360"
     ],
     "context": "localizedText($(\"viewport-hint\"), \"app.chooseAParentJointForTheCopyEsc\", {});"
   },
   "app.chooseAtLeastThreeDifferentJoints": {
     "locations": [
-      "src/app.mjs:2159"
+      "src/app.mjs:2122"
     ],
     "context": "toast(interfaceText(\"app.chooseAtLeastThreeDifferentJoints\"), \"app.chooseAtLeastThreeDifferentJoints\", {});"
   },
   "app.clickAJointOnTheParentFigure": {
     "locations": [
-      "src/app.mjs:2421"
+      "src/app.mjs:2384"
     ],
     "context": "toast(interfaceText(\"app.clickAJointOnTheParentFigure\"), \"app.clickAJointOnTheParentFigure\", {});"
   },
   "app.clickASmartStretchJoint": {
     "locations": [
-      "src/app.mjs:507"
+      "src/app.mjs:505"
     ],
     "context": "...(pick.key === \"driver\" ? { title: interfaceText(\"app.clickASmartStretchJoint\"), titleKey: \"app.clickASmartStretchJoint\", message: interfaceText(\"app.onThisFi"
   },
   "app.clickJointsToTrace": {
     "locations": [
-      "src/app.mjs:518"
+      "src/app.mjs:516"
     ],
     "context": "if (state.tool === \"polygon\") return { key: \"polygon\", icon: \"polygon\", title: interfaceText(\"app.clickJointsToTrace\"), titleKey: \"app.clickJointsToTrace\", mess"
   },
   "app.clickJointsToTraceShiftClickAnEnclosed": {
     "locations": [
-      "src/app.mjs:2051"
+      "src/app.mjs:2014"
     ],
     "context": "interfaceText(\"app.clickJointsToTraceShiftClickAnEnclosed\"),"
   },
   "app.clickTheJoint": {
     "locations": [
-      "src/app.mjs:510"
+      "src/app.mjs:508"
     ],
     "context": "if (state.tool === \"attach\" && state.figureJoin) return { key: \"join\", icon: \"join-figure\", title: interfaceText(\"app.clickTheJoint\"), titleKey: \"app.clickTheJo"
   },
   "app.clickTheNewAnchor": {
     "locations": [
-      "src/app.mjs:508"
+      "src/app.mjs:506"
     ],
     "context": ": pick.key ? { title: interfaceText(\"app.clickTheNewAnchor\"), titleKey: \"app.clickTheNewAnchor\", message: interfaceText(\"app.onThisFigure\"), messageKey: \"app.on"
   },
   "app.clickTheParentJointEscToCancel": {
     "locations": [
-      "src/app.mjs:2052"
+      "src/app.mjs:2015"
     ],
     "context": "attach: interfaceText(\"app.clickTheParentJointEscToCancel\"),"
   },
   "app.clickTheSecondJoint": {
     "locations": [
-      "src/app.mjs:508"
+      "src/app.mjs:506"
     ],
     "context": ": pick.key ? { title: interfaceText(\"app.clickTheNewAnchor\"), titleKey: \"app.clickTheNewAnchor\", message: interfaceText(\"app.onThisFigure\"), messageKey: \"app.on"
   },
   "app.clickToAddPoints": {
     "locations": [
-      "src/app.mjs:511"
+      "src/app.mjs:509"
     ],
     "context": "if (state.tool === \"chain\") return { key: \"chain\", icon: \"builder-chain\", title: interfaceText(\"app.clickToAddPoints\"), titleKey: \"app.clickToAddPoints\", messag"
   },
   "app.clickToExtendEnterToFinishBackspaceTo": {
     "locations": [
-      "src/app.mjs:2047"
+      "src/app.mjs:2010"
     ],
     "context": "chain: interfaceText(\"app.clickToExtendEnterToFinishBackspaceTo\"),"
   },
   "app.closeAProjectToOpenAnother": {
     "locations": [
-      "src/app.mjs:3337"
+      "src/app.mjs:3300"
     ],
     "context": "if (reason === \"limit\") notify(interfaceText(\"app.closeAProjectToOpenAnother\", {count: projects.tabs.limit}), \"app.closeAProjectToOpenAnother\", {count: projects"
   },
   "app.connectedFiguresSelected": {
     "locations": [
-      "src/app.mjs:3049"
+      "src/app.mjs:3012"
     ],
     "context": "status({messageKey: \"app.connectedFiguresSelected\", messageParams: {size: editor.selectedUids.size}});"
   },
   "app.connectorAddedDragItsMiddleJointToSlide": {
     "locations": [
-      "src/app.mjs:2412",
-      "src/app.mjs:3818"
+      "src/app.mjs:2375",
+      "src/app.mjs:3781"
     ],
     "context": "state.rigAnchorPick=null;syncModeMessage();toast(pending.key==='driver'?interfaceText(\"app.stretchDriverConnected\"):pending.key?interfaceText(\"app.connectorAnch"
   },
   "app.connectorAnchorUpdated": {
     "locations": [
-      "src/app.mjs:2412"
+      "src/app.mjs:2375"
     ],
     "context": "state.rigAnchorPick=null;syncModeMessage();toast(pending.key==='driver'?interfaceText(\"app.stretchDriverConnected\"):pending.key?interfaceText(\"app.connectorAnch"
   },
   "app.copyAnAppearanceFirst": {
     "locations": [
-      "src/app.mjs:4838"
+      "src/app.mjs:4806"
     ],
     "context": "appearance: () => Boolean(state.builderAppearance) || interfaceText(\"app.copyAnAppearanceFirst\"),"
   },
   "app.decodingPivotFile": {
     "locations": [
-      "src/app.mjs:3590"
+      "src/app.mjs:3553"
     ],
     "context": "status({messageKey: \"app.decodingPivotFile\", messageParams: {}}, false, true);"
   },
@@ -294,84 +294,84 @@
   },
   "app.downloadStartedTheProjectStaysEditedUntilA": {
     "locations": [
-      "src/app.mjs:3694"
+      "src/app.mjs:3657"
     ],
     "context": "} else status(downloaded ? {messageKey: \"app.downloadStartedTheProjectStaysEditedUntilA\", messageParams: {}} : {messageKey: \"app.saveCancelled\", messageParams: "
   },
   "app.drag": {
     "locations": [
-      "src/app.mjs:493"
+      "src/app.mjs:491"
     ],
     "context": "{ id: \"rig-mode\", kind: \"select\", label: interfaceText(\"app.drag\"), labelKey: \"app.drag\", showLabel: true, description: interfaceText(\"app.rigEditMode\"), descri"
   },
   "app.dragAcrossTheCanvas": {
     "locations": [
-      "src/app.mjs:521"
+      "src/app.mjs:519"
     ],
     "context": "return { key: \"tweener\", icon: \"tween\", title: interfaceText(\"app.dragAcrossTheCanvas\"), titleKey: \"app.dragAcrossTheCanvas\", message: interfaceText(\"app.toTwee"
   },
   "app.dragAnywhereToDrawStartOnAJoint": {
     "locations": [
-      "src/app.mjs:2048",
-      "src/app.mjs:2049"
+      "src/app.mjs:2011",
+      "src/app.mjs:2012"
     ],
     "context": "line: interfaceText(\"app.dragAnywhereToDrawStartOnAJoint\"),"
   },
   "app.dragFromAJoint": {
     "locations": [
-      "src/app.mjs:515",
-      "src/app.mjs:517"
+      "src/app.mjs:513",
+      "src/app.mjs:515"
     ],
     "context": "return { key: `build-line-${started}`, icon: \"line\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: (sta"
   },
   "app.dragHorizontallyToTweenShiftForPrecisionEsc": {
     "locations": [
-      "src/app.mjs:2053"
+      "src/app.mjs:2016"
     ],
     "context": "tweener: interfaceText(\"app.dragHorizontallyToTweenShiftForPrecisionEsc\"),"
   },
   "app.dragOnTheCanvas": {
     "locations": [
-      "src/app.mjs:515",
-      "src/app.mjs:517"
+      "src/app.mjs:513",
+      "src/app.mjs:515"
     ],
     "context": "return { key: `build-line-${started}`, icon: \"line\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: (sta"
   },
   "app.dragOrScrollToPanCtrlScrollTo": {
     "locations": [
-      "src/app.mjs:2046"
+      "src/app.mjs:2009"
     ],
     "context": ": interfaceText(\"app.dragOrScrollToPanCtrlScrollTo\"),"
   },
   "app.dragToPanScrollToZoom": {
     "locations": [
-      "src/app.mjs:2045"
+      "src/app.mjs:2008"
     ],
     "context": "? interfaceText(\"app.dragToPanScrollToZoom\")"
   },
   "app.dragToPoseCtrlDragToStretchShift": {
     "locations": [
-      "src/app.mjs:2042"
+      "src/app.mjs:2005"
     ],
     "context": "pose: interfaceText(\"app.dragToPoseCtrlDragToStretchShift\"),"
   },
   "app.dragToSelectCtrlShiftClickToToggle": {
     "locations": [
-      "src/app.mjs:1908",
-      "src/app.mjs:2041"
+      "src/app.mjs:1871",
+      "src/app.mjs:2004"
     ],
     "context": "localizedText($('viewport-hint'), editor.object?.join ? 'app.joinedDragHint' : 'app.dragToSelectCtrlShiftClickToToggle');"
   },
   "app.edited": {
     "locations": [
-      "src/app.mjs:1884",
+      "src/app.mjs:1847",
       "src/shell/project-switcher.mjs:49"
     ],
     "context": "if (dirty) return {key: 'app.edited'};"
   },
   "app.editFigureJointsChangesUpdateEveryInstance": {
     "locations": [
-      "src/app.mjs:2043"
+      "src/app.mjs:2006"
     ],
     "context": "rig: interfaceText(\"app.editFigureJointsChangesUpdateEveryInstance\"),"
   },
@@ -383,7 +383,7 @@
   },
   "app.editorReadyFileServiceUnavailable": {
     "locations": [
-      "src/app.mjs:5709"
+      "src/app.mjs:5678"
     ],
     "context": "status({messageKey: \"app.editorReadyFileServiceUnavailable\", messageParams: {}}, true);"
   },
@@ -408,13 +408,13 @@
   },
   "app.enterFinishesBackspaceRemovesTheLast": {
     "locations": [
-      "src/app.mjs:511"
+      "src/app.mjs:509"
     ],
     "context": "if (state.tool === \"chain\") return { key: \"chain\", icon: \"builder-chain\", title: interfaceText(\"app.clickToAddPoints\"), titleKey: \"app.clickToAddPoints\", messag"
   },
   "app.esc": {
     "locations": [
-      "src/app.mjs:3779"
+      "src/app.mjs:3742"
     ],
     "context": "if(construction?.active) {showCommandMenu([messageTuple([\"chain-finish\",\"check\",interfaceText(\"app.finishChain\"),\"Enter\"], {2: {key: \"app.finishChain\", params: "
   },
@@ -432,46 +432,46 @@
   },
   "app.figure": {
     "locations": [
-      "src/app.mjs:3144",
-      "src/app.mjs:3793"
+      "src/app.mjs:3107",
+      "src/app.mjs:3756"
     ],
     "context": "const importedName = result.filename || name || {messageKey: \"app.figure\"};"
   },
   "app.figuresAttached": {
     "locations": [
-      "src/app.mjs:2427"
+      "src/app.mjs:2390"
     ],
     "context": "status({messageKey: \"app.figuresAttached\", messageParams: {}});"
   },
   "app.figureUnjoined": {
     "locations": [
-      "src/app.mjs:3861"
+      "src/app.mjs:3824"
     ],
     "context": "status({messageKey: \"app.figureUnjoined\", messageParams: {}});"
   },
   "app.fillAdded": {
     "locations": [
-      "src/app.mjs:2111"
+      "src/app.mjs:2074"
     ],
     "context": "state.bucketPreview=null;status({messageKey: \"app.fillAdded\", messageParams: {}});return;"
   },
   "app.finishChain": {
     "locations": [
-      "src/app.mjs:3779"
+      "src/app.mjs:3742"
     ],
     "context": "if(construction?.active) {showCommandMenu([messageTuple([\"chain-finish\",\"check\",interfaceText(\"app.finishChain\"),\"Enter\"], {2: {key: \"app.finishChain\", params: "
   },
   "app.finishOrCancelTheExportBeforePlaying": {
     "locations": [
-      "src/app.mjs:1794"
+      "src/app.mjs:1759"
     ],
     "context": "if ([...exportJobs].some(job => job.raster)) return notify(interfaceText(\"app.finishOrCancelTheExportBeforePlaying\"), \"app.finishOrCancelTheExportBeforePlaying\""
   },
   "app.finishOrCancelThePolygonFirst": {
     "locations": [
-      "src/app.mjs:1993",
-      "src/app.mjs:4444",
-      "src/app.mjs:4866"
+      "src/app.mjs:1956",
+      "src/app.mjs:4412",
+      "src/app.mjs:4835"
     ],
     "context": "localizedAttribute(input, \"title\", \"app.finishOrCancelThePolygonFirst\", {});"
   },
@@ -484,46 +484,46 @@
   "app.finishTheFigureOrReturnToAnimateTo2": {
     "locations": [
       "src/app-menus.mjs:295",
-      "src/app.mjs:4476",
-      "src/app.mjs:5587",
-      "src/app.mjs:5604"
+      "src/app.mjs:4444",
+      "src/app.mjs:5556",
+      "src/app.mjs:5573"
     ],
     "context": "if (getBuilderMode()?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo2\"), \"app.finishTheFigureOrReturnToAnimateTo2\", {});"
   },
   "app.finishTheFigureOrReturnToAnimateTo3": {
     "locations": [
       "src/app-menus.mjs:310",
-      "src/app.mjs:4483"
+      "src/app.mjs:4451"
     ],
     "context": "run: () => { if (getBuilderMode()?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo3\"), \"app.finishTheFigureOrReturnToAnimateTo3\", {})"
   },
   "app.finishTheFigureOrReturnToAnimateTo4": {
     "locations": [
-      "src/app.mjs:3823"
+      "src/app.mjs:3786"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo4\"), \"app.finishTheFigureOrReturnToAnimateTo4\", {});"
   },
   "app.finishTheFigureOrReturnToAnimateTo5": {
     "locations": [
-      "src/app.mjs:3876"
+      "src/app.mjs:3839"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo5\"), \"app.finishTheFigureOrReturnToAnimateTo5\", {});"
   },
   "app.finishTheFigureOrReturnToAnimateTo6": {
     "locations": [
-      "src/app.mjs:3905"
+      "src/app.mjs:3868"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo6\"), \"app.finishTheFigureOrReturnToAnimateTo6\", {});"
   },
   "app.finishTheFigureOrReturnToAnimateTo7": {
     "locations": [
-      "src/app.mjs:3993"
+      "src/app.mjs:3956"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo7\"), \"app.finishTheFigureOrReturnToAnimateTo7\", {});"
   },
   "app.finishTheFigureOrReturnToAnimateTo8": {
     "locations": [
-      "src/app.mjs:3998"
+      "src/app.mjs:3961"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.finishTheFigureOrReturnToAnimateTo8\"), \"app.finishTheFigureOrReturnToAnimateTo8\", {});"
   },
@@ -556,26 +556,26 @@
   "app.followWithCamera": {
     "locations": [
       "src/canvas-context-menu.mjs:67",
-      "src/ui/command-catalog.mjs:270"
+      "src/ui/command-catalog.mjs:271"
     ],
     "context": "row('camera-follow', 'camera', 'app.followWithCamera', '', building),"
   },
   "app.forTheCopy": {
     "locations": [
-      "src/app.mjs:504"
+      "src/app.mjs:502"
     ],
     "context": "if (state.duplicatePlacement) return { key: \"duplicate\", icon: \"duplicate\", title: interfaceText(\"app.chooseAParentJoint\"), titleKey: \"app.chooseAParentJoint\", "
   },
   "app.forTheImage": {
     "locations": [
-      "src/app.mjs:503"
+      "src/app.mjs:501"
     ],
     "context": "if (state.spritePlacement) return { key: \"sprite\", icon: \"image\", title: interfaceText(\"app.chooseAnAttachmentJoint\"), titleKey: \"app.chooseAnAttachmentJoint\", "
   },
   "app.fps": {
     "locations": [
-      "src/app.mjs:1745",
-      "src/app.mjs:1811"
+      "src/app.mjs:1710",
+      "src/app.mjs:1776"
     ],
     "context": "localizedText(badge, (sample.fps === null ? 'app.fps' : 'app.valueFps'), (sample.fps === null ? {} : {value: sample.fps.toFixed(1)}));"
   },
@@ -600,13 +600,13 @@
   },
   "app.imported": {
     "locations": [
-      "src/app.mjs:3145"
+      "src/app.mjs:3108"
     ],
     "context": "notify(interfaceText(\"app.imported\", {value: importedName}), \"app.imported\", {value: importedName});"
   },
   "app.imported2": {
     "locations": [
-      "src/app.mjs:3484"
+      "src/app.mjs:3447"
     ],
     "context": "notify(interfaceText(\"app.imported2\", {name: file.name}), \"app.imported2\", {name: file.name});"
   },
@@ -619,19 +619,19 @@
   },
   "app.importing": {
     "locations": [
-      "src/app.mjs:3517"
+      "src/app.mjs:3480"
     ],
     "context": "status({messageKey: \"app.importing\", messageParams: {}}, false, true);"
   },
   "app.importing2": {
     "locations": [
-      "src/app.mjs:3494"
+      "src/app.mjs:3457"
     ],
     "context": "const onProgress=p=>{if(isCurrent())status(`${p.phase || interfaceText(\"app.importing2\")}…`,false,true);};"
   },
   "app.importingImage": {
     "locations": [
-      "src/app.mjs:3469"
+      "src/app.mjs:3432"
     ],
     "context": "status({messageKey: \"app.importingImage\", messageParams: {}}, false, true);"
   },
@@ -649,13 +649,13 @@
   },
   "app.joinedDragHint": {
     "locations": [
-      "src/app.mjs:1908"
+      "src/app.mjs:1871"
     ],
     "context": "localizedText($('viewport-hint'), editor.object?.join ? 'app.joinedDragHint' : 'app.dragToSelectCtrlShiftClickToToggle');"
   },
   "app.joinFigure": {
     "locations": [
-      "src/app.mjs:3839"
+      "src/app.mjs:3802"
     ],
     "context": "state.figureJoin ? interfaceText(\"app.cancelJoining\") : action?.kind === 'unjoin' ? interfaceText(\"app.unjoinFigure\") : interfaceText(\"app.joinFigure\"),"
   },
@@ -667,7 +667,7 @@
   },
   "app.joints": {
     "locations": [
-      "src/app.mjs:2098"
+      "src/app.mjs:2061"
     ],
     "context": "localizedText($(\"polygon-count\"), \"app.joints\", {length: state.polygon.handles.length});"
   },
@@ -679,7 +679,7 @@
   },
   "app.layerChangeCancelled": {
     "locations": [
-      "src/app.mjs:5318"
+      "src/app.mjs:5287"
     ],
     "context": "status({messageKey: \"app.layerChangeCancelled\", messageParams: {}});"
   },
@@ -697,7 +697,7 @@
   },
   "app.loadingThePivotConverterFirstUseOnly": {
     "locations": [
-      "src/app.mjs:5700"
+      "src/app.mjs:5669"
     ],
     "context": "if (state === \"loading\") status(stage === \"runtime\" ? {messageKey: \"app.loadingThePivotConverterFirstUseOnly\", messageParams: {}} : {messageKey: \"app.startingTh"
   },
@@ -721,32 +721,32 @@
   },
   "app.moreFigureActions2": {
     "locations": [
-      "src/app.mjs:3898",
+      "src/app.mjs:3861",
       "src/canvas-context-menu.mjs:68"
     ],
     "context": "\"selection-more\": () => showCommandMenu(selectionMoreItems({ join: joinMenuItem() }), appMenus.lastMenuAnchor || viewport, { label: interfaceText(\"app.moreFigur"
   },
   "app.motionPathsOff": {
     "locations": [
-      "src/app.mjs:4262"
+      "src/app.mjs:4230"
     ],
     "context": "status(state.motionPaths ? {messageKey: \"app.motionPathsOn\", messageParams: {}} : {messageKey: \"app.motionPathsOff\", messageParams: {}});"
   },
   "app.motionPathsOn": {
     "locations": [
-      "src/app.mjs:4262"
+      "src/app.mjs:4230"
     ],
     "context": "status(state.motionPaths ? {messageKey: \"app.motionPathsOn\", messageParams: {}} : {messageKey: \"app.motionPathsOff\", messageParams: {}});"
   },
   "app.move": {
     "locations": [
-      "src/app.mjs:2354"
+      "src/app.mjs:2317"
     ],
     "context": "label: interfaceText(\"app.camera\", {value: camera.kind === \"position\" ? {messageKey: \"app.move\"} : camera.kind === \"rotation\" ? {messageKey:\"app.rotate\"} : {mes"
   },
   "app.moveJoint": {
     "locations": [
-      "src/app.mjs:494"
+      "src/app.mjs:492"
     ],
     "context": "options: [{ value: \"move\", label: interfaceText(\"app.moveJoint\"), labelKey: \"app.moveJoint\" }, { value: \"rotate\", label: interfaceText(\"app.rotateBranch\"), labe"
   },
@@ -771,7 +771,7 @@
   },
   "app.ms": {
     "locations": [
-      "src/app.mjs:1719"
+      "src/app.mjs:1684"
     ],
     "context": "localizedText($(\"render-time\"), \"app.ms\", {value:{format:'number',value:elapsed,options:{minimumFractionDigits:1,maximumFractionDigits:1}}});"
   },
@@ -783,7 +783,7 @@
   },
   "app.noClosedRegionHereCloseTheOutlineAt": {
     "locations": [
-      "src/app.mjs:2107"
+      "src/app.mjs:2070"
     ],
     "context": "if(!region)return toast(interfaceText(\"app.noClosedRegionHereCloseTheOutlineAt\"), \"app.noClosedRegionHereCloseTheOutlineAt\", {});"
   },
@@ -795,44 +795,44 @@
   },
   "app.nudgeCamera": {
     "locations": [
-      "src/app.mjs:4598"
+      "src/app.mjs:4566"
     ],
     "context": "editor.beginCameraDrag({ indices: rangeFrames(), label: interfaceText(\"app.nudgeCamera\"), labelKey: \"app.nudgeCamera\" });"
   },
   "app.onThisFigure": {
     "locations": [
-      "src/app.mjs:507",
-      "src/app.mjs:508"
+      "src/app.mjs:505",
+      "src/app.mjs:506"
     ],
     "context": "...(pick.key === \"driver\" ? { title: interfaceText(\"app.clickASmartStretchJoint\"), titleKey: \"app.clickASmartStretchJoint\", message: interfaceText(\"app.onThisFi"
   },
   "app.opened": {
     "locations": [
-      "src/app.mjs:3175"
+      "src/app.mjs:3138"
     ],
     "context": "{messageKey: \"app.opened\", messageParams: {value: result.filename || name || editor.name, value2: ms !== undefined ? result.timings?.cache_hit ? {messageKey:'ap"
   },
   "app.openedAfterMendingTheProject": {
     "locations": [
-      "src/app.mjs:3168"
+      "src/app.mjs:3131"
     ],
     "context": "notify(interfaceText(\"app.openedAfterMendingTheProject\", {count: result.repairs}), \"app.openedAfterMendingTheProject\", {count: result.repairs});"
   },
   "app.openedTimingCached": {
     "locations": [
-      "src/app.mjs:3175"
+      "src/app.mjs:3138"
     ],
     "context": "{messageKey: \"app.opened\", messageParams: {value: result.filename || name || editor.name, value2: ms !== undefined ? result.timings?.cache_hit ? {messageKey:'ap"
   },
   "app.openingFile": {
     "locations": [
-      "src/app.mjs:3551"
+      "src/app.mjs:3514"
     ],
     "context": "status({messageKey: \"app.openingFile\", messageParams: {}}, false, true);"
   },
   "app.openStykanimatePivotOrStickNodesProjectsFigures": {
     "locations": [
-      "src/app.mjs:1936"
+      "src/app.mjs:1899"
     ],
     "context": ": `<p class=\"property-note\" style=\"padding:0 15px\" data-i18n=\"app.openStykanimatePivotOrStickNodesProjectsFigures\">${messageHTML(\"app.openStykanimatePivotOrStic"
   },
@@ -860,33 +860,45 @@
     ],
     "context": "row('paste-unique', 'duplicate', 'app.pasteUniqueCopy'),"
   },
+  "app.performanceOff": {
+    "locations": [
+      "src/app.mjs:4225"
+    ],
+    "context": "status({messageKey: state.settings.performanceMode ? \"app.performanceOn\" : \"app.performanceOff\", messageParams: {}});"
+  },
+  "app.performanceOn": {
+    "locations": [
+      "src/app.mjs:4225"
+    ],
+    "context": "status({messageKey: state.settings.performanceMode ? \"app.performanceOn\" : \"app.performanceOff\", messageParams: {}});"
+  },
   "app.piv": {
     "locations": [
-      "src/app.mjs:1933"
+      "src/app.mjs:1896"
     ],
     "context": "`<button class=\"sample-item\" data-sample=\"${esc(s.path)}\">${icon(s.kind === \"stk\" ? \"person\" : \"file\")}<span>${esc(s.name)}</span><small>${esc(s.kind?.toUpperCa"
   },
   "app.playing": {
     "locations": [
-      "src/app.mjs:1613"
+      "src/app.mjs:1578"
     ],
     "context": "status({messageKey: \"app.playing\", messageParams: {}});"
   },
   "app.playing2": {
     "locations": [
-      "src/app.mjs:1614"
+      "src/app.mjs:1579"
     ],
     "context": "localizedText($(\"preview-badge\"), \"app.playing2\", {});"
   },
   "app.polygonAdded": {
     "locations": [
-      "src/app.mjs:2168"
+      "src/app.mjs:2131"
     ],
     "context": "status({messageKey: \"app.polygonAdded\", messageParams: {}});"
   },
   "app.polygonsAttachToJointsClickARedOrange": {
     "locations": [
-      "src/app.mjs:2140"
+      "src/app.mjs:2103"
     ],
     "context": "toast(interfaceText(\"app.polygonsAttachToJointsClickARedOrange\"), \"app.polygonsAttachToJointsClickARedOrange\", {});"
   },
@@ -898,32 +910,32 @@
   },
   "app.preparing": {
     "locations": [
-      "src/app.mjs:1621"
+      "src/app.mjs:1586"
     ],
     "context": "localizedText($(\"preview-badge\"), \"app.preparing\", {});"
   },
   "app.preparingCanvasAndEffects": {
     "locations": [
-      "src/app.mjs:5666"
+      "src/app.mjs:5635"
     ],
     "context": "status({messageKey: \"app.preparingCanvasAndEffects\", messageParams: {}}, false, true);"
   },
   "app.preservingAnimation": {
     "locations": [
-      "src/app.mjs:5281",
-      "src/app.mjs:5300"
+      "src/app.mjs:5250",
+      "src/app.mjs:5269"
     ],
     "context": "localizedText($(\"layer-progress-label\"), (latest.phase === \"staging\" ? \"app.applyingLayerChanges\" : \"app.preservingAnimation\"), (latest.phase === \"staging\" ? {}"
   },
   "app.preview": {
     "locations": [
-      "src/app.mjs:1872"
+      "src/app.mjs:1835"
     ],
     "context": "localizedText($(\"preview-badge\"), \"app.preview\", {});"
   },
   "app.projectSaved": {
     "locations": [
-      "src/app.mjs:3693"
+      "src/app.mjs:3656"
     ],
     "context": "else { status({messageKey: \"app.projectSaved\", messageParams: {}}); scheduleProjectPicture(0, 1); }"
   },
@@ -935,16 +947,16 @@
   },
   "app.ready": {
     "locations": [
-      "src/app.mjs:1865",
-      "src/app.mjs:3308",
-      "src/app.mjs:3555",
-      "src/app.mjs:5680"
+      "src/app.mjs:1828",
+      "src/app.mjs:3271",
+      "src/app.mjs:3518",
+      "src/app.mjs:5649"
     ],
     "context": "status({messageKey: \"app.ready\", messageParams: {}});"
   },
   "app.reconnectCanvas": {
     "locations": [
-      "src/app.mjs:5812"
+      "src/app.mjs:5781"
     ],
     "context": "localizedMarkup($(\"renderer-error\"), `<p data-i18n=\"app.theGraphicsDeviceWasResetReconnectingYourCanvas\">${messageHTML(\"app.theGraphicsDeviceWasResetReconnectin"
   },
@@ -957,8 +969,8 @@
   "app.recoveryCopyCouldNotBeWritten": {
     "locations": [
       "src/app-recovery.mjs:87",
-      "src/app.mjs:223",
-      "src/app.mjs:3657"
+      "src/app.mjs:225",
+      "src/app.mjs:3620"
     ],
     "context": "if (!state.recoveryFailed) status({messageKey: \"app.recoveryCopyCouldNotBeWritten\", messageParams: {message: error.message}}, true);"
   },
@@ -983,7 +995,7 @@
   },
   "app.reshapingFrames": {
     "locations": [
-      "src/app.mjs:530"
+      "src/app.mjs:528"
     ],
     "context": "return { key: \"falloff\", icon: \"motion-path\", title: interfaceText(\"app.reshapingFrames\", {radius: falloff.radius}), titleKey: \"app.reshapingFrames\", titleParam"
   },
@@ -1001,13 +1013,13 @@
   },
   "app.rigEditMode": {
     "locations": [
-      "src/app.mjs:493"
+      "src/app.mjs:491"
     ],
     "context": "{ id: \"rig-mode\", kind: \"select\", label: interfaceText(\"app.drag\"), labelKey: \"app.drag\", showLabel: true, description: interfaceText(\"app.rigEditMode\"), descri"
   },
   "app.rigExamples": {
     "locations": [
-      "src/app.mjs:1929"
+      "src/app.mjs:1892"
     ],
     "context": "setMarkup($(\"sample-list\"), `<button class=\"sample-item\" data-action=\"rig-examples\"><span data-i18n=\"app.rigExamples\">${messageHTML(\"app.rigExamples\", {})}</spa"
   },
@@ -1019,78 +1031,78 @@
   },
   "app.rotate": {
     "locations": [
-      "src/app.mjs:2354"
+      "src/app.mjs:2317"
     ],
     "context": "label: interfaceText(\"app.camera\", {value: camera.kind === \"position\" ? {messageKey: \"app.move\"} : camera.kind === \"rotation\" ? {messageKey:\"app.rotate\"} : {mes"
   },
   "app.rotateBranch": {
     "locations": [
-      "src/app.mjs:494"
+      "src/app.mjs:492"
     ],
     "context": "options: [{ value: \"move\", label: interfaceText(\"app.moveJoint\"), labelKey: \"app.moveJoint\" }, { value: \"rotate\", label: interfaceText(\"app.rotateBranch\"), labe"
   },
   "app.saveCancelled": {
     "locations": [
-      "src/app.mjs:3619",
-      "src/app.mjs:3665",
-      "src/app.mjs:3694"
+      "src/app.mjs:3582",
+      "src/app.mjs:3628",
+      "src/app.mjs:3657"
     ],
     "context": "if (!desktop && !sink) { status({messageKey: \"app.saveCancelled\", messageParams: {}}); return false; }"
   },
   "app.saveCancelledTheProjectChanged": {
     "locations": [
-      "src/app.mjs:3620",
-      "src/app.mjs:3622",
-      "src/app.mjs:3627"
+      "src/app.mjs:3583",
+      "src/app.mjs:3585",
+      "src/app.mjs:3590"
     ],
     "context": "if (targetReport !== editor.report || targetToken !== state.documentToken) { status({messageKey: \"app.saveCancelledTheProjectChanged\", messageParams: {}}); retu"
   },
   "app.saved": {
     "locations": [
-      "src/app.mjs:1885",
+      "src/app.mjs:1848",
       "src/shell/project-switcher.mjs:50"
     ],
     "context": "return lastSave && lastSave.report === editor.report ? {key: 'app.savedAt', params: {time: {format: 'date', value: lastSave.time, options: {hour: 'numeric', min"
   },
   "app.savedACopyNewerChangesAreStillUnsaved": {
     "locations": [
-      "src/app.mjs:3692"
+      "src/app.mjs:3655"
     ],
     "context": "if (editor.dirty) notify(interfaceText(\"app.savedACopyNewerChangesAreStillUnsaved\"), \"app.savedACopyNewerChangesAreStillUnsaved\", {});"
   },
   "app.savedAfterMendingTheProject": {
     "locations": [
-      "src/app.mjs:3691"
+      "src/app.mjs:3654"
     ],
     "context": "if (checked?.repairs) notify(interfaceText(\"app.savedAfterMendingTheProject\", {count: checked.repairs}), \"app.savedAfterMendingTheProject\", {count: checked.repa"
   },
   "app.savedAt": {
     "locations": [
-      "src/app.mjs:1885"
+      "src/app.mjs:1848"
     ],
     "context": "return lastSave && lastSave.report === editor.report ? {key: 'app.savedAt', params: {time: {format: 'date', value: lastSave.time, options: {hour: 'numeric', min"
   },
   "app.saveFailed": {
     "locations": [
-      "src/app.mjs:3670"
+      "src/app.mjs:3633"
     ],
     "context": "status({messageKey: \"app.saveFailed\", messageParams: {}});"
   },
   "app.saving": {
     "locations": [
-      "src/app.mjs:1883"
+      "src/app.mjs:1846"
     ],
     "context": "if (savingDocument) return {key: 'app.saving'};"
   },
   "app.savingProject": {
     "locations": [
-      "src/app.mjs:3633"
+      "src/app.mjs:3596"
     ],
     "context": "status({messageKey: \"app.savingProject\", messageParams: {}}, false, true);"
   },
   "app.scale": {
     "locations": [
-      "src/app.mjs:2354"
+      "src/app.mjs:2317"
     ],
     "context": "label: interfaceText(\"app.camera\", {value: camera.kind === \"position\" ? {messageKey: \"app.move\"} : camera.kind === \"rotation\" ? {messageKey:\"app.rotate\"} : {mes"
   },
@@ -1102,31 +1114,31 @@
   },
   "app.sceneTargetValueFps": {
     "locations": [
-      "src/app.mjs:1747"
+      "src/app.mjs:1712"
     ],
     "context": "setAttr(badge, \"title\", interfaceText('app.sceneTargetValueFps', {value: sample.targetFps.toFixed(1)}));"
   },
   "app.scrollToResizeEscCancels": {
     "locations": [
-      "src/app.mjs:530"
+      "src/app.mjs:528"
     ],
     "context": "return { key: \"falloff\", icon: \"motion-path\", title: interfaceText(\"app.reshapingFrames\", {radius: falloff.radius}), titleKey: \"app.reshapingFrames\", titleParam"
   },
   "app.segmentAdded": {
     "locations": [
-      "src/app.mjs:2939"
+      "src/app.mjs:2902"
     ],
     "context": "status({messageKey: \"app.segmentAdded\", messageParams: {}});"
   },
   "app.segmentDisconnected": {
     "locations": [
-      "src/app.mjs:3851"
+      "src/app.mjs:3814"
     ],
     "context": "status({messageKey: \"app.segmentDisconnected\", messageParams: {}});"
   },
   "app.segmentDuplicated": {
     "locations": [
-      "src/app.mjs:2330"
+      "src/app.mjs:2293"
     ],
     "context": "status(duplicate.branch ? {messageKey: \"app.branchDuplicated\", messageParams: {}} : {messageKey: \"app.segmentDuplicated\", messageParams: {}});"
   },
@@ -1138,7 +1150,7 @@
   },
   "app.selectAJointFirst": {
     "locations": [
-      "src/app.mjs:3816"
+      "src/app.mjs:3779"
     ],
     "context": "const s=editor.figure?.segments[editor.selectedJoint];if(!editor.figure||(!s&&key))return toast(interfaceText(\"app.selectAJointFirst\"), \"app.selectAJointFirst\","
   },
@@ -1150,7 +1162,7 @@
   },
   "app.selectASegmentOrBranchToDelete": {
     "locations": [
-      "src/app.mjs:4091"
+      "src/app.mjs:4054"
     ],
     "context": "if (builderMode?.active) return toast(interfaceText(\"app.selectASegmentOrBranchToDelete\"), \"app.selectASegmentOrBranchToDelete\", {});"
   },
@@ -1168,19 +1180,19 @@
   },
   "app.selectTheFiguresTheCameraShouldFollow": {
     "locations": [
-      "src/app.mjs:3877"
+      "src/app.mjs:3840"
     ],
     "context": "if (!selection().size) return toast(interfaceText(\"app.selectTheFiguresTheCameraShouldFollow\"), \"app.selectTheFiguresTheCameraShouldFollow\", {});"
   },
   "app.sendFeedback": {
     "locations": [
-      "src/app.mjs:365"
+      "src/app.mjs:367"
     ],
     "context": "? { label: interfaceText(\"app.sendFeedback\"), labelKey: \"app.sendFeedback\", run: () => feedbackUI.open({ category: \"bug\" }) }"
   },
   "app.settings": {
     "locations": [
-      "src/application-menu.mjs:110"
+      "src/application-menu.mjs:111"
     ],
     "context": "messageTuple(['settings', 'settings', interfaceText(\"app.settings\"), 'Ctrl ,'], {2: {key: \"app.settings\", params: {}}}),"
   },
@@ -1192,19 +1204,19 @@
   },
   "app.shiftClickAnAreaToFillEnterFinishes": {
     "locations": [
-      "src/app.mjs:518"
+      "src/app.mjs:516"
     ],
     "context": "if (state.tool === \"polygon\") return { key: \"polygon\", icon: \"polygon\", title: interfaceText(\"app.clickJointsToTrace\"), titleKey: \"app.clickJointsToTrace\", mess"
   },
   "app.spriteAttached": {
     "locations": [
-      "src/app.mjs:2338"
+      "src/app.mjs:2301"
     ],
     "context": "status({messageKey: \"app.spriteAttached\", messageParams: {}});"
   },
   "app.startingThePivotConverter": {
     "locations": [
-      "src/app.mjs:5700"
+      "src/app.mjs:5669"
     ],
     "context": "if (state === \"loading\") status(stage === \"runtime\" ? {messageKey: \"app.loadingThePivotConverterFirstUseOnly\", messageParams: {}} : {messageKey: \"app.startingTh"
   },
@@ -1217,7 +1229,7 @@
   },
   "app.stretchDriverConnected": {
     "locations": [
-      "src/app.mjs:2412"
+      "src/app.mjs:2375"
     ],
     "context": "state.rigAnchorPick=null;syncModeMessage();toast(pending.key==='driver'?interfaceText(\"app.stretchDriverConnected\"):pending.key?interfaceText(\"app.connectorAnch"
   },
@@ -1229,7 +1241,7 @@
   },
   "app.stykanimate": {
     "locations": [
-      "src/app.mjs:1894"
+      "src/app.mjs:1857"
     ],
     "context": "localizedText(document.querySelector(\"title\"), \"app.stykanimate\", {value: dirty ? \"• \" : \"\", name: name});"
   },
@@ -1254,25 +1266,25 @@
   },
   "app.theCameraFollowsTheSelectedFigures": {
     "locations": [
-      "src/app.mjs:3883"
+      "src/app.mjs:3846"
     ],
     "context": "status(selection().size > 1 ? {messageKey: \"app.theCameraFollowsTheSelectedFigures\", messageParams: {}} : {messageKey: \"app.theCameraFollowsThisFigure\", message"
   },
   "app.theCameraFollowsThisFigure": {
     "locations": [
-      "src/app.mjs:3883"
+      "src/app.mjs:3846"
     ],
     "context": "status(selection().size > 1 ? {messageKey: \"app.theCameraFollowsTheSelectedFigures\", messageParams: {}} : {messageKey: \"app.theCameraFollowsThisFigure\", message"
   },
   "app.theCanvasCouldNotReconnectYourAnimationIs": {
     "locations": [
-      "src/app.mjs:5744"
+      "src/app.mjs:5713"
     ],
     "context": "localizedText($(\"renderer-error\").querySelector('p'), \"app.theCanvasCouldNotReconnectYourAnimationIs\", {});"
   },
   "app.theGraphicsDeviceWasResetReconnectingYourCanvas": {
     "locations": [
-      "src/app.mjs:5812"
+      "src/app.mjs:5781"
     ],
     "context": "localizedMarkup($(\"renderer-error\"), `<p data-i18n=\"app.theGraphicsDeviceWasResetReconnectingYourCanvas\">${messageHTML(\"app.theGraphicsDeviceWasResetReconnectin"
   },
@@ -1285,55 +1297,55 @@
   },
   "app.toAddACircle": {
     "locations": [
-      "src/app.mjs:517"
+      "src/app.mjs:515"
     ],
     "context": "return { key: `build-circle-${started}`, icon: \"circle\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: "
   },
   "app.toAddALine": {
     "locations": [
-      "src/app.mjs:515"
+      "src/app.mjs:513"
     ],
     "context": "return { key: `build-line-${started}`, icon: \"line\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: (sta"
   },
   "app.toConnectIt": {
     "locations": [
-      "src/app.mjs:508"
+      "src/app.mjs:506"
     ],
     "context": ": pick.key ? { title: interfaceText(\"app.clickTheNewAnchor\"), titleKey: \"app.clickTheNewAnchor\", message: interfaceText(\"app.onThisFigure\"), messageKey: \"app.on"
   },
   "app.toDrawTheFigureSFirstCircle": {
     "locations": [
-      "src/app.mjs:517"
+      "src/app.mjs:515"
     ],
     "context": "return { key: `build-circle-${started}`, icon: \"circle\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: "
   },
   "app.toDrawTheFigureSFirstLine": {
     "locations": [
-      "src/app.mjs:515"
+      "src/app.mjs:513"
     ],
     "context": "return { key: `build-line-${started}`, icon: \"line\", title: started ? interfaceText(\"app.dragFromAJoint\") : interfaceText(\"app.dragOnTheCanvas\"), titleKey: (sta"
   },
   "app.toJoinTo": {
     "locations": [
-      "src/app.mjs:510"
+      "src/app.mjs:508"
     ],
     "context": "if (state.tool === \"attach\" && state.figureJoin) return { key: \"join\", icon: \"join-figure\", title: interfaceText(\"app.clickTheJoint\"), titleKey: \"app.clickTheJo"
   },
   "app.toolOptions": {
     "locations": [
-      "src/app.mjs:481"
+      "src/app.mjs:479"
     ],
     "context": "if (optionsKey !== shownToolOptions) { shownToolOptions = optionsKey; stageHead.setToolOptions(toolOptionDescriptors(), { tool: state.tool, label: interfaceText"
   },
   "app.toTweenShiftForPrecisionEscCancels": {
     "locations": [
-      "src/app.mjs:521"
+      "src/app.mjs:519"
     ],
     "context": "return { key: \"tweener\", icon: \"tween\", title: interfaceText(\"app.dragAcrossTheCanvas\"), titleKey: \"app.dragAcrossTheCanvas\", message: interfaceText(\"app.toTwee"
   },
   "app.unjoinFigure": {
     "locations": [
-      "src/app.mjs:3839"
+      "src/app.mjs:3802"
     ],
     "context": "state.figureJoin ? interfaceText(\"app.cancelJoining\") : action?.kind === 'unjoin' ? interfaceText(\"app.unjoinFigure\") : interfaceText(\"app.joinFigure\"),"
   },
@@ -1347,19 +1359,19 @@
   },
   "app.valueFps": {
     "locations": [
-      "src/app.mjs:1745"
+      "src/app.mjs:1710"
     ],
     "context": "localizedText(badge, (sample.fps === null ? 'app.fps' : 'app.valueFps'), (sample.fps === null ? {} : {value: sample.fps.toFixed(1)}));"
   },
   "app.valueValue1Gradient": {
     "locations": [
-      "src/app.mjs:459"
+      "src/app.mjs:457"
     ],
     "context": "return { css: paintCSS(paint), label: paint.type === \"solid\" ? hexColor(paint.stops[0].color).toUpperCase() : interfaceText('app.valueValue1Gradient', {value: {"
   },
   "app.waitForTheSaveOrTheOpeningFileToFinish": {
     "locations": [
-      "src/app.mjs:3338"
+      "src/app.mjs:3301"
     ],
     "context": "else notify(interfaceText(\"app.waitForTheSaveOrTheOpeningFileToFinish\"), \"app.waitForTheSaveOrTheOpeningFileToFinish\", {});"
   },
@@ -1662,49 +1674,49 @@
   },
   "applicationMenu.addFrame": {
     "locations": [
-      "src/application-menu.mjs:84"
+      "src/application-menu.mjs:85"
     ],
     "context": "messageTuple(['add-frame', 'plus', interfaceText(\"applicationMenu.addFrame\"), 'A'], {2: {key: \"applicationMenu.addFrame\", params: {}}}), null,"
   },
   "applicationMenu.arrange": {
     "locations": [
-      "src/application-menu.mjs:70"
+      "src/application-menu.mjs:71"
     ],
     "context": "{label: interfaceText(\"applicationMenu.arrange\"), labelKey: \"applicationMenu.arrange\", icon: 'layers', disabled: noJoint, submenu: ["
   },
   "applicationMenu.bringSegmentForward": {
     "locations": [
-      "src/application-menu.mjs:72"
+      "src/application-menu.mjs:73"
     ],
     "context": "segment('segment-order-up', 'up', interfaceText(\"applicationMenu.bringSegmentForward\")),"
   },
   "applicationMenu.bringSegmentToFront": {
     "locations": [
-      "src/application-menu.mjs:71"
+      "src/application-menu.mjs:72"
     ],
     "context": "segment('segment-order-front', 'bring-to-front', interfaceText(\"applicationMenu.bringSegmentToFront\")),"
   },
   "applicationMenu.checkForUpdates": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.deleteBranch": {
     "locations": [
-      "src/application-menu.mjs:78"
+      "src/application-menu.mjs:79"
     ],
     "context": "segment('delete-segment', 'trash', interfaceText(\"applicationMenu.deleteBranch\"), 'Shift Delete'),"
   },
   "applicationMenu.deleteKeyframe": {
     "locations": [
-      "src/application-menu.mjs:91"
+      "src/application-menu.mjs:92"
     ],
     "context": "messageTuple(['delete-frame', 'trash', interfaceText(\"applicationMenu.deleteKeyframe\")], {2: {key: \"applicationMenu.deleteKeyframe\", params: {}}}),"
   },
   "applicationMenu.deleteSegment": {
     "locations": [
-      "src/application-menu.mjs:77"
+      "src/application-menu.mjs:78"
     ],
     "context": "segment('delete-single-segment', 'trash', interfaceText(\"applicationMenu.deleteSegment\"), \"Delete\"),"
   },
@@ -1716,13 +1728,13 @@
   },
   "applicationMenu.duplicateBranch": {
     "locations": [
-      "src/application-menu.mjs:61"
+      "src/application-menu.mjs:62"
     ],
     "context": "segment('duplicate-branch', 'duplicate', interfaceText(\"applicationMenu.duplicateBranch\")),"
   },
   "applicationMenu.duplicateSegment": {
     "locations": [
-      "src/application-menu.mjs:60"
+      "src/application-menu.mjs:61"
     ],
     "context": "segment('duplicate-segment', 'duplicate', interfaceText(\"applicationMenu.duplicateSegment\")),"
   },
@@ -1734,13 +1746,13 @@
   },
   "applicationMenu.exactValues": {
     "locations": [
-      "src/application-menu.mjs:55"
+      "src/application-menu.mjs:56"
     ],
     "context": "segment('segment-values', 'sliders', interfaceText(\"applicationMenu.exactValues\"), \"I\"), null,"
   },
   "applicationMenu.firstFrame": {
     "locations": [
-      "src/application-menu.mjs:82"
+      "src/application-menu.mjs:83"
     ],
     "context": "messageTuple(['first-frame', 'first', interfaceText(\"applicationMenu.firstFrame\"), \"Home\"], {2: {key: \"applicationMenu.firstFrame\", params: {}}}), messageTuple("
   },
@@ -1758,38 +1770,38 @@
   },
   "applicationMenu.flip": {
     "locations": [
-      "src/application-menu.mjs:63",
+      "src/application-menu.mjs:64",
       "src/canvas-context-menu.mjs:61"
     ],
     "context": "{label: interfaceText(\"applicationMenu.flip\"), labelKey: \"applicationMenu.flip\", icon: 'flip', disabled: noJoint, submenu: ["
   },
   "applicationMenu.flipBranchHorizontally": {
     "locations": [
-      "src/application-menu.mjs:67"
+      "src/application-menu.mjs:68"
     ],
     "context": "segment('mirror-branch', 'flip', interfaceText(\"applicationMenu.flipBranchHorizontally\")),"
   },
   "applicationMenu.flipBranchVertically": {
     "locations": [
-      "src/application-menu.mjs:68"
+      "src/application-menu.mjs:69"
     ],
     "context": "segment('mirror-branch-vertical', 'flip-vertical', interfaceText(\"applicationMenu.flipBranchVertically\")),"
   },
   "applicationMenu.flipSegmentHorizontally": {
     "locations": [
-      "src/application-menu.mjs:64"
+      "src/application-menu.mjs:65"
     ],
     "context": "segment('mirror-segment', 'flip', interfaceText(\"applicationMenu.flipSegmentHorizontally\")),"
   },
   "applicationMenu.flipSegmentVertically": {
     "locations": [
-      "src/application-menu.mjs:65"
+      "src/application-menu.mjs:66"
     ],
     "context": "segment('mirror-segment-vertical', 'flip-vertical', interfaceText(\"applicationMenu.flipSegmentVertically\")),"
   },
   "applicationMenu.focusMode": {
     "locations": [
-      "src/application-menu.mjs:50"
+      "src/application-menu.mjs:51"
     ],
     "context": "messageTuple(['layout-focus', 'maximize', interfaceText(\"applicationMenu.focusMode\")], {2: {key: \"applicationMenu.focusMode\", params: {}}}),"
   },
@@ -1797,7 +1809,7 @@
     "locations": [
       "src/application-menu.mjs:46"
     ],
-    "context": "messageTuple(['toggle-grid', 'grid', interfaceText(\"applicationMenu.grid\")], {2: {key: \"applicationMenu.grid\", params: {}}}), null,"
+    "context": "messageTuple(['toggle-grid', 'grid', interfaceText(\"applicationMenu.grid\")], {2: {key: \"applicationMenu.grid\", params: {}}}),"
   },
   "applicationMenu.import": {
     "locations": [
@@ -1837,25 +1849,25 @@
   },
   "applicationMenu.keyboardShortcuts": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.lastFrame": {
     "locations": [
-      "src/application-menu.mjs:83"
+      "src/application-menu.mjs:84"
     ],
     "context": "messageTuple(['next-frame', 'next', interfaceText(\"applicationMenu.nextFrame\"), '→'], {2: {key: \"applicationMenu.nextFrame\", params: {}}}), messageTuple(['last-"
   },
   "applicationMenu.layout": {
     "locations": [
-      "src/application-menu.mjs:51"
+      "src/application-menu.mjs:52"
     ],
     "context": "messageTuple(['layout-menu', 'layout', interfaceText(\"applicationMenu.layout\")], {2: {key: \"applicationMenu.layout\", params: {}}}),"
   },
   "applicationMenu.loop": {
     "locations": [
-      "src/application-menu.mjs:81"
+      "src/application-menu.mjs:82"
     ],
     "context": "messageTuple(['play', 'play', interfaceText(\"applicationMenu.playPause\"), 'Space'], {2: {key: \"applicationMenu.playPause\", params: {}}}), messageTuple(['toggle-"
   },
@@ -1867,19 +1879,19 @@
   },
   "applicationMenu.movieclip": {
     "locations": [
-      "src/application-menu.mjs:85"
+      "src/application-menu.mjs:86"
     ],
     "context": "{label: interfaceText(\"applicationMenu.movieclip\"), labelKey: \"applicationMenu.movieclip\", icon: 'frame', submenu: ["
   },
   "applicationMenu.movieclipFromFrameRange": {
     "locations": [
-      "src/application-menu.mjs:88"
+      "src/application-menu.mjs:89"
     ],
     "context": "messageTuple(['movieclip-range', 'frame', interfaceText(\"applicationMenu.movieclipFromFrameRange\")], {2: {key: \"applicationMenu.movieclipFromFrameRange\", params"
   },
   "applicationMenu.movieclipFromSelection": {
     "locations": [
-      "src/application-menu.mjs:87"
+      "src/application-menu.mjs:88"
     ],
     "context": "messageTuple(['movieclip-create', 'frame', interfaceText(\"applicationMenu.movieclipFromSelection\"), '', noFigure], {2: {key: \"applicationMenu.movieclipFromSelec"
   },
@@ -1891,7 +1903,7 @@
   },
   "applicationMenu.newMovieclip": {
     "locations": [
-      "src/application-menu.mjs:86"
+      "src/application-menu.mjs:87"
     ],
     "context": "messageTuple(['movieclip-new', 'frame', interfaceText(\"applicationMenu.newMovieclip\")], {2: {key: \"applicationMenu.newMovieclip\", params: {}}}),"
   },
@@ -1903,7 +1915,7 @@
   },
   "applicationMenu.nextFrame": {
     "locations": [
-      "src/application-menu.mjs:83"
+      "src/application-menu.mjs:84"
     ],
     "context": "messageTuple(['next-frame', 'next', interfaceText(\"applicationMenu.nextFrame\"), '→'], {2: {key: \"applicationMenu.nextFrame\", params: {}}}), messageTuple(['last-"
   },
@@ -1933,13 +1945,19 @@
   },
   "applicationMenu.performance": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
+  "applicationMenu.performanceMode": {
+    "locations": [
+      "src/application-menu.mjs:47"
+    ],
+    "context": "messageTuple(['toggle-performance', 'gauge', interfaceText(\"applicationMenu.performanceMode\")], {2: {key: \"applicationMenu.performanceMode\", params: {}}}), null"
+  },
   "applicationMenu.playPause": {
     "locations": [
-      "src/application-menu.mjs:81"
+      "src/application-menu.mjs:82"
     ],
     "context": "messageTuple(['play', 'play', interfaceText(\"applicationMenu.playPause\"), 'Space'], {2: {key: \"applicationMenu.playPause\", params: {}}}), messageTuple(['toggle-"
   },
@@ -1951,13 +1969,13 @@
   },
   "applicationMenu.previousFrame": {
     "locations": [
-      "src/application-menu.mjs:82"
+      "src/application-menu.mjs:83"
     ],
     "context": "messageTuple(['first-frame', 'first', interfaceText(\"applicationMenu.firstFrame\"), \"Home\"], {2: {key: \"applicationMenu.firstFrame\", params: {}}}), messageTuple("
   },
   "applicationMenu.removeJointKeepEnds": {
     "locations": [
-      "src/application-menu.mjs:57"
+      "src/application-menu.mjs:58"
     ],
     "context": "segment('unsplit-segment', 'builder-unsplit', interfaceText(\"applicationMenu.removeJointKeepEnds\"), 'Ctrl Delete'),"
   },
@@ -1975,7 +1993,7 @@
   },
   "applicationMenu.sceneProperties": {
     "locations": [
-      "src/application-menu.mjs:47"
+      "src/application-menu.mjs:48"
     ],
     "context": "messageTuple(['scene-settings', 'scene', interfaceText(\"applicationMenu.sceneProperties\")], {2: {key: \"applicationMenu.sceneProperties\", params: {}}}),"
   },
@@ -1987,62 +2005,62 @@
   },
   "applicationMenu.sendFeedbackReportABug": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.sendSegmentBackward": {
     "locations": [
-      "src/application-menu.mjs:73"
+      "src/application-menu.mjs:74"
     ],
     "context": "segment('segment-order-down', 'down', interfaceText(\"applicationMenu.sendSegmentBackward\")),"
   },
   "applicationMenu.sendSegmentToBack": {
     "locations": [
-      "src/application-menu.mjs:74"
+      "src/application-menu.mjs:75"
     ],
     "context": "segment('segment-order-back', 'send-to-back', interfaceText(\"applicationMenu.sendSegmentToBack\")),"
   },
   "applicationMenu.setAsOrigin": {
     "locations": [
-      "src/application-menu.mjs:58"
+      "src/application-menu.mjs:59"
     ],
     "context": "segment('origin-segment', 'origin', interfaceText(\"applicationMenu.setAsOrigin\")), null,"
   },
   "applicationMenu.splitSegment": {
     "locations": [
-      "src/application-menu.mjs:56"
+      "src/application-menu.mjs:57"
     ],
     "context": "segment('split-segment', 'split', interfaceText(\"applicationMenu.splitSegment\")),"
   },
   "applicationMenu.stykanimateWebsite": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.supportDevelopment": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.whatSNew": {
     "locations": [
-      "src/application-menu.mjs:93"
+      "src/application-menu.mjs:94"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "applicationMenu.zoomIn": {
     "locations": [
-      "index.html:206",
+      "index.html:207",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-in\" aria-label=\"Zoom in\" data-tooltip=\"Zoom in\" data-icon=\"zoom-in\" data-i18n-ari"
   },
   "applicationMenu.zoomOut": {
     "locations": [
-      "index.html:204",
+      "index.html:205",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-out\" aria-label=\"Zoom out\" data-tooltip=\"Zoom out\" data-icon=\"zoom-out\" data-i18n"
@@ -3443,7 +3461,7 @@
   "builderOutliner.smartSnapping": {
     "locations": [
       "src/builder-outliner.mjs:83",
-      "src/ui/command-catalog.mjs:258"
+      "src/ui/command-catalog.mjs:259"
     ],
     "context": "<button id=\"builder-snap\" aria-pressed=\"true\" aria-label=\"Smart snapping\" title=\"Smart snapping · Alt to bypass\" data-strip-action=\"3\" data-i18n-aria-label=\"bui"
   },
@@ -4470,13 +4488,13 @@
   },
   "chrome.addATitleOrCaption": {
     "locations": [
-      "index.html:366"
+      "index.html:367"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.addToYourScene": {
     "locations": [
-      "index.html:363"
+      "index.html:364"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
@@ -4495,7 +4513,7 @@
   },
   "chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt": {
     "locations": [
-      "index.html:217"
+      "index.html:218"
     ],
     "context": "data-i18n-aria-label=\"chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt\">"
   },
@@ -4507,7 +4525,7 @@
   },
   "chrome.aReusableAnimatedGroupThatPlaysInsideYourScene": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4519,7 +4537,7 @@
   },
   "chrome.audio": {
     "locations": [
-      "index.html:288"
+      "index.html:289"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
@@ -4579,7 +4597,7 @@
   },
   "chrome.canvasZoom": {
     "locations": [
-      "index.html:205",
+      "index.html:206",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
@@ -4611,25 +4629,25 @@
   },
   "chrome.closeAddDialog": {
     "locations": [
-      "index.html:363"
+      "index.html:364"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.constructionBackground": {
     "locations": [
-      "index.html:200"
+      "index.html:201"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"builder-canvas-color\" data-quiet data-workspaces=\"rig\" aria-label=\"Construction background\" data-toolt"
   },
   "chrome.create": {
     "locations": [
-      "index.html:363"
+      "index.html:364"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.currentFrame": {
     "locations": [
-      "index.html:211"
+      "index.html:212"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -4656,7 +4674,7 @@
   },
   "chrome.dropAStykAnimatePivotOrStickNodesFileHere": {
     "locations": [
-      "index.html:225"
+      "index.html:226"
     ],
     "context": "<div id=\"canvas-empty\" hidden data-i18n=\"chrome.dropAStykAnimatePivotOrStickNodesFileHere\">Drop a SegmentAnimator, Pivot or Stick Nodes file here</div>"
   },
@@ -4692,7 +4710,7 @@
   },
   "chrome.editSelectedFrames": {
     "locations": [
-      "index.html:286"
+      "index.html:287"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
@@ -4710,7 +4728,7 @@
   },
   "chrome.emptyMovieclip": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4722,13 +4740,13 @@
   },
   "chrome.exampleAnimations": {
     "locations": [
-      "index.html:372"
+      "index.html:373"
     ],
     "context": "<details class=\"insert-examples\"><summary data-i18n=\"chrome.exampleAnimations\">Example animations</summary><div id=\"sample-list\"></div></details>"
   },
   "chrome.expandTimeline": {
     "locations": [
-      "index.html:291"
+      "index.html:292"
     ],
     "context": "<button id=\"expand-timeline\" class=\"icon-button\" title=\"Expand timeline\" aria-label=\"Expand timeline\" aria-pressed=\"false\" data-icon=\"maximize\" data-i18n-title="
   },
@@ -4741,13 +4759,13 @@
   },
   "chrome.figure": {
     "locations": [
-      "index.html:318"
+      "index.html:319"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.figureSelectionAndJointHandles": {
     "locations": [
-      "index.html:223"
+      "index.html:224"
     ],
     "context": "data-i18n-aria-label=\"chrome.figureSelectionAndJointHandles\"></canvas>"
   },
@@ -4802,37 +4820,37 @@
   },
   "chrome.firstFrameHome": {
     "locations": [
-      "index.html:243"
+      "index.html:244"
     ],
     "context": "data-i18n-title=\"chrome.firstFrameHome\"></button"
   },
   "chrome.fitCanvas": {
     "locations": [
-      "index.html:207"
+      "index.html:208"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"zoom-reset\" aria-label=\"Fit canvas\" data-tooltip=\"Fit canvas\" data-icon=\"fit\" data-i18n-aria-label=\"ch"
   },
   "chrome.fps": {
     "locations": [
-      "index.html:224"
+      "index.html:225"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.framesPerSecond": {
     "locations": [
-      "index.html:281"
+      "index.html:282"
     ],
     "context": "data-i18n-aria-label=\"chrome.framesPerSecond\" />fps</label"
   },
   "chrome.fromFrameRange": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.fromSelection": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4856,7 +4874,7 @@
   },
   "chrome.handles": {
     "locations": [
-      "index.html:198"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
@@ -4868,25 +4886,25 @@
   },
   "chrome.highlight": {
     "locations": [
-      "index.html:199"
+      "index.html:200"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.highlightPart": {
     "locations": [
-      "index.html:199"
+      "index.html:200"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.image": {
     "locations": [
-      "index.html:367"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.importFigure": {
     "locations": [
-      "index.html:368"
+      "index.html:369"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -4898,7 +4916,7 @@
   },
   "chrome.initializingWebGPU": {
     "locations": [
-      "index.html:335"
+      "index.html:336"
     ],
     "context": "><span id=\"renderer-label\" data-i18n=\"chrome.initializingWebGPU\">Initializing WebGPU</span"
   },
@@ -4922,7 +4940,7 @@
   },
   "chrome.library": {
     "locations": [
-      "index.html:315"
+      "index.html:316"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"library-tab\" data-panel=\"library\" aria-controls=\"user-library\" aria-selected=\"false\" tabindex=\"-1\" data-i18n"
   },
@@ -4940,7 +4958,7 @@
   },
   "chrome.loopPlayback": {
     "locations": [
-      "index.html:270"
+      "index.html:271"
     ],
     "context": "data-i18n-title=\"chrome.loopPlayback\"></button"
   },
@@ -4979,25 +4997,25 @@
   },
   "chrome.nextFrame": {
     "locations": [
-      "index.html:263"
+      "index.html:264"
     ],
     "context": "data-i18n-title=\"chrome.nextFrame\"></button"
   },
   "chrome.onionSkin": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinO": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinSettings": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
@@ -5009,7 +5027,7 @@
   },
   "chrome.openAFigureOrMovieClip": {
     "locations": [
-      "index.html:368"
+      "index.html:369"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -5037,39 +5055,57 @@
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"paths-button\" data-action=\"toggle-motion-paths\" data-workspaces=\"an"
   },
+  "chrome.performance": {
+    "locations": [
+      "index.html:198"
+    ],
+    "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
+  },
   "chrome.performanceDetails": {
     "locations": [
-      "index.html:343"
+      "index.html:344"
     ],
     "context": "data-i18n-title=\"chrome.performanceDetails\"></button>"
   },
+  "chrome.performanceMode": {
+    "locations": [
+      "index.html:198"
+    ],
+    "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
+  },
+  "chrome.performanceModeHint": {
+    "locations": [
+      "index.html:198"
+    ],
+    "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
+  },
   "chrome.placeAnImage": {
     "locations": [
-      "index.html:367"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.play": {
     "locations": [
-      "index.html:257"
+      "index.html:258"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
   "chrome.playbackFramesPerSecond": {
     "locations": [
-      "index.html:224"
+      "index.html:225"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.playing": {
     "locations": [
-      "index.html:334"
+      "index.html:335"
     ],
     "context": "><span id=\"preview-badge\" hidden data-i18n=\"chrome.playing\">PLAYING</span></span"
   },
   "chrome.playPauseSpace": {
     "locations": [
-      "index.html:257"
+      "index.html:258"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
@@ -5082,33 +5118,33 @@
   },
   "chrome.previewDetailFollowsYourPlaybackQualitySettingOrAvailableMemoryOriginalArtworkAndExportQualityArePreserved": {
     "locations": [
-      "index.html:202"
+      "index.html:203"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.previousFrame": {
     "locations": [
-      "index.html:249"
+      "index.html:250"
     ],
     "context": "data-i18n-title=\"chrome.previousFrame\"></button"
   },
   "chrome.projectLibrary": {
     "locations": [
-      "index.html:371"
+      "index.html:372"
     ],
     "context": "<div class=\"insert-library\"><h3 data-i18n=\"chrome.projectLibrary\">Project library</h3><div id=\"asset-list\"></div></div>"
   },
   "chrome.properties": {
     "locations": [
       "index.html:84",
-      "index.html:313",
-      "index.html:318"
+      "index.html:314",
+      "index.html:319"
     ],
     "context": "data-i18n-aria-label=\"chrome.properties\"></button>"
   },
   "chrome.ready": {
     "locations": [
-      "index.html:330"
+      "index.html:331"
     ],
     "context": "><span id=\"status\" data-i18n=\"chrome.ready\">Ready</span>"
   },
@@ -5126,13 +5162,13 @@
   },
   "chrome.reducedPreview": {
     "locations": [
-      "index.html:202"
+      "index.html:203"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.returnToAnimation": {
     "locations": [
-      "index.html:211"
+      "index.html:212"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5162,7 +5198,7 @@
   },
   "chrome.scene01": {
     "locations": [
-      "index.html:218"
+      "index.html:219"
     ],
     "context": "<div id=\"artboard\"><span class=\"artboard-name\" data-i18n=\"chrome.scene01\">Scene 01</span></div>"
   },
@@ -5186,7 +5222,7 @@
   },
   "chrome.select": {
     "locations": [
-      "index.html:211"
+      "index.html:212"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5204,13 +5240,13 @@
   },
   "chrome.selectionActions": {
     "locations": [
-      "index.html:318"
+      "index.html:319"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.selectMultipleFramesToEditThemTogether": {
     "locations": [
-      "index.html:286"
+      "index.html:287"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
@@ -5228,13 +5264,13 @@
   },
   "chrome.showAudio": {
     "locations": [
-      "index.html:288"
+      "index.html:289"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.showOrHideAudioEditingAudioKeepsPlayingWhenHidden": {
     "locations": [
-      "index.html:288"
+      "index.html:289"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
@@ -5247,19 +5283,19 @@
   },
   "chrome.startWithACharacter": {
     "locations": [
-      "index.html:365"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
   "chrome.staticHandles": {
     "locations": [
-      "index.html:198"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
   "chrome.stickFigure": {
     "locations": [
-      "index.html:365"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
@@ -5277,26 +5313,26 @@
   },
   "chrome.text": {
     "locations": [
-      "index.html:366"
+      "index.html:367"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.timeline": {
     "locations": [
-      "index.html:230",
-      "index.html:232"
+      "index.html:231",
+      "index.html:233"
     ],
     "context": "<section class=\"timeline-panel shell-bottom ui-island\" id=\"animation-timeline\" aria-label=\"Timeline\" data-i18n-aria-label=\"chrome.timeline\">"
   },
   "chrome.timeline2": {
     "locations": [
-      "index.html:233"
+      "index.html:234"
     ],
     "context": "<button type=\"button\" class=\"icon-button shell-timeline-sheet\" data-action=\"timeline-sheet\" aria-label=\"Timeline…\" aria-haspopup=\"dialog\" aria-expanded=\"false\" "
   },
   "chrome.timelineZoom": {
     "locations": [
-      "index.html:301",
+      "index.html:302",
       "src/localization-bindings.mjs:196"
     ],
     "context": "data-i18n-aria-label=\"chrome.timelineZoom\" />"
@@ -5315,13 +5351,13 @@
   },
   "chrome.turnARangeOfFramesIntoAMovieclip": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.turnTheSelectedFiguresIntoAMovieclip": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -5345,7 +5381,7 @@
   },
   "chrome.vfx": {
     "locations": [
-      "index.html:314",
+      "index.html:315",
       "src/app-menus.mjs:190"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"vfx-tab\" data-vfx-tab=\"vfx\" data-panel=\"vfx\" aria-controls=\"vfx-panel\" aria-selected=\"false\" tabindex=\"-1\" d"
@@ -5359,7 +5395,7 @@
   },
   "chrome.webgpuAnimationScene": {
     "locations": [
-      "index.html:219"
+      "index.html:220"
     ],
     "context": "<canvas id=\"scene\" aria-label=\"WebGPU animation scene\" data-i18n-aria-label=\"chrome.webgpuAnimationScene\"></canvas>"
   },
@@ -5377,13 +5413,13 @@
   },
   "chrome.zoom": {
     "locations": [
-      "index.html:203"
+      "index.html:204"
     ],
     "context": "<div class=\"stage-head-cluster\" data-zoom role=\"group\" aria-label=\"Zoom\" data-i18n-aria-label=\"chrome.zoom\">"
   },
   "chrome.zoomOptions": {
     "locations": [
-      "index.html:205",
+      "index.html:206",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
@@ -5785,173 +5821,173 @@
   },
   "commands.about": {
     "locations": [
-      "src/ui/command-catalog.mjs:328"
+      "src/ui/command-catalog.mjs:329"
     ],
     "context": "['about', english[\"commands.about\"], 'help', {labelKey: \"commands.about\"}],"
   },
   "commands.addFigure": {
     "locations": [
-      "src/ui/command-catalog.mjs:191"
+      "src/ui/command-catalog.mjs:192"
     ],
     "context": "['add-figure', english[\"commands.addFigure\"], 'person', {labelKey: \"commands.addFigure\", keywords: ['new figure', 'insert']}],"
   },
   "commands.addSpriteSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:259"
+      "src/ui/command-catalog.mjs:260"
     ],
     "context": "['add-sprite-segment', english[\"commands.addSpriteSegment\"], 'image', {labelKey: \"commands.addSpriteSegment\", ...build, keywords: ['sprite', 'picture']}],"
   },
   "commands.addToLibrary": {
     "locations": [
-      "src/ui/command-catalog.mjs:219"
+      "src/ui/command-catalog.mjs:220"
     ],
     "context": "['add-to-library', english[\"commands.addToLibrary\"], 'layers', {labelKey: \"commands.addToLibrary\", requires: ['figure'], keywords: ['save', 'asset']}],"
   },
   "commands.alignBottom": {
     "locations": [
-      "src/ui/command-catalog.mjs:213"
+      "src/ui/command-catalog.mjs:214"
     ],
     "context": "['align-bottom', english[\"commands.alignBottom\"], 'align-bottom', {labelKey: \"commands.alignBottom\", requires: ['figures']}],"
   },
   "commands.alignCenterX": {
     "locations": [
-      "src/ui/command-catalog.mjs:209"
+      "src/ui/command-catalog.mjs:210"
     ],
     "context": "['align-center-x', english[\"commands.alignCenterX\"], 'align-horizontal-center', {labelKey: \"commands.alignCenterX\", requires: ['figures'], keywords: ['centre']}"
   },
   "commands.alignCenterY": {
     "locations": [
-      "src/ui/command-catalog.mjs:212"
+      "src/ui/command-catalog.mjs:213"
     ],
     "context": "['align-center-y', english[\"commands.alignCenterY\"], 'align-vertical-center', {labelKey: \"commands.alignCenterY\", requires: ['figures']}],"
   },
   "commands.alignLeft": {
     "locations": [
-      "src/ui/command-catalog.mjs:208"
+      "src/ui/command-catalog.mjs:209"
     ],
     "context": "['align-left', english[\"commands.alignLeft\"], 'align-left', {labelKey: \"commands.alignLeft\", requires: ['figures']}],"
   },
   "commands.alignRight": {
     "locations": [
-      "src/ui/command-catalog.mjs:210"
+      "src/ui/command-catalog.mjs:211"
     ],
     "context": "['align-right', english[\"commands.alignRight\"], 'align-right', {labelKey: \"commands.alignRight\", requires: ['figures']}],"
   },
   "commands.alignTop": {
     "locations": [
-      "src/ui/command-catalog.mjs:211"
+      "src/ui/command-catalog.mjs:212"
     ],
     "context": "['align-top', english[\"commands.alignTop\"], 'align-top', {labelKey: \"commands.alignTop\", requires: ['figures']}],"
   },
   "commands.backgroundStyle": {
     "locations": [
-      "src/ui/command-catalog.mjs:232"
+      "src/ui/command-catalog.mjs:233"
     ],
     "context": "['background-style', english[\"commands.backgroundStyle\"], 'image', {labelKey: \"commands.backgroundStyle\", keywords: ['backdrop', 'color', 'colour']}],"
   },
   "commands.builderCanvasColor": {
     "locations": [
-      "src/ui/command-catalog.mjs:132"
+      "src/ui/command-catalog.mjs:133"
     ],
     "context": "['builder-canvas-color', english[\"commands.builderCanvasColor\"], 'settings', {labelKey: \"commands.builderCanvasColor\", ...build, keywords: ['colour']}],"
   },
   "commands.builderHighlight": {
     "locations": [
-      "src/ui/command-catalog.mjs:130"
+      "src/ui/command-catalog.mjs:131"
     ],
     "context": "['builder-highlight', english[\"commands.builderHighlight\"], 'highlight', {labelKey: \"commands.builderHighlight\", ...build, toggle: true}],"
   },
   "commands.builderOrder": {
     "locations": [
-      "src/ui/command-catalog.mjs:254"
+      "src/ui/command-catalog.mjs:255"
     ],
     "context": "['builder-order', english[\"commands.builderOrder\"], 'layers', {...internal, labelKey: \"commands.builderOrder\"}],"
   },
   "commands.builderStaticHandles": {
     "locations": [
-      "src/ui/command-catalog.mjs:131"
+      "src/ui/command-catalog.mjs:132"
     ],
     "context": "['builder-static-handles', english[\"commands.builderStaticHandles\"], 'pin', {labelKey: \"commands.builderStaticHandles\", ...build, toggle: true}],"
   },
   "commands.cameraAlignView": {
     "locations": [
-      "src/ui/command-catalog.mjs:278"
+      "src/ui/command-catalog.mjs:279"
     ],
     "context": "['camera-align-view', english[\"commands.cameraAlignView\"], 'fit', {labelKey: \"commands.cameraAlignView\", keywords: ['align', 'match view']}],"
   },
   "commands.cameraApplyFigures": {
     "locations": [
-      "src/ui/command-catalog.mjs:282"
+      "src/ui/command-catalog.mjs:283"
     ],
     "context": "['camera-apply-figures', english[\"commands.cameraApplyFigures\"], 'person', {labelKey: \"commands.cameraApplyFigures\", keywords: ['bake']}],"
   },
   "commands.cameraCenter": {
     "locations": [
       "src/hotkey-labels.mjs:220",
-      "src/ui/command-catalog.mjs:275"
+      "src/ui/command-catalog.mjs:276"
     ],
     "context": "\"key\": \"commands.cameraCenter\""
   },
   "commands.cameraCenterX": {
     "locations": [
-      "src/ui/command-catalog.mjs:276"
+      "src/ui/command-catalog.mjs:277"
     ],
     "context": "['camera-center-x', english[\"commands.cameraCenterX\"], 'align-horizontal-center', {labelKey: \"commands.cameraCenterX\", requires: ['figure'], keywords: ['centre'"
   },
   "commands.cameraCenterY": {
     "locations": [
-      "src/ui/command-catalog.mjs:277"
+      "src/ui/command-catalog.mjs:278"
     ],
     "context": "['camera-center-y', english[\"commands.cameraCenterY\"], 'align-vertical-center', {labelKey: \"commands.cameraCenterY\", requires: ['figure'], keywords: ['centre']}"
   },
   "commands.cameraCopy": {
     "locations": [
       "src/hotkey-labels.mjs:226",
-      "src/ui/command-catalog.mjs:272"
+      "src/ui/command-catalog.mjs:273"
     ],
     "context": "\"key\": \"commands.cameraCopy\""
   },
   "commands.cameraDone": {
     "locations": [
-      "src/ui/command-catalog.mjs:271"
+      "src/ui/command-catalog.mjs:272"
     ],
     "context": "['camera-done', english[\"commands.cameraDone\"], 'check', {labelKey: \"commands.cameraDone\", requires: ['camera-session']}],"
   },
   "commands.cameraGuides": {
     "locations": [
-      "src/ui/command-catalog.mjs:283"
+      "src/ui/command-catalog.mjs:284"
     ],
     "context": "['camera-guides', english[\"commands.cameraGuides\"], 'grid', {labelKey: \"commands.cameraGuides\", toggle: true, keywords: ['safe area', 'thirds']}],"
   },
   "commands.cameraLevel": {
     "locations": [
-      "src/ui/command-catalog.mjs:279"
+      "src/ui/command-catalog.mjs:280"
     ],
     "context": "['camera-level', english[\"commands.cameraLevel\"], 'level', {labelKey: \"commands.cameraLevel\", keywords: ['straighten', 'angle']}],"
   },
   "commands.cameraLocateNext": {
     "locations": [
-      "src/ui/command-catalog.mjs:281"
+      "src/ui/command-catalog.mjs:282"
     ],
     "context": "['camera-locate-next', english[\"commands.cameraLocateNext\"], 'chevron-right', {labelKey: \"commands.cameraLocateNext\"}],"
   },
   "commands.cameraLocatePrevious": {
     "locations": [
-      "src/ui/command-catalog.mjs:280"
+      "src/ui/command-catalog.mjs:281"
     ],
     "context": "['camera-locate-previous', english[\"commands.cameraLocatePrevious\"], 'chevron-left', {labelKey: \"commands.cameraLocatePrevious\"}],"
   },
   "commands.cameraPaste": {
     "locations": [
       "src/hotkey-labels.mjs:229",
-      "src/ui/command-catalog.mjs:273"
+      "src/ui/command-catalog.mjs:274"
     ],
     "context": "\"key\": \"commands.cameraPaste\""
   },
   "commands.cameraReset": {
     "locations": [
       "src/hotkey-labels.mjs:217",
-      "src/ui/command-catalog.mjs:274"
+      "src/ui/command-catalog.mjs:275"
     ],
     "context": "\"key\": \"commands.cameraReset\""
   },
@@ -5964,50 +6000,50 @@
   },
   "commands.cancelPolygon": {
     "locations": [
-      "src/ui/command-catalog.mjs:234"
+      "src/ui/command-catalog.mjs:235"
     ],
     "context": "['cancel-polygon', english[\"commands.cancelPolygon\"], 'close', {...internal, labelKey: \"commands.cancelPolygon\"}],"
   },
   "commands.center": {
     "locations": [
-      "src/ui/command-catalog.mjs:197"
+      "src/ui/command-catalog.mjs:198"
     ],
     "context": "['center', english[\"commands.center\"], 'center', {labelKey: \"commands.center\", requires: ['figure'], keywords: ['centre', 'middle']}],"
   },
   "commands.chainCancel": {
     "locations": [
-      "src/ui/command-catalog.mjs:236"
+      "src/ui/command-catalog.mjs:237"
     ],
     "context": "['chain-cancel', english[\"commands.chainCancel\"], 'close', {...internal, labelKey: \"commands.chainCancel\"}],"
   },
   "commands.chainFinish": {
     "locations": [
-      "src/ui/command-catalog.mjs:235"
+      "src/ui/command-catalog.mjs:236"
     ],
     "context": "['chain-finish', english[\"commands.chainFinish\"], 'check', {...internal, labelKey: \"commands.chainFinish\"}],"
   },
   "commands.checkUpdates": {
     "locations": [
-      "src/ui/command-catalog.mjs:330"
+      "src/ui/command-catalog.mjs:331"
     ],
     "context": "['check-updates', english[\"commands.checkUpdates\"], 'import', {labelKey: \"commands.checkUpdates\", requires: ['desktop:updates']}],"
   },
   "commands.clearKeys": {
     "locations": [
       "src/hotkey-labels.mjs:175",
-      "src/ui/command-catalog.mjs:168"
+      "src/ui/command-catalog.mjs:169"
     ],
     "context": "\"key\": \"commands.clearKeys\""
   },
   "commands.close": {
     "locations": [
-      "src/ui/command-catalog.mjs:345"
+      "src/ui/command-catalog.mjs:346"
     ],
     "context": "['close', english[\"commands.close\"], 'close', {labelKey: \"commands.close\", requires: ['desktop'], keywords: ['exit', 'close window']}],"
   },
   "commands.closeDialog": {
     "locations": [
-      "src/ui/command-catalog.mjs:346"
+      "src/ui/command-catalog.mjs:347"
     ],
     "context": "['close-dialog', english[\"commands.closeDialog\"], 'close', {...internal, labelKey: \"commands.closeDialog\"}],"
   },
@@ -6030,205 +6066,205 @@
   },
   "commands.combineFigures": {
     "locations": [
-      "src/ui/command-catalog.mjs:217"
+      "src/ui/command-catalog.mjs:218"
     ],
     "context": "['combine-figures', english[\"commands.combineFigures\"], 'combine', {labelKey: \"commands.combineFigures\", requires: ['figure'], keywords: ['merge']}],"
   },
   "commands.copyBuilderAppearance": {
     "locations": [
-      "src/ui/command-catalog.mjs:255"
+      "src/ui/command-catalog.mjs:256"
     ],
     "context": "['copy-builder-appearance', english[\"commands.copyBuilderAppearance\"], 'duplicate', {labelKey: \"commands.copyBuilderAppearance\", ...build, requires: ['joint'], "
   },
   "commands.deleteFrame": {
     "locations": [
       "src/hotkey-labels.mjs:139",
-      "src/ui/command-catalog.mjs:164"
+      "src/ui/command-catalog.mjs:165"
     ],
     "context": "\"key\": \"commands.deleteFrame\""
   },
   "commands.deleteSegment": {
     "locations": [
       "src/hotkey-labels.mjs:295",
-      "src/ui/command-catalog.mjs:242"
+      "src/ui/command-catalog.mjs:243"
     ],
     "context": "\"key\": \"commands.deleteSegment\""
   },
   "commands.deleteSingleSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:241"
+      "src/ui/command-catalog.mjs:242"
     ],
     "context": "['delete-single-segment', english[\"commands.deleteSingleSegment\"], 'trash', {labelKey: \"commands.deleteSingleSegment\", ...build, hotkey: 'delete', requires: ['j"
   },
   "commands.depthHold": {
     "locations": [
       "src/hotkey-labels.mjs:106",
-      "src/ui/command-catalog.mjs:295"
+      "src/ui/command-catalog.mjs:296"
     ],
     "context": "\"key\": \"commands.depthHold\""
   },
   "commands.detachFigure": {
     "locations": [
-      "src/ui/command-catalog.mjs:216"
+      "src/ui/command-catalog.mjs:217"
     ],
     "context": "['detach-figure', english[\"commands.detachFigure\"], 'detach', {labelKey: \"commands.detachFigure\", aliasOf: 'join-figure', palette: false}],"
   },
   "commands.disconnectSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:218"
+      "src/ui/command-catalog.mjs:219"
     ],
     "context": "['disconnect-segment', english[\"commands.disconnectSegment\"], 'cut', {labelKey: \"commands.disconnectSegment\", modes: ['animate'], requires: ['joint'], keywords:"
   },
   "commands.donate": {
     "locations": [
-      "src/ui/command-catalog.mjs:335"
+      "src/ui/command-catalog.mjs:336"
     ],
     "context": "['donate', english[\"commands.donate\"], 'heart', {labelKey: \"commands.donate\", requires: ['desktop:updates'], keywords: ['donate']}],"
   },
   "commands.drawingApply": {
     "locations": [
       "src/hotkey-labels.mjs:391",
-      "src/ui/command-catalog.mjs:309"
+      "src/ui/command-catalog.mjs:310"
     ],
     "context": "\"key\": \"commands.drawingApply\""
   },
   "commands.drawingBrush": {
     "locations": [
       "src/hotkey-labels.mjs:301",
-      "src/ui/command-catalog.mjs:298"
+      "src/ui/command-catalog.mjs:299"
     ],
     "context": "\"key\": \"commands.drawingBrush\""
   },
   "commands.drawingDeselect": {
     "locations": [
       "src/hotkey-labels.mjs:397",
-      "src/ui/command-catalog.mjs:311"
+      "src/ui/command-catalog.mjs:312"
     ],
     "context": "\"key\": \"commands.drawingDeselect\""
   },
   "commands.drawingEraser": {
     "locations": [
       "src/hotkey-labels.mjs:304",
-      "src/ui/command-catalog.mjs:299"
+      "src/ui/command-catalog.mjs:300"
     ],
     "context": "\"key\": \"commands.drawingEraser\""
   },
   "commands.drawingFill": {
     "locations": [
       "src/hotkey-labels.mjs:307",
-      "src/ui/command-catalog.mjs:300"
+      "src/ui/command-catalog.mjs:301"
     ],
     "context": "\"key\": \"commands.drawingFill\""
   },
   "commands.drawingFillSelection": {
     "locations": [
       "src/hotkey-labels.mjs:403",
-      "src/ui/command-catalog.mjs:313"
+      "src/ui/command-catalog.mjs:314"
     ],
     "context": "\"key\": \"commands.drawingFillSelection\""
   },
   "commands.drawingFlipView": {
     "locations": [
-      "src/ui/command-catalog.mjs:316"
+      "src/ui/command-catalog.mjs:317"
     ],
     "context": "['drawing-flip-view', english[\"commands.drawingFlipView\"], 'flip', {labelKey: \"commands.drawingFlipView\", ...draw, toggle: true, keywords: ['mirror canvas']}],"
   },
   "commands.drawingHarder": {
     "locations": [
       "src/hotkey-labels.mjs:328",
-      "src/ui/command-catalog.mjs:307"
+      "src/ui/command-catalog.mjs:308"
     ],
     "context": "\"key\": \"commands.drawingHarder\""
   },
   "commands.drawingInvertSelection": {
     "locations": [
       "src/hotkey-labels.mjs:400",
-      "src/ui/command-catalog.mjs:312"
+      "src/ui/command-catalog.mjs:313"
     ],
     "context": "\"key\": \"commands.drawingInvertSelection\""
   },
   "commands.drawingLarger": {
     "locations": [
       "src/hotkey-labels.mjs:322",
-      "src/ui/command-catalog.mjs:305"
+      "src/ui/command-catalog.mjs:306"
     ],
     "context": "\"key\": \"commands.drawingLarger\""
   },
   "commands.drawingLasso": {
     "locations": [
       "src/hotkey-labels.mjs:313",
-      "src/ui/command-catalog.mjs:302"
+      "src/ui/command-catalog.mjs:303"
     ],
     "context": "\"key\": \"commands.drawingLasso\""
   },
   "commands.drawingLassoFill": {
     "locations": [
       "src/hotkey-labels.mjs:310",
-      "src/ui/command-catalog.mjs:301"
+      "src/ui/command-catalog.mjs:302"
     ],
     "context": "\"key\": \"commands.drawingLassoFill\""
   },
   "commands.drawingMirror": {
     "locations": [
-      "src/ui/command-catalog.mjs:314"
+      "src/ui/command-catalog.mjs:315"
     ],
     "context": "['drawing-mirror', english[\"commands.drawingMirror\"], 'flip', {labelKey: \"commands.drawingMirror\", ...draw, toggle: true, keywords: ['symmetry']}],"
   },
   "commands.drawingSelectAll": {
     "locations": [
       "src/hotkey-labels.mjs:394",
-      "src/ui/command-catalog.mjs:310"
+      "src/ui/command-catalog.mjs:311"
     ],
     "context": "\"key\": \"commands.drawingSelectAll\""
   },
   "commands.drawingShape": {
     "locations": [
       "src/hotkey-labels.mjs:316",
-      "src/ui/command-catalog.mjs:303"
+      "src/ui/command-catalog.mjs:304"
     ],
     "context": "\"key\": \"commands.drawingShape\""
   },
   "commands.drawingSmaller": {
     "locations": [
       "src/hotkey-labels.mjs:319",
-      "src/ui/command-catalog.mjs:304"
+      "src/ui/command-catalog.mjs:305"
     ],
     "context": "\"key\": \"commands.drawingSmaller\""
   },
   "commands.drawingSofter": {
     "locations": [
       "src/hotkey-labels.mjs:325",
-      "src/ui/command-catalog.mjs:306"
+      "src/ui/command-catalog.mjs:307"
     ],
     "context": "\"key\": \"commands.drawingSofter\""
   },
   "commands.drawingSwapColors": {
     "locations": [
-      "src/ui/command-catalog.mjs:315"
+      "src/ui/command-catalog.mjs:316"
     ],
     "context": "['drawing-swap-colors', english[\"commands.drawingSwapColors\"], 'reset', {labelKey: \"commands.drawingSwapColors\", ...draw, keywords: ['colours', 'foreground', 'b"
   },
   "commands.duplicateBranch": {
     "locations": [
-      "src/ui/command-catalog.mjs:249"
+      "src/ui/command-catalog.mjs:250"
     ],
     "context": "['duplicate-branch', english[\"commands.duplicateBranch\"], 'duplicate', {labelKey: \"commands.duplicateBranch\", ...build, requires: ['joint']}],"
   },
   "commands.duplicateSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:248"
+      "src/ui/command-catalog.mjs:249"
     ],
     "context": "['duplicate-segment', english[\"commands.duplicateSegment\"], 'duplicate', {labelKey: \"commands.duplicateSegment\", ...build, hotkey: 'duplicate', requires: ['join"
   },
   "commands.editInBuildMode": {
     "locations": [
-      "src/ui/command-catalog.mjs:220"
+      "src/ui/command-catalog.mjs:221"
     ],
     "context": "['edit-in-build-mode', english[\"commands.editInBuildMode\"], 'nodes', {labelKey: \"commands.editInBuildMode\", requires: ['figure'], keywords: ['build', 'rig', 'bu"
   },
   "commands.editText": {
     "locations": [
-      "src/ui/command-catalog.mjs:193"
+      "src/ui/command-catalog.mjs:194"
     ],
     "context": "['edit-text', english[\"commands.editText\"], 'text', {labelKey: \"commands.editText\", requires: ['text']}],"
   },
@@ -6336,182 +6372,182 @@
   },
   "commands.extendKeyframe": {
     "locations": [
-      "src/ui/command-catalog.mjs:163"
+      "src/ui/command-catalog.mjs:164"
     ],
     "context": "['extend-keyframe', english[\"commands.extendKeyframe\"], 'stretch-horizontal', {labelKey: \"commands.extendKeyframe\", keywords: ['hold', 'exposure', 'keyframe']}]"
   },
   "commands.feedback": {
     "locations": [
-      "src/ui/command-catalog.mjs:332"
+      "src/ui/command-catalog.mjs:333"
     ],
     "context": "['feedback', english[\"commands.feedback\"], 'message', {labelKey: \"commands.feedback\", requires: ['desktop:feedback'], keywords: ['feedback', 'support', 'bug']}]"
   },
   "commands.finishPolygon": {
     "locations": [
       "src/hotkey-labels.mjs:298",
-      "src/ui/command-catalog.mjs:233"
+      "src/ui/command-catalog.mjs:234"
     ],
     "context": "\"key\": \"commands.finishPolygon\""
   },
   "commands.firstFrame": {
     "locations": [
       "src/hotkey-labels.mjs:154",
-      "src/ui/command-catalog.mjs:156"
+      "src/ui/command-catalog.mjs:157"
     ],
     "context": "\"key\": \"commands.firstFrame\""
   },
   "commands.focusNextRegion": {
     "locations": [
       "src/hotkey-labels.mjs:442",
-      "src/ui/command-catalog.mjs:150"
+      "src/ui/command-catalog.mjs:151"
     ],
     "context": "\"key\": \"commands.focusNextRegion\""
   },
   "commands.focusPreviousRegion": {
     "locations": [
       "src/hotkey-labels.mjs:445",
-      "src/ui/command-catalog.mjs:151"
+      "src/ui/command-catalog.mjs:152"
     ],
     "context": "\"key\": \"commands.focusPreviousRegion\""
   },
   "commands.handleEditHold": {
     "locations": [
       "src/hotkey-labels.mjs:100",
-      "src/ui/command-catalog.mjs:293"
+      "src/ui/command-catalog.mjs:294"
     ],
     "context": "\"key\": \"commands.handleEditHold\""
   },
   "commands.insertBlankKey": {
     "locations": [
-      "src/ui/command-catalog.mjs:165"
+      "src/ui/command-catalog.mjs:166"
     ],
     "context": "['insert-blank-key', english[\"commands.insertBlankKey\"], 'frame', {labelKey: \"commands.insertBlankKey\", keywords: ['keyframe', 'drawing']}],"
   },
   "commands.insertCopiedKey": {
     "locations": [
-      "src/ui/command-catalog.mjs:166"
+      "src/ui/command-catalog.mjs:167"
     ],
     "context": "['insert-copied-key', english[\"commands.insertCopiedKey\"], 'clipboard', {labelKey: \"commands.insertCopiedKey\", keywords: ['keyframe', 'paste']}],"
   },
   "commands.isolateHold": {
     "locations": [
       "src/hotkey-labels.mjs:103",
-      "src/ui/command-catalog.mjs:294"
+      "src/ui/command-catalog.mjs:295"
     ],
     "context": "\"key\": \"commands.isolateHold\""
   },
   "commands.joinFigure": {
     "locations": [
-      "src/ui/command-catalog.mjs:214",
-      "src/ui/command-catalog.mjs:215"
+      "src/ui/command-catalog.mjs:215",
+      "src/ui/command-catalog.mjs:216"
     ],
     "context": "['join-figure', english[\"commands.joinFigure\"], 'join-figure', {labelKey: \"commands.joinFigure\", requires: ['figure'], keywords: ['attach', 'unjoin', 'detach', "
   },
   "commands.lastFrame": {
     "locations": [
       "src/hotkey-labels.mjs:157",
-      "src/ui/command-catalog.mjs:159"
+      "src/ui/command-catalog.mjs:160"
     ],
     "context": "\"key\": \"commands.lastFrame\""
   },
   "commands.layerBack": {
     "locations": [
       "index.html:154",
-      "src/ui/command-catalog.mjs:203",
-      "src/ui/command-catalog.mjs:207"
+      "src/ui/command-catalog.mjs:204",
+      "src/ui/command-catalog.mjs:208"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"layer-back\" aria-label=\"Send to back\" data-tooltip=\"Send to back\" data-icon=\"send-to-back\" data-i18n-a"
   },
   "commands.layerDown": {
     "locations": [
       "index.html:153",
-      "src/ui/command-catalog.mjs:202",
-      "src/ui/command-catalog.mjs:206"
+      "src/ui/command-catalog.mjs:203",
+      "src/ui/command-catalog.mjs:207"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"layer-down\" aria-label=\"Send backward\" data-tooltip=\"Send backward\" data-icon=\"step-down\" data-i18n-ar"
   },
   "commands.layerFront": {
     "locations": [
       "index.html:151",
-      "src/ui/command-catalog.mjs:200",
-      "src/ui/command-catalog.mjs:204"
+      "src/ui/command-catalog.mjs:201",
+      "src/ui/command-catalog.mjs:205"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"layer-front\" aria-label=\"Bring to front\" data-tooltip=\"Bring to front\" data-icon=\"bring-to-front\" data"
   },
   "commands.layerUp": {
     "locations": [
       "index.html:152",
-      "src/ui/command-catalog.mjs:201",
-      "src/ui/command-catalog.mjs:205"
+      "src/ui/command-catalog.mjs:202",
+      "src/ui/command-catalog.mjs:206"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"layer-up\" aria-label=\"Bring forward\" data-tooltip=\"Bring forward\" data-icon=\"step-up\" data-i18n-aria-l"
   },
   "commands.layoutArrange": {
     "locations": [
-      "src/ui/command-catalog.mjs:148"
+      "src/ui/command-catalog.mjs:149"
     ],
     "context": "['layout-arrange', english[\"commands.layoutArrange\"], 'layout', {labelKey: \"commands.layoutArrange\", keywords: ['dock', 'arrange', 'float', 'keyboard']}],"
   },
   "commands.layoutFocus": {
     "locations": [
       "src/hotkey-labels.mjs:433",
-      "src/ui/command-catalog.mjs:146"
+      "src/ui/command-catalog.mjs:147"
     ],
     "context": "\"key\": \"commands.layoutFocus\""
   },
   "commands.layoutMenu": {
     "locations": [
       "src/hotkey-labels.mjs:439",
-      "src/ui/command-catalog.mjs:149"
+      "src/ui/command-catalog.mjs:150"
     ],
     "context": "\"key\": \"commands.layoutMenu\""
   },
   "commands.layoutReset": {
     "locations": [
-      "src/ui/command-catalog.mjs:147"
+      "src/ui/command-catalog.mjs:148"
     ],
     "context": "['layout-reset', english[\"commands.layoutReset\"], 'reset', {labelKey: \"commands.layoutReset\", keywords: ['panels', 'default', 'workspace']}],"
   },
   "commands.libraryOpen": {
     "locations": [
-      "src/ui/command-catalog.mjs:321"
+      "src/ui/command-catalog.mjs:322"
     ],
     "context": "['library-open', english[\"commands.libraryOpen\"], 'import', {...internal, labelKey: \"commands.libraryOpen\"}],"
   },
   "commands.libraryRename": {
     "locations": [
       "src/hotkey-labels.mjs:418",
-      "src/ui/command-catalog.mjs:322"
+      "src/ui/command-catalog.mjs:323"
     ],
     "context": "\"key\": \"commands.libraryRename\""
   },
   "commands.locateNext": {
     "locations": [
-      "src/ui/command-catalog.mjs:223"
+      "src/ui/command-catalog.mjs:224"
     ],
     "context": "['locate-next', english[\"commands.locateNext\"], 'match-next', {labelKey: \"commands.locateNext\", keywords: ['locate', 'copy pose']}],"
   },
   "commands.locatePrevious": {
     "locations": [
-      "src/ui/command-catalog.mjs:222"
+      "src/ui/command-catalog.mjs:223"
     ],
     "context": "['locate-previous', english[\"commands.locatePrevious\"], 'match-prev', {labelKey: \"commands.locatePrevious\", keywords: ['locate', 'copy pose']}],"
   },
   "commands.maximize": {
     "locations": [
-      "src/ui/command-catalog.mjs:344"
+      "src/ui/command-catalog.mjs:345"
     ],
     "context": "['maximize', english[\"commands.maximize\"], 'maximize', {labelKey: \"commands.maximize\", requires: ['desktop']}],"
   },
   "commands.menu": {
     "locations": [
-      "src/ui/command-catalog.mjs:339"
+      "src/ui/command-catalog.mjs:340"
     ],
     "context": "['menu', english[\"commands.menu\"], 'more', {...internal, labelKey: \"commands.menu\"}],"
   },
   "commands.minimize": {
     "locations": [
-      "src/ui/command-catalog.mjs:343"
+      "src/ui/command-catalog.mjs:344"
     ],
     "context": "['minimize', english[\"commands.minimize\"], 'minimize', {labelKey: \"commands.minimize\", requires: ['desktop']}],"
   },
@@ -6519,31 +6555,31 @@
     "locations": [
       "index.html:149",
       "src/hotkey-labels.mjs:232",
-      "src/ui/command-catalog.mjs:194"
+      "src/ui/command-catalog.mjs:195"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"mirror\" aria-label=\"Flip horizontally\" data-tooltip=\"Flip horizontally\" data-icon=\"flip\" data-i18n-ari"
   },
   "commands.mirrorBranch": {
     "locations": [
-      "src/ui/command-catalog.mjs:245"
+      "src/ui/command-catalog.mjs:246"
     ],
     "context": "['mirror-branch', english[\"commands.mirrorBranch\"], 'flip', {labelKey: \"commands.mirrorBranch\", ...build, requires: ['joint'], keywords: ['mirror']}],"
   },
   "commands.mirrorBranchVertical": {
     "locations": [
-      "src/ui/command-catalog.mjs:246"
+      "src/ui/command-catalog.mjs:247"
     ],
     "context": "['mirror-branch-vertical', english[\"commands.mirrorBranchVertical\"], 'flip-vertical', {labelKey: \"commands.mirrorBranchVertical\", ...build, requires: ['joint'],"
   },
   "commands.mirrorSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:243"
+      "src/ui/command-catalog.mjs:244"
     ],
     "context": "['mirror-segment', english[\"commands.mirrorSegment\"], 'flip', {labelKey: \"commands.mirrorSegment\", ...build, hotkey: 'mirror', requires: ['joint'], keywords: ['"
   },
   "commands.mirrorSegmentVertical": {
     "locations": [
-      "src/ui/command-catalog.mjs:244"
+      "src/ui/command-catalog.mjs:245"
     ],
     "context": "['mirror-segment-vertical', english[\"commands.mirrorSegmentVertical\"], 'flip-vertical', {labelKey: \"commands.mirrorSegmentVertical\", ...build, hotkey: 'mirror-v"
   },
@@ -6551,73 +6587,73 @@
     "locations": [
       "index.html:150",
       "src/hotkey-labels.mjs:235",
-      "src/ui/command-catalog.mjs:195"
+      "src/ui/command-catalog.mjs:196"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"mirror-vertical\" aria-label=\"Flip vertically\" data-tooltip=\"Flip vertically\" data-icon=\"flip-vertical\""
   },
   "commands.movieclipBake": {
     "locations": [
-      "src/ui/command-catalog.mjs:186"
+      "src/ui/command-catalog.mjs:187"
     ],
     "context": "['movieclip-bake', english[\"commands.movieclipBake\"], 'layers', {labelKey: \"commands.movieclipBake\", requires: ['movieclip']}],"
   },
   "commands.movieclipBreak": {
     "locations": [
-      "src/ui/command-catalog.mjs:185"
+      "src/ui/command-catalog.mjs:186"
     ],
     "context": "['movieclip-break', english[\"commands.movieclipBreak\"], 'split', {labelKey: \"commands.movieclipBreak\", requires: ['movieclip']}],"
   },
   "commands.movieclipCancel": {
     "locations": [
-      "src/ui/command-catalog.mjs:183"
+      "src/ui/command-catalog.mjs:184"
     ],
     "context": "['movieclip-cancel', english[\"commands.movieclipCancel\"], 'close', {labelKey: \"commands.movieclipCancel\", requires: ['movieclip-session']}],"
   },
   "commands.movieclipCreate": {
     "locations": [
-      "src/ui/command-catalog.mjs:179"
+      "src/ui/command-catalog.mjs:180"
     ],
     "context": "['movieclip-create', english[\"commands.movieclipCreate\"], 'frame', {labelKey: \"commands.movieclipCreate\", requires: ['figure'], keywords: ['clip', 'symbol']}],"
   },
   "commands.movieclipDone": {
     "locations": [
-      "src/ui/command-catalog.mjs:182"
+      "src/ui/command-catalog.mjs:183"
     ],
     "context": "['movieclip-done', english[\"commands.movieclipDone\"], 'check', {labelKey: \"commands.movieclipDone\", requires: ['movieclip-session']}],"
   },
   "commands.movieclipEdit": {
     "locations": [
-      "src/ui/command-catalog.mjs:181"
+      "src/ui/command-catalog.mjs:182"
     ],
     "context": "['movieclip-edit', english[\"commands.movieclipEdit\"], 'frame', {labelKey: \"commands.movieclipEdit\", requires: ['movieclip']}],"
   },
   "commands.movieclipExport": {
     "locations": [
-      "src/ui/command-catalog.mjs:187"
+      "src/ui/command-catalog.mjs:188"
     ],
     "context": "['movieclip-export', english[\"commands.movieclipExport\"], 'export', {labelKey: \"commands.movieclipExport\", requires: ['movieclip']}],"
   },
   "commands.movieclipExtend": {
     "locations": [
-      "src/ui/command-catalog.mjs:188"
+      "src/ui/command-catalog.mjs:189"
     ],
     "context": "['movieclip-extend', english[\"commands.movieclipExtend\"], 'plus', {...internal, labelKey: \"commands.movieclipExtend\"}],"
   },
   "commands.movieclipNew": {
     "locations": [
-      "src/ui/command-catalog.mjs:178"
+      "src/ui/command-catalog.mjs:179"
     ],
     "context": "['movieclip-new', english[\"commands.movieclipNew\"], 'frame', {labelKey: \"commands.movieclipNew\", keywords: ['clip', 'symbol']}],"
   },
   "commands.movieclipRange": {
     "locations": [
-      "src/ui/command-catalog.mjs:180"
+      "src/ui/command-catalog.mjs:181"
     ],
     "context": "['movieclip-range', english[\"commands.movieclipRange\"], 'frame', {labelKey: \"commands.movieclipRange\", keywords: ['clip', 'range']}],"
   },
   "commands.movieclipUnique": {
     "locations": [
-      "src/ui/command-catalog.mjs:184"
+      "src/ui/command-catalog.mjs:185"
     ],
     "context": "['movieclip-unique', english[\"commands.movieclipUnique\"], 'duplicate', {labelKey: \"commands.movieclipUnique\", requires: ['movieclip']}],"
   },
@@ -6630,27 +6666,27 @@
   "commands.nextExposure": {
     "locations": [
       "src/hotkey-labels.mjs:187",
-      "src/ui/command-catalog.mjs:177"
+      "src/ui/command-catalog.mjs:178"
     ],
     "context": "\"key\": \"commands.nextExposure\""
   },
   "commands.nextFigure": {
     "locations": [
       "src/hotkey-labels.mjs:256",
-      "src/ui/command-catalog.mjs:227"
+      "src/ui/command-catalog.mjs:228"
     ],
     "context": "\"key\": \"commands.nextFigure\""
   },
   "commands.nextFrame": {
     "locations": [
       "src/hotkey-labels.mjs:145",
-      "src/ui/command-catalog.mjs:158"
+      "src/ui/command-catalog.mjs:159"
     ],
     "context": "\"key\": \"commands.nextFrame\""
   },
   "commands.nextKeyframe": {
     "locations": [
-      "src/ui/command-catalog.mjs:161"
+      "src/ui/command-catalog.mjs:162"
     ],
     "context": "['next-keyframe', english[\"commands.nextKeyframe\"], 'next', {labelKey: \"commands.nextKeyframe\", keywords: ['keyframe', 'jump']}],"
   },
@@ -6663,73 +6699,73 @@
   },
   "commands.originSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:247"
+      "src/ui/command-catalog.mjs:248"
     ],
     "context": "['origin-segment', english[\"commands.originSegment\"], 'origin', {labelKey: \"commands.originSegment\", ...build, requires: ['joint'], keywords: ['root', 'pivot']}"
   },
   "commands.paletteNext": {
     "locations": [
-      "src/ui/command-catalog.mjs:229"
+      "src/ui/command-catalog.mjs:230"
     ],
     "context": "['palette-next', english[\"commands.paletteNext\"], 'chevron-right', {...internal, labelKey: \"commands.paletteNext\"}],"
   },
   "commands.palettePrevious": {
     "locations": [
-      "src/ui/command-catalog.mjs:228"
+      "src/ui/command-catalog.mjs:229"
     ],
     "context": "['palette-previous', english[\"commands.palettePrevious\"], 'chevron-left', {...internal, labelKey: \"commands.palettePrevious\"}],"
   },
   "commands.panelHideLibrary": {
     "locations": [
-      "src/ui/command-catalog.mjs:145"
+      "src/ui/command-catalog.mjs:146"
     ],
     "context": "['panel-hide-library', english[\"commands.panelHideLibrary\"], null, {labelKey: \"commands.panelHideLibrary\", keywords: ['assets', 'panel']}],"
   },
   "commands.panelHideProperties": {
     "locations": [
-      "src/ui/command-catalog.mjs:143"
+      "src/ui/command-catalog.mjs:144"
     ],
     "context": "['panel-hide-properties', english[\"commands.panelHideProperties\"], null, {labelKey: \"commands.panelHideProperties\", keywords: ['inspector', 'panel']}],"
   },
   "commands.panelHideVfx": {
     "locations": [
-      "src/ui/command-catalog.mjs:144"
+      "src/ui/command-catalog.mjs:145"
     ],
     "context": "['panel-hide-vfx', english[\"commands.panelHideVfx\"], null, {labelKey: \"commands.panelHideVfx\", keywords: ['effects', 'panel']}],"
   },
   "commands.panelToggleLibrary": {
     "locations": [
-      "src/ui/command-catalog.mjs:138"
+      "src/ui/command-catalog.mjs:139"
     ],
     "context": "['panel-toggle-library', english[\"commands.panelToggleLibrary\"], 'library', {labelKey: \"commands.panelToggleLibrary\", keywords: ['assets', 'panel', 'show', 'fol"
   },
   "commands.panelToggleProperties": {
     "locations": [
-      "src/ui/command-catalog.mjs:136"
+      "src/ui/command-catalog.mjs:137"
     ],
     "context": "['panel-toggle-properties', english[\"commands.panelToggleProperties\"], 'inspector', {labelKey: \"commands.panelToggleProperties\", keywords: ['inspector', 'panel'"
   },
   "commands.panelToggleStructure": {
     "locations": [
-      "src/ui/command-catalog.mjs:139"
+      "src/ui/command-catalog.mjs:140"
     ],
     "context": "['panel-toggle-structure', english[\"commands.panelToggleStructure\"], 'structure', {labelKey: \"commands.panelToggleStructure\", ...build, keywords: ['outliner', '"
   },
   "commands.panelToggleTimeline": {
     "locations": [
-      "src/ui/command-catalog.mjs:140"
+      "src/ui/command-catalog.mjs:141"
     ],
     "context": "['panel-toggle-timeline', english[\"commands.panelToggleTimeline\"], 'timeline', {labelKey: \"commands.panelToggleTimeline\", keywords: ['show', 'fold', 'strip', 'p"
   },
   "commands.panelToggleVfx": {
     "locations": [
-      "src/ui/command-catalog.mjs:137"
+      "src/ui/command-catalog.mjs:138"
     ],
     "context": "['panel-toggle-vfx', english[\"commands.panelToggleVfx\"], 'fx', {labelKey: \"commands.panelToggleVfx\", keywords: ['effects', 'panel', 'show', 'fold']}],"
   },
   "commands.pasteBuilderAppearance": {
     "locations": [
-      "src/ui/command-catalog.mjs:256"
+      "src/ui/command-catalog.mjs:257"
     ],
     "context": "['paste-builder-appearance', english[\"commands.pasteBuilderAppearance\"], 'clipboard', {labelKey: \"commands.pasteBuilderAppearance\", ...build, requires: ['joint'"
   },
@@ -6754,53 +6790,53 @@
   },
   "commands.play": {
     "locations": [
-      "src/ui/command-catalog.mjs:154"
+      "src/ui/command-catalog.mjs:155"
     ],
     "context": "['play', english[\"commands.play\"], 'play', {labelKey: \"commands.play\", hotkey: 'play-pan', keywords: ['preview', 'stop']}],"
   },
   "commands.playPan": {
     "locations": [
       "src/hotkey-labels.mjs:127",
-      "src/ui/command-catalog.mjs:155"
+      "src/ui/command-catalog.mjs:156"
     ],
     "context": "\"key\": \"commands.playPan\""
   },
   "commands.polygonsNext": {
     "locations": [
-      "src/ui/command-catalog.mjs:231"
+      "src/ui/command-catalog.mjs:232"
     ],
     "context": "['polygons-next', english[\"commands.polygonsNext\"], 'chevron-right', {...internal, labelKey: \"commands.polygonsNext\"}],"
   },
   "commands.polygonsPrevious": {
     "locations": [
-      "src/ui/command-catalog.mjs:230"
+      "src/ui/command-catalog.mjs:231"
     ],
     "context": "['polygons-previous', english[\"commands.polygonsPrevious\"], 'chevron-left', {...internal, labelKey: \"commands.polygonsPrevious\"}],"
   },
   "commands.previousExposure": {
     "locations": [
       "src/hotkey-labels.mjs:184",
-      "src/ui/command-catalog.mjs:176"
+      "src/ui/command-catalog.mjs:177"
     ],
     "context": "\"key\": \"commands.previousExposure\""
   },
   "commands.previousFigure": {
     "locations": [
       "src/hotkey-labels.mjs:253",
-      "src/ui/command-catalog.mjs:226"
+      "src/ui/command-catalog.mjs:227"
     ],
     "context": "\"key\": \"commands.previousFigure\""
   },
   "commands.previousFrame": {
     "locations": [
       "src/hotkey-labels.mjs:142",
-      "src/ui/command-catalog.mjs:157"
+      "src/ui/command-catalog.mjs:158"
     ],
     "context": "\"key\": \"commands.previousFrame\""
   },
   "commands.previousKeyframe": {
     "locations": [
-      "src/ui/command-catalog.mjs:160"
+      "src/ui/command-catalog.mjs:161"
     ],
     "context": "['previous-keyframe', english[\"commands.previousKeyframe\"], 'previous', {labelKey: \"commands.previousKeyframe\", keywords: ['keyframe', 'jump']}],"
   },
@@ -6813,8 +6849,8 @@
   },
   "commands.privacy": {
     "locations": [
-      "src/application-menu.mjs:93",
-      "src/ui/command-catalog.mjs:334"
+      "src/application-menu.mjs:94",
+      "src/ui/command-catalog.mjs:335"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
@@ -6827,14 +6863,14 @@
   },
   "commands.releaseNotes": {
     "locations": [
-      "src/ui/command-catalog.mjs:329"
+      "src/ui/command-catalog.mjs:330"
     ],
     "context": "['release-notes', english[\"commands.releaseNotes\"], 'file', {labelKey: \"commands.releaseNotes\", requires: ['desktop:updates'], keywords: ['release notes', 'chan"
   },
   "commands.removeFrames": {
     "locations": [
       "src/hotkey-labels.mjs:172",
-      "src/ui/command-catalog.mjs:167"
+      "src/ui/command-catalog.mjs:168"
     ],
     "context": "\"key\": \"commands.removeFrames\""
   },
@@ -6847,73 +6883,73 @@
   },
   "commands.resetColor": {
     "locations": [
-      "src/ui/command-catalog.mjs:199"
+      "src/ui/command-catalog.mjs:200"
     ],
     "context": "['reset-color', english[\"commands.resetColor\"], 'reset', {labelKey: \"commands.resetColor\", requires: ['figure'], keywords: ['colours']}],"
   },
   "commands.resetPose": {
     "locations": [
-      "src/ui/command-catalog.mjs:198"
+      "src/ui/command-catalog.mjs:199"
     ],
     "context": "['reset-pose', english[\"commands.resetPose\"], 'reset', {labelKey: \"commands.resetPose\", requires: ['figure']}],"
   },
   "commands.restartUpdate": {
     "locations": [
-      "src/ui/command-catalog.mjs:331"
+      "src/ui/command-catalog.mjs:332"
     ],
     "context": "['restart-update', english[\"commands.restartUpdate\"], 'import', {labelKey: \"commands.restartUpdate\", requires: ['update-ready']}],"
   },
   "commands.rigBindBranch": {
     "locations": [
-      "src/ui/command-catalog.mjs:265"
+      "src/ui/command-catalog.mjs:266"
     ],
     "context": "['rig-bind-branch', english[\"commands.rigBindBranch\"], 'stretch-horizontal', {labelKey: \"commands.rigBindBranch\", ...build, requires: ['joint'], keywords: ['rig"
   },
   "commands.rigConnect": {
     "locations": [
-      "src/ui/command-catalog.mjs:260"
+      "src/ui/command-catalog.mjs:261"
     ],
     "context": "['rig-connect', english[\"commands.rigConnect\"], 'link', {labelKey: \"commands.rigConnect\", ...build, requires: ['figure'], keywords: ['rig', 'anchor']}],"
   },
   "commands.rigExamples": {
     "locations": [
-      "src/ui/command-catalog.mjs:267"
+      "src/ui/command-catalog.mjs:268"
     ],
     "context": "['rig-examples', english[\"commands.rigExamples\"], 'layers', {labelKey: \"commands.rigExamples\", keywords: ['samples', 'library']}],"
   },
   "commands.rigPickDriver": {
     "locations": [
-      "src/ui/command-catalog.mjs:264"
+      "src/ui/command-catalog.mjs:265"
     ],
     "context": "['rig-pick-driver', english[\"commands.rigPickDriver\"], 'cursor', {labelKey: \"commands.rigPickDriver\", ...build, palette: false}],"
   },
   "commands.rigPickEnd": {
     "locations": [
-      "src/ui/command-catalog.mjs:263"
+      "src/ui/command-catalog.mjs:264"
     ],
     "context": "['rig-pick-end', english[\"commands.rigPickEnd\"], 'cursor', {labelKey: \"commands.rigPickEnd\", ...build, palette: false}],"
   },
   "commands.rigPickStart": {
     "locations": [
-      "src/ui/command-catalog.mjs:262"
+      "src/ui/command-catalog.mjs:263"
     ],
     "context": "['rig-pick-start', english[\"commands.rigPickStart\"], 'cursor', {labelKey: \"commands.rigPickStart\", ...build, palette: false}],"
   },
   "commands.rigTest": {
     "locations": [
-      "src/ui/command-catalog.mjs:266"
+      "src/ui/command-catalog.mjs:267"
     ],
     "context": "['rig-test', english[\"commands.rigTest\"], 'play', {labelKey: \"commands.rigTest\", ...build, keywords: ['preview', 'rig']}],"
   },
   "commands.rigWeighted": {
     "locations": [
-      "src/ui/command-catalog.mjs:261"
+      "src/ui/command-catalog.mjs:262"
     ],
     "context": "['rig-weighted', english[\"commands.rigWeighted\"], 'nodes', {labelKey: \"commands.rigWeighted\", ...build, requires: ['joint'], keywords: ['rig']}],"
   },
   "commands.rotate": {
     "locations": [
-      "src/ui/command-catalog.mjs:196"
+      "src/ui/command-catalog.mjs:197"
     ],
     "context": "['rotate', english[\"commands.rotate\"], 'rotate-step', {labelKey: \"commands.rotate\", requires: ['figure']}],"
   },
@@ -6938,37 +6974,37 @@
   },
   "commands.sceneSettings": {
     "locations": [
-      "src/ui/command-catalog.mjs:129"
+      "src/ui/command-catalog.mjs:130"
     ],
     "context": "['scene-settings', english[\"commands.sceneSettings\"], 'scene', {labelKey: \"commands.sceneSettings\", keywords: ['canvas size', 'background', 'frame rate']}],"
   },
   "commands.segmentOrderBack": {
     "locations": [
-      "src/ui/command-catalog.mjs:253"
+      "src/ui/command-catalog.mjs:254"
     ],
     "context": "['segment-order-back', english[\"commands.segmentOrderBack\"], 'send-to-back', {labelKey: \"commands.segmentOrderBack\", ...build, requires: ['joint'], keywords: ['"
   },
   "commands.segmentOrderDown": {
     "locations": [
-      "src/ui/command-catalog.mjs:252"
+      "src/ui/command-catalog.mjs:253"
     ],
     "context": "['segment-order-down', english[\"commands.segmentOrderDown\"], 'down', {labelKey: \"commands.segmentOrderDown\", ...build, requires: ['joint'], keywords: ['arrange'"
   },
   "commands.segmentOrderFront": {
     "locations": [
-      "src/ui/command-catalog.mjs:250"
+      "src/ui/command-catalog.mjs:251"
     ],
     "context": "['segment-order-front', english[\"commands.segmentOrderFront\"], 'bring-to-front', {labelKey: \"commands.segmentOrderFront\", ...build, requires: ['joint'], keyword"
   },
   "commands.segmentOrderUp": {
     "locations": [
-      "src/ui/command-catalog.mjs:251"
+      "src/ui/command-catalog.mjs:252"
     ],
     "context": "['segment-order-up', english[\"commands.segmentOrderUp\"], 'up', {labelKey: \"commands.segmentOrderUp\", ...build, requires: ['joint'], keywords: ['arrange', 'order"
   },
   "commands.segmentValues": {
     "locations": [
-      "src/ui/command-catalog.mjs:224"
+      "src/ui/command-catalog.mjs:225"
     ],
     "context": "['segment-values', english[\"commands.segmentValues\"], 'exact', {labelKey: \"commands.segmentValues\", requires: ['joint'], keywords: ['segment editor', 'angle', '"
   },
@@ -6987,7 +7023,7 @@
   },
   "commands.selectionMore": {
     "locations": [
-      "src/ui/command-catalog.mjs:221"
+      "src/ui/command-catalog.mjs:222"
     ],
     "context": "['selection-more', english[\"commands.selectionMore\"], 'more', {...internal, labelKey: \"commands.selectionMore\"}],"
   },
@@ -6999,51 +7035,51 @@
   },
   "commands.splitSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:239"
+      "src/ui/command-catalog.mjs:240"
     ],
     "context": "['split-segment', english[\"commands.splitSegment\"], 'split', {labelKey: \"commands.splitSegment\", ...build, requires: ['joint'], keywords: ['segment', 'part']}],"
   },
   "commands.timelineLayerDown": {
     "locations": [
       "src/hotkey-labels.mjs:181",
-      "src/ui/command-catalog.mjs:175"
+      "src/ui/command-catalog.mjs:176"
     ],
     "context": "\"key\": \"commands.timelineLayerDown\""
   },
   "commands.timelineLayerUp": {
     "locations": [
       "src/hotkey-labels.mjs:178",
-      "src/ui/command-catalog.mjs:174"
+      "src/ui/command-catalog.mjs:175"
     ],
     "context": "\"key\": \"commands.timelineLayerUp\""
   },
   "commands.timelineSheet": {
     "locations": [
-      "src/ui/command-catalog.mjs:141"
+      "src/ui/command-catalog.mjs:142"
     ],
     "context": "['timeline-sheet', english[\"commands.timelineSheet\"], 'timeline', {labelKey: \"commands.timelineSheet\", keywords: ['open', 'rows', 'keys', 'sheet']}],"
   },
   "commands.timelineTall": {
     "locations": [
-      "src/ui/command-catalog.mjs:142"
+      "src/ui/command-catalog.mjs:143"
     ],
     "context": "['timeline-tall', english[\"commands.timelineTall\"], null, {labelKey: \"commands.timelineTall\", keywords: ['expand', 'height', 'bigger']}],"
   },
   "commands.toggleAudio": {
     "locations": [
-      "src/ui/command-catalog.mjs:173"
+      "src/ui/command-catalog.mjs:174"
     ],
     "context": "['toggle-audio', english[\"commands.toggleAudio\"], 'music', {labelKey: \"commands.toggleAudio\", toggle: true, keywords: ['sound', 'music', 'track']}],"
   },
   "commands.toggleBuilderBranch": {
     "locations": [
-      "src/ui/command-catalog.mjs:257"
+      "src/ui/command-catalog.mjs:258"
     ],
     "context": "['toggle-builder-branch', english[\"commands.toggleBuilderBranch\"], 'builder-branch', {labelKey: \"commands.toggleBuilderBranch\", ...build, toggle: true}],"
   },
   "commands.toggleCamera": {
     "locations": [
-      "src/ui/command-catalog.mjs:127"
+      "src/ui/command-catalog.mjs:128"
     ],
     "context": "['toggle-camera', english[\"commands.toggleCamera\"], 'camera', {labelKey: \"commands.toggleCamera\", toggle: true, keywords: ['virtual camera', 'show', 'hide']}],"
   },
@@ -7061,13 +7097,13 @@
   },
   "commands.toggleIsolate": {
     "locations": [
-      "src/ui/command-catalog.mjs:225"
+      "src/ui/command-catalog.mjs:226"
     ],
     "context": "['toggle-isolate', english[\"commands.toggleIsolate\"], 'eye', {labelKey: \"commands.toggleIsolate\", toggle: true, keywords: ['solo', 'focus']}],"
   },
   "commands.toggleLoop": {
     "locations": [
-      "src/ui/command-catalog.mjs:169"
+      "src/ui/command-catalog.mjs:170"
     ],
     "context": "['toggle-loop', english[\"commands.toggleLoop\"], 'loop', {labelKey: \"commands.toggleLoop\", toggle: true, keywords: ['repeat']}],"
   },
@@ -7079,20 +7115,26 @@
   },
   "commands.toggleOnion": {
     "locations": [
-      "src/ui/command-catalog.mjs:170"
+      "src/ui/command-catalog.mjs:171"
     ],
     "context": "['toggle-onion', english[\"commands.toggleOnion\"], 'onion', {labelKey: \"commands.toggleOnion\", toggle: true, keywords: ['ghost', 'previous frames']}],"
+  },
+  "commands.togglePerformance": {
+    "locations": [
+      "src/ui/command-catalog.mjs:127"
+    ],
+    "context": "['toggle-performance', english[\"commands.togglePerformance\"], 'gauge', {labelKey: \"commands.togglePerformance\", toggle: true, keywords: ['performance', 'fast', "
   },
   "commands.toggleRangeEdit": {
     "locations": [
       "src/hotkey-labels.mjs:115",
-      "src/ui/command-catalog.mjs:171"
+      "src/ui/command-catalog.mjs:172"
     ],
     "context": "\"key\": \"commands.toggleRangeEdit\""
   },
   "commands.toggleSelectionOrigins": {
     "locations": [
-      "src/ui/command-catalog.mjs:128"
+      "src/ui/command-catalog.mjs:129"
     ],
     "context": "['toggle-selection-origins', english[\"commands.toggleSelectionOrigins\"], 'cursor', {labelKey: \"commands.toggleSelectionOrigins\", toggle: true, keywords: ['marqu"
   },
@@ -7104,71 +7146,71 @@
   },
   "commands.toolCircle": {
     "locations": [
-      "src/ui/command-catalog.mjs:290"
+      "src/ui/command-catalog.mjs:291"
     ],
     "context": "['tool-circle', english[\"commands.toolCircle\"], 'circle', {labelKey: \"commands.toolCircle\", ...build}],"
   },
   "commands.toolHand": {
     "locations": [
-      "src/ui/command-catalog.mjs:288"
+      "src/ui/command-catalog.mjs:289"
     ],
     "context": "['tool-hand', english[\"commands.toolHand\"], 'hand', {labelKey: \"commands.toolHand\", keywords: ['hand', 'scroll']}],"
   },
   "commands.toolLine": {
     "locations": [
-      "src/ui/command-catalog.mjs:289"
+      "src/ui/command-catalog.mjs:290"
     ],
     "context": "['tool-line', english[\"commands.toolLine\"], 'line', {labelKey: \"commands.toolLine\", ...build}],"
   },
   "commands.toolPolygon": {
     "locations": [
-      "src/ui/command-catalog.mjs:291"
+      "src/ui/command-catalog.mjs:292"
     ],
     "context": "['tool-polygon', english[\"commands.toolPolygon\"], 'polygon', {labelKey: \"commands.toolPolygon\", ...build, keywords: ['fill', 'shape']}],"
   },
   "commands.toolPose": {
     "locations": [
       "src/hotkey-labels.mjs:79",
-      "src/ui/command-catalog.mjs:287"
+      "src/ui/command-catalog.mjs:288"
     ],
     "context": "\"key\": \"commands.toolPose\""
   },
   "commands.toolRig": {
     "locations": [
       "src/hotkey-labels.mjs:91",
-      "src/ui/command-catalog.mjs:292"
+      "src/ui/command-catalog.mjs:293"
     ],
     "context": "\"key\": \"commands.toolRig\""
   },
   "commands.toolSelect": {
     "locations": [
-      "src/ui/command-catalog.mjs:286"
+      "src/ui/command-catalog.mjs:287"
     ],
     "context": "['tool-select', english[\"commands.toolSelect\"], 'cursor', {labelKey: \"commands.toolSelect\", keywords: ['select tool', 'pose']}],"
   },
   "commands.tutorialLeave": {
     "locations": [
-      "src/ui/command-catalog.mjs:327"
+      "src/ui/command-catalog.mjs:328"
     ],
     "context": "['tutorial-leave', english[\"commands.tutorialLeave\"], 'close', {labelKey: \"commands.tutorialLeave\", ...internal}],"
   },
   "commands.tutorials": {
     "locations": [
-      "src/application-menu.mjs:93",
+      "src/application-menu.mjs:94",
       "src/tutorials/tutorials.mjs:183",
-      "src/ui/command-catalog.mjs:326"
+      "src/ui/command-catalog.mjs:327"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
   "commands.unsplitSegment": {
     "locations": [
-      "src/ui/command-catalog.mjs:240"
+      "src/ui/command-catalog.mjs:241"
     ],
     "context": "['unsplit-segment', english[\"commands.unsplitSegment\"], 'builder-unsplit', {labelKey: \"commands.unsplitSegment\", ...build, requires: ['joint'], keywords: ['merg"
   },
   "commands.website": {
     "locations": [
-      "src/ui/command-catalog.mjs:336"
+      "src/ui/command-catalog.mjs:337"
     ],
     "context": "['website', english[\"commands.website\"], 'link', {labelKey: \"commands.website\", requires: ['desktop:stats']}],"
   },
@@ -7218,7 +7260,7 @@
       "src/app-dialogs.mjs:99",
       "src/app-dialogs.mjs:148",
       "src/app-dialogs.mjs:329",
-      "src/app.mjs:5300",
+      "src/app.mjs:5269",
       "src/builder-surface-ui.mjs:23",
       "src/color-picker.mjs:155",
       "src/color-picker.mjs:157",
@@ -7310,7 +7352,7 @@
     "locations": [
       "desktop/main.cjs:204",
       "index.html:155",
-      "src/application-menu.mjs:59",
+      "src/application-menu.mjs:60",
       "src/canvas-context-menu.mjs:59",
       "src/localization-bindings.mjs:209",
       "src/studio-shell.mjs:107",
@@ -7479,8 +7521,8 @@
   },
   "counts.figures": {
     "locations": [
-      "src/app.mjs:1916",
-      "src/app.mjs:3793",
+      "src/app.mjs:1879",
+      "src/app.mjs:3756",
       "src/asset-library.mjs:285",
       "src/library-project.mjs:100",
       "src/studio-shell.mjs:145",
@@ -11389,7 +11431,7 @@
   },
   "errors.app.chooseAVisibleDestinationLayerBeforeAddingAn": {
     "locations": [
-      "src/app.mjs:3804"
+      "src/app.mjs:3767"
     ],
     "context": "if(layer?.visible===false)throw messageError(new Error(''), \"errors.app.chooseAVisibleDestinationLayerBeforeAddingAn\", {});"
   },
@@ -11408,19 +11450,19 @@
   },
   "errors.app.saveCancelled": {
     "locations": [
-      "src/app.mjs:3658"
+      "src/app.mjs:3621"
     ],
     "context": "if (signal.aborted) throw messageError(new DOMException('', \"AbortError\"), \"errors.app.saveCancelled\", {});"
   },
   "errors.app.segmentAuthoringIsUnavailable": {
     "locations": [
-      "src/app.mjs:2933"
+      "src/app.mjs:2896"
     ],
     "context": "throw messageError(new Error(''), \"errors.app.segmentAuthoringIsUnavailable\", {});"
   },
   "errors.app.selectFiguresInOneConnectedGroup": {
     "locations": [
-      "src/app.mjs:4008"
+      "src/app.mjs:3971"
     ],
     "context": "throw messageError(new Error(''), \"errors.app.selectFiguresInOneConnectedGroup\", {});"
   },
@@ -11452,7 +11494,7 @@
   },
   "errors.app.theDrawingChangedDuringExport": {
     "locations": [
-      "src/app.mjs:251"
+      "src/app.mjs:253"
     ],
     "context": "const drawingRevision=editor.revision;await drawingBarrier(editor.report,{signal:controller.signal});if(drawingRevision!==editor.revision)throw messageError(new"
   },
@@ -11476,7 +11518,7 @@
   },
   "errors.app.unlockTheDestinationLayerBeforeAddingAnAsset": {
     "locations": [
-      "src/app.mjs:3803"
+      "src/app.mjs:3766"
     ],
     "context": "if(layer?.locked)throw messageError(new Error(''), \"errors.app.unlockTheDestinationLayerBeforeAddingAnAsset\", {});"
   },
@@ -12253,7 +12295,7 @@
   },
   "errors.documentExport.theEngineCannotMakeThisFileHere": {
     "locations": [
-      "src/app.mjs:253",
+      "src/app.mjs:255",
       "src/document-export.mjs:148"
     ],
     "context": "if (format !== 'styk' && !editor._shown?.active) throw Object.assign(messageError(new Error(''), \"errors.documentExport.theEngineCannotMakeThisFileHere\", {}), {"
@@ -13198,7 +13240,7 @@
   },
   "errors.editorDisconnect.unlockTheFigureBeforeDisconnectingASegment": {
     "locations": [
-      "src/app.mjs:3848"
+      "src/app.mjs:3811"
     ],
     "context": "if (isLocked(editor.selectedUid)) throw messageError(new Error(''), \"errors.editorDisconnect.unlockTheFigureBeforeDisconnectingASegment\", {});"
   },
@@ -13424,9 +13466,9 @@
   },
   "errors.engineStage.theDrawingEngineCouldNotStart": {
     "locations": [
-      "src/engine/engine-stage.mjs:206",
-      "src/engine/engine-stage.mjs:217",
-      "src/engine/engine-stage.mjs:223"
+      "src/engine/engine-stage.mjs:228",
+      "src/engine/engine-stage.mjs:239",
+      "src/engine/engine-stage.mjs:245"
     ],
     "context": "catch (error) { throw messageError(error, 'errors.engineStage.theDrawingEngineCouldNotStart', {reason: error?.message ?? error}); }"
   },
@@ -22019,7 +22061,7 @@
   },
   "layers.camera": {
     "locations": [
-      "src/app.mjs:469"
+      "src/app.mjs:467"
     ],
     "context": ": session === \"camera\" ? { done: \"camera-done\", nameKey: \"layers.camera\" } : null,"
   },
@@ -22925,7 +22967,7 @@
   "menu.createText": {
     "locations": [
       "src/localization-bindings.mjs:206",
-      "src/ui/command-catalog.mjs:192"
+      "src/ui/command-catalog.mjs:193"
     ],
     "context": "'import-background': 'menu.importBackground', 'add-text': 'menu.createText',"
   },
@@ -22995,14 +23037,14 @@
   "menu.performance": {
     "locations": [
       "src/localization-bindings.mjs:208",
-      "src/ui/command-catalog.mjs:333"
+      "src/ui/command-catalog.mjs:334"
     ],
     "context": "performance: 'menu.performance', copy: 'common.copy', cut: 'common.cut',"
   },
   "menu.settings": {
     "locations": [
       "src/localization-bindings.mjs:207",
-      "src/ui/command-catalog.mjs:342"
+      "src/ui/command-catalog.mjs:343"
     ],
     "context": "export: 'common.export', settings: 'menu.settings', help: 'menu.shortcuts',"
   },
@@ -23012,7 +23054,7 @@
       "src/hotkey-labels.mjs:40",
       "src/localization-bindings.mjs:191",
       "src/localization-bindings.mjs:207",
-      "src/ui/command-catalog.mjs:325"
+      "src/ui/command-catalog.mjs:326"
     ],
     "context": "{ label: t('desktop.main.help'), submenu: [item(t('menu.shortcuts'), 'help'), item(t('desktop.main.checkForUpdates'), 'check-updates'), item(t('desktop.main.wha"
   },
@@ -23631,7 +23673,7 @@
   },
   "movieclipUi.movieclip": {
     "locations": [
-      "index.html:370",
+      "index.html:371",
       "src/movieclip-ui.mjs:99"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
@@ -24098,7 +24140,7 @@
   },
   "overlays.palette.figureIn": {
     "locations": [
-      "src/app.mjs:4898"
+      "src/app.mjs:4867"
     ],
     "context": "const metaKey = type.kind === \"Movieclip\" ? \"overlays.palette.movieclipIn\" : \"overlays.palette.figureIn\";"
   },
@@ -24123,20 +24165,20 @@
   },
   "overlays.palette.layer": {
     "locations": [
-      "src/app.mjs:4887"
+      "src/app.mjs:4856"
     ],
     "context": "if (match) rows.push({ id: `layer:${layer.id}`, label: layer.name, icon: \"layers\", meta: kitText(kitT, \"overlays.palette.layer\"), metaKey: \"overlays.palette.lay"
   },
   "overlays.palette.movieclipIn": {
     "locations": [
-      "src/app.mjs:4898"
+      "src/app.mjs:4867"
     ],
     "context": "const metaKey = type.kind === \"Movieclip\" ? \"overlays.palette.movieclipIn\" : \"overlays.palette.figureIn\";"
   },
   "overlays.palette.open": {
     "locations": [
       "src/app-menus.mjs:283",
-      "src/ui/command-catalog.mjs:341"
+      "src/ui/command-catalog.mjs:342"
     ],
     "context": "command: \"command-palette\", icon: \"search\", label: commands.label(\"command-palette\"), labelKey: \"overlays.palette.open\","
   },
@@ -24149,7 +24191,7 @@
   },
   "overlays.palette.project": {
     "locations": [
-      "src/app.mjs:4881"
+      "src/app.mjs:4850"
     ],
     "context": "get label() { return kitText(kitT, \"overlays.palette.project\"); },"
   },
@@ -24161,13 +24203,13 @@
   },
   "overlays.palette.settingIn": {
     "locations": [
-      "src/app.mjs:4917"
+      "src/app.mjs:4886"
     ],
     "context": ".map(({ entry, match }) => ({ id: entry.setting, label: entry.label, icon: \"settings\", meta: kitText(kitT, \"overlays.palette.settingIn\", { tab: entry.tabLabel }"
   },
   "overlays.palette.settings": {
     "locations": [
-      "src/app.mjs:4911"
+      "src/app.mjs:4880"
     ],
     "context": "get label() { return kitText(kitT, \"overlays.palette.settings\"); },"
   },
@@ -24334,7 +24376,7 @@
   "projectTabs.openProjects": {
     "locations": [
       "src/app-menus.mjs:236",
-      "src/app.mjs:4381",
+      "src/app.mjs:4349",
       "src/shell/project-switcher.mjs:59",
       "src/shell/project-switcher.mjs:64"
     ],
@@ -24756,14 +24798,14 @@
   },
   "rendererStatus.deviceDisconnected": {
     "locations": [
-      "src/engine/engine-stage.mjs:304"
+      "src/engine/engine-stage.mjs:338"
     ],
     "context": "messageKey: 'rendererStatus.deviceDisconnected', messageParams: {detail: reason}}));"
   },
   "rendererStatus.deviceLost": {
     "locations": [
-      "src/app.mjs:1721",
-      "src/app.mjs:5791"
+      "src/app.mjs:1686",
+      "src/app.mjs:5760"
     ],
     "context": "if (backend === \"WebGPU device lost\") localizedText($(\"renderer-label\"), \"rendererStatus.deviceLost\");"
   },
@@ -25590,630 +25632,654 @@
   },
   "settings.altDragFigureRoot": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:626"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.appearance": {
     "locations": [
-      "src/settings.mjs:606"
+      "src/settings.mjs:612"
     ],
     "context": "return this.group(this.t(\"settings.appearance\"), themes + icons + language + coverage + this.scaleControl())"
   },
   "settings.autoKey": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:646"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.autoKey\"), 'autoKey', say(\"settings.autoKeyNote\")) + this.checkbox(say(\"settings.replac"
   },
   "settings.autoKeyNote": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:646"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.autoKey\"), 'autoKey', say(\"settings.autoKeyNote\")) + this.checkbox(say(\"settings.replac"
   },
   "settings.autosaveInterval": {
     "locations": [
-      "src/settings.mjs:645"
+      "src/settings.mjs:653"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
   "settings.autosaveNote": {
     "locations": [
-      "src/settings.mjs:645"
+      "src/settings.mjs:653"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
   "settings.autosaveOff": {
     "locations": [
-      "src/settings.mjs:638"
+      "src/settings.mjs:644"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
   "settings.autoSize": {
     "locations": [
-      "src/settings.mjs:624"
+      "src/settings.mjs:630"
     ],
     "context": "+ this.checkbox(say(\"settings.autoSize\"), 'autoSizeHandles')"
   },
   "settings.boxBounds": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:623"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.boxOrigins": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:623"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.boxSelection": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:623"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.browserScale": {
     "locations": [
-      "src/settings.mjs:555"
+      "src/settings.mjs:561"
     ],
     "context": "const note = available ? 'settings.relativeScaleNote' : 'settings.browserScale';"
   },
   "settings.builder": {
     "locations": [
-      "src/settings.mjs:630"
+      "src/settings.mjs:636"
     ],
     "context": "+ this.group(say(\"settings.builder\"),"
   },
   "settings.chooseWhetherPastedFiguresKeepTheirCopiedDepth": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:624"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.close": {
     "locations": [
-      "src/settings.mjs:303",
-      "src/settings.mjs:433"
+      "src/settings.mjs:309",
+      "src/settings.mjs:439"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.construction": {
     "locations": [
-      "src/settings.mjs:633"
+      "src/settings.mjs:639"
     ],
     "context": "+ this.checkbox(say(\"settings.construction\"), 'useBuilderCanvasColor')"
   },
   "settings.constructionColor": {
     "locations": [
-      "src/settings.mjs:634"
+      "src/settings.mjs:640"
     ],
     "context": "+ `<label class=\"styk-settings-row\">${this.text(say(\"settings.constructionColorShort\"))}<span class=\"styk-settings-color\"><input type=\"color\" data-setting=\"buil"
   },
   "settings.constructionColorShort": {
     "locations": [
-      "src/settings.mjs:634"
+      "src/settings.mjs:640"
     ],
     "context": "+ `<label class=\"styk-settings-row\">${this.text(say(\"settings.constructionColorShort\"))}<span class=\"styk-settings-color\"><input type=\"color\" data-setting=\"buil"
   },
   "settings.donate": {
     "locations": [
-      "src/settings.mjs:324",
-      "src/settings.mjs:325",
-      "src/settings.mjs:440",
-      "src/settings.mjs:441"
+      "src/settings.mjs:330",
+      "src/settings.mjs:331",
+      "src/settings.mjs:446",
+      "src/settings.mjs:447"
     ],
     "context": "localizedMarkup(button, `<span class=\"styk-settings-donate-badge\">${icon('heart')}</span><span class=\"styk-settings-donate-text\"><strong ${messageAttributes('se"
   },
   "settings.donateNote": {
     "locations": [
-      "src/settings.mjs:324",
-      "src/settings.mjs:442"
+      "src/settings.mjs:330",
+      "src/settings.mjs:448"
     ],
     "context": "localizedMarkup(button, `<span class=\"styk-settings-donate-badge\">${icon('heart')}</span><span class=\"styk-settings-donate-text\"><strong ${messageAttributes('se"
   },
   "settings.duplication": {
     "locations": [
-      "src/settings.mjs:619"
+      "src/settings.mjs:625"
     ],
     "context": "+ this.group(interfaceText(\"settings.duplication\"),"
   },
   "settings.editorLabel": {
     "locations": [
-      "src/settings.mjs:302",
-      "src/settings.mjs:431"
+      "src/settings.mjs:308",
+      "src/settings.mjs:437"
     ],
     "context": "localizedAttribute(this.dialog, \"aria-label\", \"settings.editorLabel\", {});"
   },
   "settings.feedback.myReports": {
     "locations": [
-      "src/settings.mjs:662"
+      "src/settings.mjs:670"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.private": {
     "locations": [
-      "src/settings.mjs:662"
+      "src/settings.mjs:670"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.privateNote": {
     "locations": [
-      "src/settings.mjs:662"
+      "src/settings.mjs:670"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.start": {
     "locations": [
-      "src/settings.mjs:661"
+      "src/settings.mjs:669"
     ],
     "context": "].map(([category, symbol, tint]) => `<button type=\"button\" class=\"settings-feedback-tile\" data-settings-feedback=\"${category}\" data-tint=\"${tint}\"><span class=\""
   },
   "settings.fingerDraw": {
     "locations": [
-      "src/settings.mjs:599"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawAlways": {
     "locations": [
-      "src/settings.mjs:599"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawAuto": {
     "locations": [
-      "src/settings.mjs:599"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawNever": {
     "locations": [
-      "src/settings.mjs:599"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawNote": {
     "locations": [
-      "src/settings.mjs:599"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fitView": {
     "locations": [
-      "src/settings.mjs:644"
+      "src/settings.mjs:652"
     ],
     "context": "+ this.checkbox(say(\"settings.fitView\"), 'fitViewOnPlayback', say(\"settings.fitViewNote\")))"
   },
   "settings.fitViewNote": {
     "locations": [
-      "src/settings.mjs:644"
+      "src/settings.mjs:652"
     ],
     "context": "+ this.checkbox(say(\"settings.fitView\"), 'fitViewOnPlayback', say(\"settings.fitViewNote\")))"
   },
   "settings.gestures": {
     "locations": [
-      "src/settings.mjs:648"
+      "src/settings.mjs:656"
     ],
     "context": "return this.hotkeySettings.html() + this.group(say(\"settings.gestures\"), `<dl class=\"styk-settings-gestures\">${["
   },
   "settings.handlePreview": {
     "locations": [
-      "src/settings.mjs:613"
+      "src/settings.mjs:619"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.handleRadius": {
     "locations": [
-      "src/settings.mjs:613"
+      "src/settings.mjs:619"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.highlightSegment": {
     "locations": [
-      "src/settings.mjs:632"
+      "src/settings.mjs:638"
     ],
     "context": "+ this.checkbox(say(\"settings.highlightSegment\"), 'builderHighlightSegment')"
   },
   "settings.iconSize": {
     "locations": [
-      "src/settings.mjs:605"
+      "src/settings.mjs:611"
     ],
     "context": "const icons = this.select(say(\"settings.iconSize\"), 'iconSize', options('settings.iconSize', ['compact', 'large']));"
   },
   "settings.independentCopy": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:626"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.inFront": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:624"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.jointHandles": {
     "locations": [
-      "src/settings.mjs:621"
+      "src/settings.mjs:627"
     ],
     "context": "+ this.group(say(\"settings.jointHandles\"),"
   },
   "settings.keyframes": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:646"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.autoKey\"), 'autoKey', say(\"settings.autoKeyNote\")) + this.checkbox(say(\"settings.replac"
   },
   "settings.language": {
     "locations": [
-      "src/settings.mjs:592"
+      "src/settings.mjs:598"
     ],
     "context": "const language = this.select(this.t('settings.language'), 'locale', SUPPORTED_LOCALES.map(locale => [locale.id, locale.nativeName]));"
   },
   "settings.linkedInstance": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:626"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.linkedInstancesShareFigureEditsMadeInBuild": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:626"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.loop": {
     "locations": [
-      "src/settings.mjs:643"
+      "src/settings.mjs:651"
     ],
     "context": "+ this.checkbox(say(\"settings.loop\"), 'loopPlayback')"
   },
   "settings.message0pxSolidTransparent": {
     "locations": [
-      "src/settings.mjs:613",
-      "src/settings.mjs:726"
+      "src/settings.mjs:619",
+      "src/settings.mjs:734"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.message1pxSolid000": {
     "locations": [
-      "src/settings.mjs:613",
-      "src/settings.mjs:726"
+      "src/settings.mjs:619",
+      "src/settings.mjs:734"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.minute": {
     "locations": [
-      "src/settings.mjs:638"
+      "src/settings.mjs:644"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
   "settings.motionPaths": {
     "locations": [
-      "src/settings.mjs:629"
+      "src/settings.mjs:635"
     ],
     "context": "+ this.checkbox(say(\"settings.motionPaths\"), 'motionPaths'))"
   },
   "settings.navigation": {
     "locations": [
-      "src/settings.mjs:614"
+      "src/settings.mjs:620"
     ],
     "context": "return this.group(say(\"settings.navigation\"),"
   },
   "settings.noResults": {
     "locations": [
-      "src/settings.mjs:583"
+      "src/settings.mjs:589"
     ],
     "context": "if (!found) return `${heading}<div class=\"styk-settings-empty\">${icon('search')}<p ${messageAttributes('settings.noResults', {query: query.trim()})}>${escape(th"
   },
   "settings.outline": {
     "locations": [
-      "src/settings.mjs:625"
+      "src/settings.mjs:631"
     ],
     "context": "+ this.checkbox(say(\"settings.outline\"), 'outlineHandles')"
   },
   "settings.overlays": {
     "locations": [
-      "src/settings.mjs:627"
+      "src/settings.mjs:633"
     ],
     "context": "+ this.group(say(\"settings.overlays\"),"
   },
   "settings.panelLayouts": {
     "locations": [
-      "src/settings.mjs:595"
+      "src/settings.mjs:601"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.panelLayoutsNote": {
     "locations": [
-      "src/settings.mjs:595"
+      "src/settings.mjs:601"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.partialLanguage": {
     "locations": [
-      "src/settings.mjs:593"
+      "src/settings.mjs:599"
     ],
     "context": "const coverage = this.localization.hasFallback ? `<p class=\"styk-settings-note\">${icon('alert')}<span data-locale-coverage ${messageAttributes('settings.partial"
   },
   "settings.pastedFigureDepth": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:624"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.pasting": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:624"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
+  "settings.performanceMode": {
+    "locations": [
+      "src/settings.mjs:650"
+    ],
+    "context": "+ this.checkbox(say(\"settings.performanceMode\"), 'performanceMode', say(\"settings.performanceModeNote\"))"
+  },
+  "settings.performanceModeNote": {
+    "locations": [
+      "src/settings.mjs:650"
+    ],
+    "context": "+ this.checkbox(say(\"settings.performanceMode\"), 'performanceMode', say(\"settings.performanceModeNote\"))"
+  },
   "settings.playback": {
     "locations": [
-      "src/settings.mjs:641"
+      "src/settings.mjs:647"
     ],
     "context": "+ this.group(say(\"settings.playback\"),"
   },
+  "settings.playbackFrames": {
+    "locations": [
+      "src/settings.mjs:649"
+    ],
+    "context": "+ this.select(say(\"settings.playbackFrames\"), 'playbackFrames', PLAYBACK_FRAMES.map(id => messageTuple([id, say(`settings.playbackFrames.${id}`)], {1: {key: `se"
+  },
+  "settings.playbackFramesNote": {
+    "locations": [
+      "src/settings.mjs:649"
+    ],
+    "context": "+ this.select(say(\"settings.playbackFrames\"), 'playbackFrames', PLAYBACK_FRAMES.map(id => messageTuple([id, say(`settings.playbackFrames.${id}`)], {1: {key: `se"
+  },
   "settings.playbackQuality": {
     "locations": [
-      "src/settings.mjs:642"
+      "src/settings.mjs:648"
     ],
     "context": "this.select(say(\"settings.playbackQuality\"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: o"
   },
   "settings.playbackQualityNote": {
     "locations": [
-      "src/settings.mjs:642"
+      "src/settings.mjs:648"
     ],
     "context": "this.select(say(\"settings.playbackQuality\"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: o"
   },
   "settings.recovery": {
     "locations": [
-      "src/settings.mjs:645"
+      "src/settings.mjs:653"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
   "settings.relativeScaleNote": {
     "locations": [
-      "src/settings.mjs:555"
+      "src/settings.mjs:561"
     ],
     "context": "const note = available ? 'settings.relativeScaleNote' : 'settings.browserScale';"
   },
   "settings.replaceOnDrop": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:646"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.autoKey\"), 'autoKey', say(\"settings.autoKeyNote\")) + this.checkbox(say(\"settings.replac"
   },
   "settings.replaceOnDropNote": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:646"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.autoKey\"), 'autoKey', say(\"settings.autoKeyNote\")) + this.checkbox(say(\"settings.replac"
   },
   "settings.resetPanels": {
     "locations": [
-      "src/settings.mjs:595"
+      "src/settings.mjs:601"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.resetScale": {
     "locations": [
-      "src/settings.mjs:556"
+      "src/settings.mjs:562"
     ],
     "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
   },
   "settings.sameZIndexDefault": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:624"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.search": {
     "locations": [
-      "src/settings.mjs:424"
+      "src/settings.mjs:430"
     ],
     "context": "const label = this.say('settings.search');"
   },
   "settings.searchResults": {
     "locations": [
-      "src/settings.mjs:582"
+      "src/settings.mjs:588"
     ],
     "context": "const heading = `<header class=\"styk-settings-page\"><h3 ${messageAttributes('settings.searchResults', {query: query.trim()})}>${escape(this.say('settings.search"
   },
   "settings.seconds": {
     "locations": [
-      "src/settings.mjs:638",
-      "src/settings.mjs:639"
+      "src/settings.mjs:644",
+      "src/settings.mjs:645"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
   "settings.sections": {
     "locations": [
-      "src/settings.mjs:303",
-      "src/settings.mjs:434"
+      "src/settings.mjs:309",
+      "src/settings.mjs:440"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.settingsFeedbackNote": {
     "locations": [
-      "src/settings.mjs:661"
+      "src/settings.mjs:669"
     ],
     "context": "].map(([category, symbol, tint]) => `<button type=\"button\" class=\"settings-feedback-tile\" data-settings-feedback=\"${category}\" data-tint=\"${tint}\"><span class=\""
   },
   "settings.showHandles": {
     "locations": [
-      "src/settings.mjs:622"
+      "src/settings.mjs:628"
     ],
     "context": "this.checkbox(say(\"settings.showHandles\"), 'showHandles')"
   },
   "settings.showUnselected": {
     "locations": [
-      "src/settings.mjs:623"
+      "src/settings.mjs:629"
     ],
     "context": "+ this.checkbox(say(\"settings.showUnselected\"), 'showUnselectedHandles')"
   },
   "settings.sizePx": {
     "locations": [
-      "src/settings.mjs:415"
+      "src/settings.mjs:421"
     ],
     "context": "localizedText(this.content.querySelector(\"[data-handle-value]\"), 'settings.sizePx', {size: size});"
   },
   "settings.smoothZoom": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:622"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomAuto": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:622"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomNote": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:622"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomOff": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:622"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomOn": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:622"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.staticHandles": {
     "locations": [
-      "src/settings.mjs:631"
+      "src/settings.mjs:637"
     ],
     "context": "this.checkbox(say(\"settings.staticHandles\"), 'builderShowStaticHandles')"
   },
   "settings.theme": {
     "locations": [
-      "src/settings.mjs:591"
+      "src/settings.mjs:597"
     ],
     "context": "const themes = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-label\" ${messageAttributes('settings.theme', {})}>${escape(this.t("
   },
   "settings.timelineBracket": {
     "locations": [
-      "src/settings.mjs:602"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say(\"settings.timelineBracket\"), 'timelineBracket', options('settings.timelineBracket', ['bracket', 'grip', 'flag']), say(\"settings.timelineBracketN"
   },
   "settings.timelineBracketNote": {
     "locations": [
-      "src/settings.mjs:602"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say(\"settings.timelineBracket\"), 'timelineBracket', options('settings.timelineBracket', ['bracket', 'grip', 'flag']), say(\"settings.timelineBracketN"
   },
   "settings.timelineLook": {
     "locations": [
-      "src/settings.mjs:601"
+      "src/settings.mjs:607"
     ],
     "context": "const timeline = this.group(say(\"settings.timelineLook\"),"
   },
   "settings.timelineTint": {
     "locations": [
-      "src/settings.mjs:604"
+      "src/settings.mjs:610"
     ],
     "context": "+ this.select(say(\"settings.timelineTint\"), 'timelineTint', options('settings.timelineTint', ['mark', 'all'])));"
   },
   "settings.timelineTween": {
     "locations": [
-      "src/settings.mjs:603"
+      "src/settings.mjs:609"
     ],
     "context": "+ this.select(say(\"settings.timelineTween\"), 'timelineTween', options('settings.timelineTween', ['soft', 'medium', 'strong']), say(\"settings.timelineTweenNote\")"
   },
   "settings.timelineTweenNote": {
     "locations": [
-      "src/settings.mjs:603"
+      "src/settings.mjs:609"
     ],
     "context": "+ this.select(say(\"settings.timelineTween\"), 'timelineTween', options('settings.timelineTween', ['soft', 'medium', 'strong']), say(\"settings.timelineTweenNote\")"
   },
   "settings.title": {
     "locations": [
-      "src/settings.mjs:303",
-      "src/settings.mjs:432"
+      "src/settings.mjs:309",
+      "src/settings.mjs:438"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.touch": {
     "locations": [
-      "src/settings.mjs:597"
+      "src/settings.mjs:603"
     ],
     "context": "const touch = this.group(say(\"settings.touch\"),"
   },
   "settings.touchAuto": {
     "locations": [
-      "src/settings.mjs:598"
+      "src/settings.mjs:604"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchInterface": {
     "locations": [
-      "src/settings.mjs:598"
+      "src/settings.mjs:604"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchInterfaceNote": {
     "locations": [
-      "src/settings.mjs:598"
+      "src/settings.mjs:604"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchOff": {
     "locations": [
-      "src/settings.mjs:598"
+      "src/settings.mjs:604"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchOn": {
     "locations": [
-      "src/settings.mjs:598"
+      "src/settings.mjs:604"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.uiScale": {
     "locations": [
-      "src/settings.mjs:556"
+      "src/settings.mjs:562"
     ],
     "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
   },
   "settings.virtualCamera": {
     "locations": [
-      "src/settings.mjs:628"
+      "src/settings.mjs:634"
     ],
     "context": "this.checkbox(say(\"settings.virtualCamera\"), 'showCamera')"
   },
   "settings.workspace": {
     "locations": [
-      "src/settings.mjs:595"
+      "src/settings.mjs:601"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.zoomCtrlScroll": {
     "locations": [
-      "src/settings.mjs:615"
+      "src/settings.mjs:621"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },
   "settings.zoomGesture": {
     "locations": [
-      "src/settings.mjs:615"
+      "src/settings.mjs:621"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },
   "settings.zoomScroll": {
     "locations": [
-      "src/settings.mjs:615"
+      "src/settings.mjs:621"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },
@@ -27071,13 +27137,13 @@
   },
   "stageHead.cancel": {
     "locations": [
-      "src/shell/stage-head.mjs:293"
+      "src/shell/stage-head.mjs:294"
     ],
     "context": "actions: mode.cancel ? [{label: mode.cancelLabel ?? interfaceText(\"stageHead.cancel\"), tip: interfaceText(\"stageHead.esc\"), tipKey: \"stageHead.esc\", run: () => "
   },
   "stageHead.esc": {
     "locations": [
-      "src/shell/stage-head.mjs:293"
+      "src/shell/stage-head.mjs:294"
     ],
     "context": "actions: mode.cancel ? [{label: mode.cancelLabel ?? interfaceText(\"stageHead.cancel\"), tip: interfaceText(\"stageHead.esc\"), tipKey: \"stageHead.esc\", run: () => "
   },
@@ -29563,7 +29629,7 @@
       "src/timeline-header.mjs:129",
       "src/timeline-header.mjs:131",
       "src/timeline-header.mjs:543",
-      "src/ui/command-catalog.mjs:162"
+      "src/ui/command-catalog.mjs:163"
     ],
     "context": "item(t('desktop.main.playPause'), 'play'), item(t('timeline.addFrame'), 'add-frame'),"
   },
@@ -29583,7 +29649,7 @@
   "timeline.autoKey": {
     "locations": [
       "src/timeline-header.mjs:303",
-      "src/ui/command-catalog.mjs:172"
+      "src/ui/command-catalog.mjs:173"
     ],
     "context": "items.push({label: say(\"timeline.autoKey\"), labelKey: \"timeline.autoKey\", labelParams: {}, icon: 'circle', checked: Boolean(ctx.state.settings?.autoKey), run: a"
   },

@@ -9,7 +9,7 @@ use styk_eval::assets::PAGE;
 use styk_render::effects::{self, plan, recipe, Slot};
 use styk_render::ViewParams;
 
-use crate::coverage::{positions, quad, spans, Triangle};
+use crate::coverage::{positions, interior, quad, spans, Triangle};
 use crate::glyphs::Placed;
 use crate::shade::*;
 use crate::target::{quantize, Px, Target};
@@ -76,11 +76,11 @@ pub(crate) struct Frame<'a> {
 
 impl<'a> Frame<'a> {
     #[allow(clippy::too_many_arguments)]
-    pub fn new(list: &'a DrawList, images: &'a Images, view: &'a ViewParams, size: [u32; 2], crisp: bool, glyphs: &'a [Option<Placed>], drawing_grid: crate::DrawingGrid, paint_context: styk_render::paint::PaintContext, orientation: Option<Affine>) -> Frame<'a> {
+    pub fn new(list: &'a DrawList, images: &'a Images, view: &'a ViewParams, size: [u32; 2], crisp: bool, glyphs: &'a [Option<Placed>], drawing_grid: crate::DrawingGrid, paint_context: styk_render::paint::PaintContext, orientation: Option<Affine>, crop_scene: bool) -> Frame<'a> {
         let n = list.groups.len().max(1);
         let planned = plan::plan_with_grid(
             list,
-            &plan::View { matrix: view.matrix, size, zoom: view.zoom, pan: view.pan, orient: orientation.unwrap_or(plan::IDENTITY), stretch: view.stretch, camera_view: view.camera_view, camera_limit: view.camera_limit, max_texture: MAX_TEXTURE },
+            &plan::View { matrix: view.matrix, size, zoom: view.zoom, pan: view.pan, orient: orientation.unwrap_or(plan::IDENTITY), stretch: view.stretch, camera_view: view.camera_view, camera_limit: view.camera_limit, max_texture: MAX_TEXTURE, crop_scene },
             drawing_grid,
         );
         let det = view.matrix[0] * view.matrix[3] - view.matrix[1] * view.matrix[2];
@@ -497,7 +497,19 @@ impl<'a> Frame<'a> {
         depth.clear();
         depth.resize(bw * bh * n, ONE);
         let far = (DEPTH_FAR as f64 * ONE as f64).round() as u32;
-        quad([corners[0], corners[1], corners[3], corners[2]], bounds, positions, |x, y, mask| {
+        let reset = [corners[0], corners[1], corners[3], corners[2]];
+        // The rows inside an upright rectangle are filled whole; its border, or a turned one, sample by sample.
+        let inside = interior(&reset).map(|r| [r[0].max(x0), r[1].max(y0), r[2].min(x1), r[3].min(y1)]).filter(|r| r[2] > r[0] && r[3] > r[1]);
+        if let Some(r) = inside {
+            for y in r[1]..r[3] {
+                let row = (y - y0) as usize * bw;
+                depth[(row + (r[0] - x0) as usize) * n..(row + (r[2] - x0) as usize) * n].fill(far);
+            }
+        }
+        let [l, t, r, b] = inside.unwrap_or([x0, y0, x0, y0]);
+        for part in [[x0, y0, x1, t], [x0, b, x1, y1], [x0, t, l, b], [r, t, x1, b]] {
+        if part[2] <= part[0] || part[3] <= part[1] { continue; }
+        quad(reset, part, positions, |x, y, mask| {
             let at = ((y - y0) as usize * bw + (x - x0) as usize) * n;
             for k in 0..n {
                 if mask >> k & 1 != 0 {
@@ -505,18 +517,25 @@ impl<'a> Frame<'a> {
                 }
             }
         });
+        }
         let width = target.width;
         let inv = layer.inv;
+        let (full, direct) = (target.full(), target.writes_opaque_directly());
         for face in &self.list.prims[faces] {
             if (self.cancelled)() { return; }
             let v = [[face.a[0], face.a[1]], [face.a[2], face.a[3]], [face.b[0], face.b[1]]].map(|c| apply32(&layer.m32, c));
             let Some(t) = Triangle::new(v) else { continue };
+            if t.bounds[0] >= x1 || t.bounds[1] >= y1 || t.bounds[2] <= x0 || t.bounds[3] <= y0 {
+                continue;
+            }
             // Each corner's window depth, as the vertex shader computes it.
             let z = [face.b[2], face.b[3], face.c[0]].map(|d| window_depth(d, face.c[1], face.c[2]) as f64);
             // In the triangle's own vertex order (it swaps two vertices to orient itself).
             let z = t.order.map(|k| z[k]);
             let area = t.area as f64;
             let solid = (face.paint == NO_PAINT).then(|| premul(unpack(face.color)));
+            // An opaque face over every sample of a pixel is written as it is.
+            let opaque = solid.filter(|c| c[3] >= 1.0 && direct).map(|c| [quantize(c[0]), quantize(c[1]), quantize(c[2]), 255]);
             let samples = t.samples(positions);
             // A sample's depth is linear in its edge values: the pixel corner's, plus each sample's offset.
             let dz: [f64; 4] = std::array::from_fn(|k| if k < n { (0..3).map(|e| samples.offsets[e][k] as f64 * z[e]).sum::<f64>() / area } else { 0.0 });
@@ -528,13 +547,16 @@ impl<'a> Frame<'a> {
                     if cover >> k & 1 == 0 {
                         continue;
                     }
-                    let value = ((corner + dz[k]).clamp(0.0, 1.0) * ONE as f64).round() as u32;
+                    // To the nearest step (`+ 0.5` and a cut: `round` is a library call in WebAssembly, once a sample).
+                    let value = ((corner + dz[k]).clamp(0.0, 1.0) * ONE as f64 + 0.5) as u32;
                     if value <= depth[at + k] {
                         depth[at + k] = value;
                         mask |= 1 << k;
                     }
                 }
-                if mask != 0 {
+                if mask == full && let Some(px) = opaque {
+                    target.set_opaque(y as usize * width + x as usize, px);
+                } else if mask != 0 {
                     let src = solid.unwrap_or_else(|| {
                         let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
                         premul(self.base(face, [(inv[0] * cx + inv[2] * cy + inv[4]) as f32, (inv[1] * cx + inv[3] * cy + inv[5]) as f32]))
@@ -708,6 +730,10 @@ impl<'a> Frame<'a> {
                     if t[3] == 0 && t[0] == 0 && t[1] == 0 && t[2] == 0 {
                         continue;
                     }
+                    if t[3] == 255 && opacity == 1.0 {
+                        target.set_opaque(y as usize * width + x as usize, t);
+                        continue;
+                    }
                     let tex = [t[0] as f32 / 255.0, t[1] as f32 / 255.0, t[2] as f32 / 255.0, t[3] as f32 / 255.0];
                     target.blend(y as usize * width + x as usize, full, scale(tex, opacity), false);
                 }
@@ -715,7 +741,35 @@ impl<'a> Frame<'a> {
         } else if let Some(to_uv) = quad_inverse(&corners) {
             let crisp = self.crisp;
             let (w, h) = (cw as f32, ch as f32);
+            // An upright layer reads the same column of texels at every row: which, and between which two, is worked out once.
+            let upright = to_uv[1] == 0.0 && to_uv[2] == 0.0;
+            let along = |v: f64, by: f64, at: f64, lo: f64, hi: f64, size: f32| {
+                let s = (by * (v + 0.5) + at) as f32;
+                let t = (lo as f32 + (hi - lo) as f32 * s).clamp(0.5, size - 0.5);
+                // Crisp edges read the nearest texel.
+                let t = if crisp { t.floor() } else { t - 0.5 };
+                let i = floor(t);
+                (i, t - i as f32)
+            };
+            let columns: Vec<(i64, f32)> = if upright { (0..width).map(|x| along(x as f64, to_uv[0], to_uv[4], show[0], show[2], w)).collect() } else { Vec::new() };
+            let mut line = (i64::MIN, (0i64, 0.0f32));
             quad(corners, clip, positions(self.samples), |x, y, mask| {
+                if upright {
+                    if line.0 != y {
+                        line = (y, along(y as f64, to_uv[3], to_uv[5], show[1], show[3], h));
+                    }
+                    let ((ix, fx), (iy, fy)) = (columns[x as usize], line.1);
+                    if ix + 1 < cw as i64 && iy + 1 < ch as i64 {
+                        let at = iy as usize * cw + ix as usize;
+                        let i = y as usize * width + x as usize;
+                        match texture.uniform_at(at) {
+                            Some([0, 0, 0, 0]) => {}
+                            Some(px) if px[3] == 255 && opacity == 1.0 && mask == full => target.set_opaque(i, px),
+                            _ => target.blend(i, mask, scale(texture.mix(at, fx, fy), opacity), false),
+                        }
+                        return;
+                    }
+                }
                 let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
                 let s = [(to_uv[0] * cx + to_uv[2] * cy + to_uv[4]) as f32, (to_uv[1] * cx + to_uv[3] * cy + to_uv[5]) as f32];
                 // The child's pixels at the interpolated position, clamped to its own rectangle.

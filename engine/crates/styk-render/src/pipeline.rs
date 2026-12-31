@@ -172,6 +172,8 @@ impl Renderer {
             depth_main: None,
             depth_layer: None,
             depth_faces: Vec::new(),
+            flat_faces: false,
+            painted_faces: false,
             shading_runs: std::sync::Arc::from(Vec::new()),
             shading_pipelines: Default::default(),
             // Only a software rasterizer runs every branch of a fragment shader: on a graphics card the general shader is as
@@ -272,7 +274,10 @@ pub(crate) fn generated_pipeline(device: &wgpu::Device, layout: &wgpu::PipelineL
 
 /// [`prim_pipeline`] with the vertex and fragment entry points of `shading` ([`crate::shading`]), in their `plain` form.
 pub(crate) fn shaded_pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, shader: &wgpu::ShaderModule, depth: Option<wgpu::DepthStencilState>, samples: u32, shading: Shading, plain: bool) -> wgpu::RenderPipeline {
-    let entry = shading.entry(plain);
+    entry_pipeline(device, layout, shader, depth, samples, shading.vertex_entry(), shading.entry(plain))
+}
+
+fn entry_pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayout, shader: &wgpu::ShaderModule, depth: Option<wgpu::DepthStencilState>, samples: u32, vertex: &str, entry: &str) -> wgpu::RenderPipeline {
     let premultiplied = wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING;
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some(match depth.is_some() {
@@ -283,7 +288,7 @@ pub(crate) fn shaded_pipeline(device: &wgpu::Device, layout: &wgpu::PipelineLayo
         layout: Some(layout),
         vertex: wgpu::VertexState {
             module: shader,
-            entry_point: Some(shading.vertex_entry()),
+            entry_point: Some(vertex),
             compilation_options: Default::default(),
             buffers: &[Some(wgpu::VertexBufferLayout {
                 array_stride: std::mem::size_of::<GpuPrim>() as u64,
@@ -315,21 +320,30 @@ pub(crate) const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth2
 pub(crate) struct DepthPipelines {
     pub(crate) flat: wgpu::RenderPipeline,
     pub(crate) faces: wgpu::RenderPipeline,
+    /// `faces` with the fragment shader of flat colour alone ([`Renderer::set_flat_faces`]): the vertex stage is the same, so
+    /// are the depths. Created with the first list drawn with it.
+    pub(crate) flat_faces: Option<wgpu::RenderPipeline>,
     /// The generated-effects pipeline ([`generated_pipeline`]) of a pass with faces.
     pub(crate) flat_generated: wgpu::RenderPipeline,
 }
 
 impl Renderer {
     pub(crate) fn depth_pipelines(&mut self) -> &DepthPipelines {
+        let flat_faces = self.flat_faces && !self.painted_faces;
         let (device, layout, shader, samples) = (&self.device, &self.prim_layout, &self.prim_shader, self.samples);
-        self.depth_pipelines.get_or_insert_with(|| {
-            let state = |compare| wgpu::DepthStencilState { format: DEPTH_FORMAT, depth_write_enabled: Some(true), depth_compare: Some(compare), stencil: Default::default(), bias: Default::default() };
+        let state = |compare| wgpu::DepthStencilState { format: DEPTH_FORMAT, depth_write_enabled: Some(true), depth_compare: Some(compare), stencil: Default::default(), bias: Default::default() };
+        let made = self.depth_pipelines.get_or_insert_with(|| {
             DepthPipelines {
                 flat: prim_pipeline(device, layout, shader, Some(state(wgpu::CompareFunction::Always)), samples),
                 faces: prim_pipeline(device, layout, shader, Some(state(wgpu::CompareFunction::LessEqual)), samples),
                 flat_generated: generated_pipeline(device, layout, shader, Some(state(wgpu::CompareFunction::Always)), samples),
+                flat_faces: None,
             }
-        })
+        });
+        if flat_faces && made.flat_faces.is_none() {
+            made.flat_faces = Some(entry_pipeline(device, layout, shader, Some(state(wgpu::CompareFunction::LessEqual)), samples, Shading::Full.vertex_entry(), Shading::Flat.entry(false)));
+        }
+        made
     }
 
     /// The pipelines of the simpler fragment shaders the current list's runs draw with ([`crate::shading`]), in their `plain`
@@ -358,6 +372,12 @@ impl Renderer {
     /// thumbnails) leave it to their first list.
     pub fn prepare_effects(&mut self) {
         self.effects_pipeline();
+    }
+
+    /// Makes one effect pipeline a frame will need (`effects::ahead`). Whether there was one to make.
+    pub fn create_effect(&mut self, wanted: crate::effects::ahead::Wanted) -> bool {
+        let (device, float) = (&self.device, self.float_effects);
+        self.executor.get_or_insert_with(|| crate::effects::executor::Executor::new(device, float)).create_ahead(device, wanted)
     }
 
     /// The generated-effects pipeline ([`generated_pipeline`]), created with the first list that has them.

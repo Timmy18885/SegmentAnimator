@@ -71,6 +71,9 @@
   :where(:root:not([data-input="touch"])) .stage-toggle > .ui-label { display: none; }
   :where(:root:not([data-input="touch"])) .stage-toggle { --_px: 0px; inline-size: 26px; }
   :where(:root:not([data-input="touch"])) .stage-zoom > svg { display: none; }
+  /* The performance mode says its name while it is on: what is on the canvas isn't what is exported. */
+  :where(:root:not([data-input="touch"])) :where(#performance-button)[aria-pressed="true"] { --_px: var(--space-2); inline-size: auto; color: var(--accent-text); }
+  :where(:root:not([data-input="touch"])) :where(#performance-button)[aria-pressed="true"] > .ui-label { display: inline; }
 
   /* The joints show and hide with Ctrl+P (and View › Joints), so the stage's header keeps no button for them. */
   :where(:root:not([data-input="touch"])) .stage-toggle[data-action="toggle-handles"] { display: none; }

@@ -348,6 +348,7 @@ src/media-image-worker.mjs	engine	styk-edit	js
 src/message-error-core.mjs	ui	-	stays	
 src/motion-path-controls.mjs	ui	-	stays	
 src/motion-path-falloff.mjs	engine	styk-edit	ported	the falloff weights the overlay draws. Rust: falloffWeight (the sharp shape cubed as V8 does) and the falloff plan (styk-edit/src/motion_path.rs)
+src/motion-path-layer.mjs	ui	-	stays	the picture of the trails nobody is touching, kept between paints of the overlay
 src/motion-path.mjs	ui	-	stays	trails and the pose at a trail point are sampled by styk-edit trails.rs; targets, the held trails, projection, hit testing and drawing stay, and keyTicksForTarget for editor-motion-path.mjs
 src/movieclip-drawings-view.mjs	ui	-	stays	
 src/movieclip-drawings.mjs	engine	styk-eval::movieclips	partial	Rust: the drawing a rotated head shows (geometry.rs); the JavaScript keeps validateDrawingSets and drawingSelection
@@ -413,6 +414,7 @@ src/playback-software-size.mjs	engine	styk-engine::playback	removed	deleted with
 src/playback-tween-cache.mjs	engine	styk-engine::playback	removed	deleted: only the JavaScript motion-path sampling used it (1243 bytes)
 src/playback-upload.mjs	engine	styk-engine::playback	removed	deleted with the JavaScript renderer: the engine stage and playback draw and prepare every frame
 src/playback-vector-cache.mjs	engine	styk-engine::playback	removed	deleted: only the removed playback resources used it (1337 bytes)
+src/playback-advance.mjs	ui	-	stays	which tick playback shows next: every one, or the one the clock has reached
 src/playback-window.mjs	engine	styk-engine::playback	js	scheduling, budgets
 src/playback-worker.mjs	engine	styk-engine::playback	removed	deleted: the engine prepares frames on its worker threads (styk-engine frames)
 src/playback.mjs	engine	styk-engine::playback	removed	deleted: the engine prepares playback on its worker threads and the app reads its tickets (src/engine/engine-playback.mjs)

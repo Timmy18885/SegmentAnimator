@@ -120,6 +120,8 @@ bounds, at `rasterResolution` of the view (the scale rounded up to a quarter oct
 within the raster budget and texture limit (not the effect surface's 3,968-pixel cap,
 which applies only to artwork with effects), cropped to the screen, composited
 bilinearly. An entry with effects is an effect entry (`LayerKind::Entry`) as before.
+In the performance mode an upright view draws it on its own pixels instead (`DrawingGrid::View`,
+[PERFORMANCE-MODE.md](../PERFORMANCE-MODE.md)).
 
 ### GPU (`styk-render`)
 
@@ -133,7 +135,8 @@ faces begin and end. The vertex shader maps a face corner's depth to its window 
 itself, with the editor's expression, so faces that nearly share a plane (a receiver
 over a stock, 2.8e-7 apart in a range of 4.8: about one step of the depth buffer)
 resolve where they resolve in the editor. A list without faces draws exactly as
-before: one pipeline, no depth buffer, no extra draw call.
+before: one pipeline, no depth buffer, no extra draw call. The stage's faces run the fragment
+shader of flat colour (`Renderer::set_flat_faces`) when none has a paint; exports keep the general one.
 
 ### CPU (`styk-raster`)
 

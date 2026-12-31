@@ -15,13 +15,17 @@ and the engine draws exactly those: `side` -1 takes the colour of Before, 1 of A
 (`onionFixedColor`); with a `layer` only that layer is drawn, otherwise the whole frame. The ruler's strips show the same
 list. *Relative* takes the frames one by one; *Only changes* walks each visible layer's keys, counting a held pose once,
 skipping blank ones and poses that look the same as the one before, and taking a movement frame by frame. *Go around*
-continues at the other end of the playback range. The frame on show is never a skin.
+continues at the other end of the playback range. The frame on show is never a skin, and the engine leaves out a relative whole
+frame that looks the same as it (inside a held pose), since it would only tint it.
 
 A request without `onionPlan` leaves the plan to the engine, as below: tests and tools use it, the interface doesn't.
 
 Keyframe mode samples each visible user layer's keys independently when a layer
 sheet exists. Camera, Scene and other layers cannot use up its neighbouring poses;
-blank exposures are skipped. The selected range is a distance in ticks, and Step
+blank exposures are skipped. The pose on show is never a skin: inside a held pose
+the skin before is the key before it, unless the held figure still moves (joined to
+one that does, or by a channel of its own). In output-frame mode the ticks that show
+the pose on show are left out (with parallax layers, only where the camera is the same too). The selected range is a distance in ticks, and Step
 spaces the keys within each layer. Drawing layers show the nearest drawings either
 side of the playhead, never repeating the one on screen. Native keyframes remain
 compatibility sources; their indices do not identify authored layer keys. A document

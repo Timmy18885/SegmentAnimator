@@ -570,6 +570,7 @@ Interface: stays in JS.
 | `src/localized-error.mjs` |  | stays |  |
 | `src/message-error-core.mjs` |  | stays |  |
 | `src/motion-path-controls.mjs` |  | stays |  |
+| `src/motion-path-layer.mjs` |  | stays | the picture of the trails nobody is touching, kept between paints of the overlay |
 | `src/motion-path.mjs` |  | stays | trails and the pose at a trail point are sampled by styk-edit trails.rs; targets, the held trails, projection, hit testing and drawing stay, and keyTicksForTarget for editor-motion-path.mjs |
 | `src/movieclip-drawings-view.mjs` |  | stays |  |
 | `src/movieclip-ui.mjs` |  | stays |  |
@@ -582,6 +583,7 @@ Interface: stays in JS.
 | `src/onion-range.mjs` |  | removed | deleted: src/onion-plan.mjs lists the frames the onion request carries |
 | `src/pen-input.mjs` |  | stays |  |
 | `src/pivot/read-view.mjs` |  | stays | What the interface reads of stored data without evaluating it: colours, the static flag, the shortest turn, the timeline index. |
+| `src/playback-advance.mjs` |  | stays | which tick playback shows next: every one, or the one the clock has reached |
 | `src/project-tabs-host.mjs` |  | stays |  |
 | `src/property-controls.mjs` |  | stays |  |
 | `src/property-toggle.mjs` |  | stays |  |

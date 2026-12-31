@@ -115,11 +115,23 @@ impl Texture<'_> {
         } else {
             (self.texel(ix, iy), self.texel(ix + 1, iy), self.texel(ix, iy + 1), self.texel(ix + 1, iy + 1))
         };
-        [0, 1, 2, 3].map(|k| {
-            let top = a[k] + (b[k] - a[k]) * fx;
-            let bottom = c[k] + (d[k] - c[k]) * fx;
-            top + (bottom - top) * fy
-        })
+        mixed([a, b, c, d], fx, fy)
+    }
+
+    /// The texel the four from `i` (it, the next, and the two under them, inside the texture) all are, if they are the same: what
+    /// [`Texture::mix`] returns of them, without mixing. Most of a layer is one colour over many pixels, or nothing.
+    #[inline]
+    pub fn uniform_at(&self, i: usize) -> Option<[u8; 4]> {
+        let (top, bottom) = (&self.data[i..i + 2], &self.data[i + self.width..i + self.width + 2]);
+        let first = u32::from_ne_bytes(top[0]);
+        let differs = (first ^ u32::from_ne_bytes(top[1])) | (first ^ u32::from_ne_bytes(bottom[0])) | (first ^ u32::from_ne_bytes(bottom[1]));
+        (differs == 0).then_some(top[0])
+    }
+
+    /// The four texels from `i`, `fx` and `fy` of the way to the next column and row: [`Texture::bilinear`] inside the texture.
+    #[inline]
+    pub fn mix(&self, i: usize, fx: f32, fy: f32) -> [f32; 4] {
+        mixed([self.at(i), self.at(i + 1), self.at(i + self.width), self.at(i + self.width + 1)], fx, fy)
     }
 
     /// Canvas 2D's 'high' smoothing when enlarging: separable Mitchell-Netravali
@@ -174,6 +186,16 @@ fn mitchell_weight(t: f32) -> f32 {
 pub(crate) fn floor(x: f32) -> i64 {
     let i = x as i64;
     if (i as f32) > x { i - 1 } else { i }
+}
+
+/// Texels `a b` over `c d`, `fx` of the way across and `fy` of the way down.
+#[inline]
+fn mixed([a, b, c, d]: [[f32; 4]; 4], fx: f32, fy: f32) -> [f32; 4] {
+    [0, 1, 2, 3].map(|k| {
+        let top = a[k] + (b[k] - a[k]) * fx;
+        let bottom = c[k] + (d[k] - c[k]) * fx;
+        top + (bottom - top) * fy
+    })
 }
 
 /// A one-channel coverage mask (glyph masks), sampled bilinearly.

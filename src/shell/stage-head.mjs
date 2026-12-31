@@ -29,7 +29,7 @@ import {appendLocalized, localizedMarkup, localizedAttribute, localizedText, cle
  *   end     the view cluster: labelled toggles, whose words fold to their
  *           glyphs in a stage narrower than 820px (#handles-button "Joints",
  *           #paths-button "Paths", the Grid split with #canvas-guides-button
- *           and #guides-options-button, #vfx-preview "Effects"; Build's
+ *           and #guides-options-button, #vfx-preview "Effects" and #performance-button; Build's
  *           "Handles", "Highlight", "Isolate" and the construction background),
  *           each shown in the workspaces its [data-workspaces] names, then
  *           #zoom-label and Fit. One tab stop: the arrow keys move inside it.
@@ -192,6 +192,7 @@ export function createStageHead({root, toasts = () => null, toolOptions = {}, op
     toggle('#paths-button', state.motionPaths);
     toggle('#canvas-guides-button', state.grid);
     toggle('#vfx-preview', state.vfx);
+    toggle('#performance-button', state.performance);
     toggle('[data-action="builder-static-handles"]', state.staticHandles);
     toggle('[data-action="builder-highlight"]', state.highlight);
     toggle('[data-action="toggle-isolate"]', state.isolate);

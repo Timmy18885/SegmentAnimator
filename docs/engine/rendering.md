@@ -303,7 +303,7 @@ threads, the stage's frames are drawn by the CPU rasterizer on the engine's work
   decoded pictures the stage took from the engine for its atlas, shared, not copied, but not their soft copies, which are
   the device's placeholders and have no place on the CPU; any picture the frame samples that is not held, decoded there from
   the document; the live cels' slots; the lone glyphs' masks, `Raster::bands`), then queues a
-  task per band of 64 rows. Each band is the same view moved up by its first row (`styk_raster::Bands::render`, as an
+  task per band of 64 rows (four bands when the frame has effects: each filters again the rows its effects read around it). Each band is the same view moved up by its first row (`styk_raster::Bands::render`, as an
   export's tiles are drawn), each layer cropped to the band, and writes its rows, straight RGBA, into the frame's buffer.
 - **The page shows the newest finished frame** (`src/engine/engine-stage-processor.mjs`): it copies the frame out of the
   engine's memory into an `ImageData` and puts it on a 2D canvas laid over the scene canvas (`putImageData`: shown with the
@@ -321,7 +321,7 @@ threads, the stage's frames are drawn by the CPU rasterizer on the engine's work
   `pictures_pending`, residency and the soft copies work as before and the device draws again at once when the processor is
   switched off. The camera monitor and thumbnails on a WebGL2 stage were drawn on the CPU in their workers already.
   Picking was always the CPU rasterizer's. The quality ladder's edge sampling (`set_multisampled`) does not apply: the
-  processor always draws four samples a pixel.
+  processor always draws four samples a pixel, but one in the performance mode ([PERFORMANCE-MODE.md](../PERFORMANCE-MODE.md)).
 - **The fallback is the device.** Without engine threads (a page that is not cross-origin isolated) the processor is not
   used, because its tasks would run on the interface thread; when a frame's job cannot hold a picture it samples (the
   memory is full), or the page reports an engine thread lost (a trap: a job or band it was running never ends, and a lock it

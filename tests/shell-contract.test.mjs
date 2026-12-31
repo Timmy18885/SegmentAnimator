@@ -71,7 +71,7 @@ export const SHELL_CONTRACT = Object.freeze({
       'camera-done', 'minimize', 'maximize', 'close'],
     // The stage header: the crumb, the view cluster (Build's Handles, Highlight, Isolate and construction
     // background too), zoom and Fit, and the polygon's own controls. The rail holds tools only.
-    canvas: ['scene-settings', 'toggle-handles', 'toggle-motion-paths', 'toggle-grid', 'zoom-menu', 'zoom-reset',
+    canvas: ['scene-settings', 'toggle-handles', 'toggle-motion-paths', 'toggle-grid', 'toggle-performance', 'zoom-menu', 'zoom-reset',
       'finish-polygon', 'cancel-polygon', 'builder-static-handles', 'builder-highlight', 'builder-canvas-color'],
     transport: ['first-frame', 'previous-frame', 'play', 'next-frame', 'toggle-loop',
       'toggle-range-edit', 'toggle-onion'],

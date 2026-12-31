@@ -22,4 +22,4 @@ pub mod stage;
 pub mod styles;
 
 pub use anchors::{Anchor, Evaluate, Sample, Sampler};
-pub use batch::{build, build_within, clip_tail, has_generators, Batch, Draw, EDIT_DRAWN, MAX_DRAWN};
+pub use batch::{build, build_within, clip_tail, has_generators, Batch, Draw, EDIT_DRAWN, MAX_DRAWN, QUICK_DRAWN};

@@ -8,6 +8,7 @@ use styk_render::{Renderer, ViewParams, wgpu};
 use wasm_bindgen::prelude::*;
 
 mod pictures;
+mod warming;
 pub(crate) use pictures::ViewPictures;
 
 use crate::engine::EngineHandle;
@@ -155,6 +156,12 @@ pub struct Stage {
     processor_list: (usize, usize),
     /// Edit frames are drawn on the destination pixel grid ([`Stage::set_canvas_drawing`]).
     canvas_drawing: bool,
+    /// The effect pipelines the document will need, made while nobody waits for them (`warming.rs`).
+    warming: warming::Warming,
+    /// The quick drawing of the performance mode ([`Stage::set_quick`]).
+    quick: bool,
+    /// Something with effects is moving: playback, or an effect being changed ([`Stage::set_moving`]).
+    moving: bool,
 }
 
 #[wasm_bindgen]
@@ -231,6 +238,9 @@ impl Stage {
             processor_live_base: None,
             processor_list: (0, 0),
             canvas_drawing: false,
+            warming: Default::default(),
+            quick: false,
+            moving: false,
         }
     }
 
@@ -293,6 +303,7 @@ impl Stage {
         renderer.set_keep_frames(keeps_frames(&device));
         // Generated effects' shading compiles now, with the app's start, not on the first frame that draws one.
         renderer.prepare_effects();
+        renderer.set_flat_faces(true);
         // A stage over a document that is already open (the canvas was replaced after a lost device):
         // the pictures decoded so far went to the stage before it.
         engine.engine.redecode_images();
@@ -340,6 +351,9 @@ impl Stage {
             processor_live_base: None,
             processor_list: (0, 0),
             canvas_drawing: false,
+            warming: Default::default(),
+            quick: false,
+            moving: false,
         })
     }
 
@@ -446,6 +460,32 @@ impl Stage {
         }
     }
 
+    /// The performance mode: every shape in or out of a pixel, one sample each, and fewer particles in a frame being edited
+    /// (docs/PERFORMANCE-MODE.md). Colours, sizes and effects stay; exports never draw so.
+    pub fn set_quick(&mut self, on: bool) {
+        if self.quick == on {
+            return;
+        }
+        self.quick = on;
+        let (edges, grid) = (self.edges(), self.grid());
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.renderer.set_edges(edges);
+            gpu.renderer.set_drawing_grid(grid);
+        }
+    }
+
+    /// In the performance mode, whether frames follow one another (playback, an effect's value being dragged): what holds effects is
+    /// then drawn at half the density, and whole again once it rests. Nothing outside that mode.
+    pub fn set_moving(&mut self, moving: bool) {
+        if self.moving != moving {
+            self.moving = moving;
+            let grid = self.grid();
+            if let Some(gpu) = self.gpu.as_mut() {
+                gpu.renderer.set_drawing_grid(grid);
+            }
+        }
+    }
+
     /// Whether runs of primitives draw with the simpler fragment shaders that hold their kinds (`Renderer::set_shading_runs`:
     /// on where the device is a software rasterizer, which then draws a frame several times faster). The pixels are the
     /// same either way; the developer tools switch it to compare (`stage.shadingRuns`).
@@ -469,8 +509,9 @@ impl Stage {
     /// Prepared playback explicitly restores the portable world-grid policy.
     pub fn set_canvas_drawing(&mut self, direct: bool) {
         self.canvas_drawing = direct;
+        let grid = self.grid();
         if let Some(gpu) = self.gpu.as_mut() {
-            gpu.renderer.set_drawing_grid(if direct { styk_render::DrawingGrid::Destination } else { styk_render::DrawingGrid::World });
+            gpu.renderer.set_drawing_grid(grid);
         }
     }
 
@@ -749,7 +790,7 @@ impl Stage {
             .collect();
         // Generated effects evaluate earlier anchors for at most 6 ms a frame, as the editor does
         // (`INTERACTIVE_SAMPLING_MS`); the rest refine over the next frames (`refining`).
-        let options = EditOptions { hidden, translations: &translations, background: (background >= 0.0).then_some(background as u32), onions: &onion_list, bypass_effects: !self.effects, camera, prepare_camera: false, clock: Some(crate::clock), anchor_budget_ms: 6.0, live: (!self.live.is_empty()).then_some(&self.live) };
+        let options = EditOptions { hidden, translations: &translations, background: (background >= 0.0).then_some(background as u32), onions: &onion_list, bypass_effects: !self.effects, camera, prepare_camera: false, clock: Some(crate::clock), anchor_budget_ms: 6.0, live: (!self.live.is_empty()).then_some(&self.live), quick: self.quick };
         let Some(list) = self.edit.draw_list(&generation, &options).map_err(js_error)? else {
             if let Some(tick) = self.edit.camera_pending()
                 && !generation.prepared.doc.keyframes.is_empty()
@@ -1051,10 +1092,10 @@ impl Stage {
         };
         // Without a graphics card the frame is drawn on the engine's workers, from the same list and view: the page shows it
         // when it is done (`processor_frame`), the picture on show staying meanwhile.
+        let (edges, grid) = (self.edges(), self.grid());
         if let Some(processor) = self.processor.as_mut() {
-            let grid = if self.canvas_drawing { styk_render::DrawingGrid::Destination } else { styk_render::DrawingGrid::World };
             self.processor_list = (list.prims.len(), list.groups.len());
-            processor.request(styk_engine::stage_raster::Request { generation: generation.clone(), list: list.clone(), view, orientation, size: self.size, grid });
+            processor.request(styk_engine::stage_raster::Request { generation: generation.clone(), list: list.clone(), view, orientation, size: self.size, grid, edges });
             self.pictures = self.pictures_after(list);
             self.note_reduced(list);
             self.soft_frames += u64::from(self.loading.placeholders() > 0);
@@ -1112,6 +1153,20 @@ impl Stage {
         self.soft_frames += u64::from(self.loading.placeholders() > 0);
         self.pictures_shown(pages);
         Ok(true)
+    }
+
+    /// How shapes meet the pixels ([`Stage::set_quick`]).
+    fn edges(&self) -> styk_render::Edges {
+        if self.quick { styk_render::Edges::Crisp } else { styk_render::Edges::Smooth }
+    }
+
+    /// The pixel grid filtered figures and 3D ones are drawn on ([`Stage::set_quick`], [`Stage::set_canvas_drawing`]).
+    fn grid(&self) -> styk_render::DrawingGrid {
+        match (self.quick, self.canvas_drawing) {
+            (true, _) => styk_render::DrawingGrid::View(u8::from(self.moving)),
+            (false, true) => styk_render::DrawingGrid::Destination,
+            (false, false) => styk_render::DrawingGrid::World,
+        }
     }
 
     /// The frame on show is `list`: its reduced effect clips become the stage's, counted when they change.

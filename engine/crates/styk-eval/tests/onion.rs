@@ -22,7 +22,7 @@ fn a_tinted_ghost_keeps_custom_paints_and_drops_secondary_colours() {
     let prepared = styk_eval::prepare(doc);
     let scene = build(&prepared.doc, &prepared.evaluate(0.0));
     let ghost_scene = build(&prepared.doc, &prepared.evaluate(8.0));
-    let overrides = Overrides { hidden: &[], translations: &[], background: None, bypass_effects: false, generators: None, live: None };
+    let overrides = Overrides { hidden: &[], translations: &[], background: None, bypass_effects: false, generators: None, live: None, plain_ghosts: false };
     let plain = encode_composed(&prepared.doc, &assets, &scene, &overrides, &[], None);
     let ghost = Ghost { scene: &ghost_scene, opacity: 0.14, tint: Some(TINT), hidden: &[] };
     // One figure: the ghost under the current pose.
@@ -53,11 +53,30 @@ fn a_tinted_ghost_draws_solid_paints_in_its_tint() {
         let prepared = styk_eval::prepare(doc);
         let scene = build(&prepared.doc, &prepared.evaluate(0.0));
         let ghost_scene = build(&prepared.doc, &prepared.evaluate(8.0));
-        let overrides = Overrides { hidden: &[], translations: &[], background: None, bypass_effects: false, generators: None, live: None };
+        let overrides = Overrides { hidden: &[], translations: &[], background: None, bypass_effects: false, generators: None, live: None, plain_ghosts: false };
         let ghost = Ghost { scene: &ghost_scene, opacity: 0.14, tint: Some(TINT), hidden: &[] };
         let list = encode_composed(&prepared.doc, &assets, &scene, &overrides, &[ghost], Some(&[Layer::Ghost(0, 0), Layer::Current(0)]));
         let tint = u32::from_le_bytes([TINT[0], TINT[1], TINT[2], 255]);
         list.prims.iter().filter(|p| p.paint == NO_PAINT && p.color == tint).count()
     };
     assert_eq!(tinted(&solid), tinted(&text), "the solid-painted segment is drawn in the tint, as without its paint");
+}
+
+/// The performance mode's skins hold no effects (`Overrides::plain_ghosts`); the current pose keeps its own.
+#[test]
+fn plain_ghosts_leave_out_the_skins_effects_only() {
+    let doc = styk_eval::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/vfx/pose-native.json")).expect("fixture");
+    let assets = Assets::build(&doc);
+    let prepared = styk_eval::prepare(doc);
+    let scene = build(&prepared.doc, &prepared.evaluate(6.0));
+    let filtered = |ghost: bool, plain_ghosts: bool| {
+        let ghosts = [Ghost { scene: &scene, opacity: 0.4, tint: Some(TINT), hidden: &[] }];
+        let order: Vec<Layer> = (0..scene.objects.len() as u32).filter(|_| ghost).map(|i| Layer::Ghost(0, i)).chain((0..scene.objects.len() as u32).map(Layer::Current)).collect();
+        let list = encode_composed(&prepared.doc, &assets, &scene, &Overrides { plain_ghosts, ..Default::default() }, if ghost { &ghosts } else { &[] }, Some(&order));
+        list.layers.iter().filter(|layer| layer.effects.is_some()).count()
+    };
+    let current = filtered(false, false);
+    assert!(current > 0, "the pose has effects");
+    assert!(filtered(true, false) > current, "so do its skins");
+    assert_eq!(filtered(true, true), current, "but not in the performance mode");
 }

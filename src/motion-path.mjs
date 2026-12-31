@@ -62,7 +62,8 @@ export function motionPathTargets(editor, {camera = false, all = false, joints =
 /**
  * The trails the engine samples for the overlay: each target's points by tick, a few more at every read until the trail is
  * `complete`. A trail is sent only when it has changed since the last read; pointer input reads what the last read left
- * (`peek`) and never asks the engine. A trail is `{key, ticks, points: Map(tick -> {tick, x, y, rx, ry, key, missing}), version, complete}`:
+ * (`peek`) and never asks the engine. A trail is `{key, ticks, points: Map(tick -> {tick, x, y, rx, ry, key, missing}), version, complete, playhead}`:
+ * `playhead` is the point at the playhead when `ticks` strides over it (null otherwise), and
  * `rx, ry` are where the body the point belongs to is, unless the point is that body's origin.
  */
 export class MotionTrails {
@@ -86,6 +87,8 @@ export class MotionTrails {
       let trail = this.held.get(wire.key);
       if (wire.ticks) trail = {key: wire.key, ticks: wire.ticks, points: pointsOf(wire.points), version: wire.version, complete: wire.complete};
       else trail.complete = wire.complete;
+      const [playhead] = wire.playhead ? pointsOf(wire.playhead).values() : [];
+      if (!samePoint(trail.playhead, playhead)) trail.playhead = playhead ?? null;
       next.set(wire.key, trail);
     }
     this.held = next;
@@ -109,6 +112,13 @@ function pointsOf(flat) {
   return points;
 }
 
+const samePoint = (a, b) => a === b || Boolean(a && b) && a.tick === b.tick && a.x === b.x && a.y === b.y && a.rx === b.rx && a.ry === b.ry && a.missing === b.missing;
+
+/** The point of a trail at `tick`, the playhead's own included; undefined where it has none. */
+export function motionPathPoint(entry, tick) {
+  return entry.playhead?.tick === tick ? entry.playhead : entry.points.get(tick);
+}
+
 /** Callers' projections (view × camera) are affine, so three probes recover the
  * matrix and each sample then costs two multiply-adds instead of a call. */
 export function affineProjection(project) {
@@ -120,7 +130,7 @@ export function affineProjection(project) {
 /** The playhead sample whose body reference anchors a relative trail. */
 function relativeAnchor(entry, relative, tick) {
   if (!relative) return null;
-  const anchor = entry.points.get(tick);
+  const anchor = motionPathPoint(entry, tick);
   return anchor && !anchor.missing && anchor.rx !== undefined ? anchor : null;
 }
 
@@ -133,16 +143,20 @@ function relativeAnchor(entry, relative, tick) {
 export function projectMotionPath(entry, project, {relative = false, tick} = {}) {
   const m = affineProjection(project), anchor = relativeAnchor(entry, relative, tick);
   const ax = anchor?.rx, ay = anchor?.ry, cached = entry.screen;
-  if (cached && cached.version === entry.version && cached.ticks === entry.ticks && cached.points === entry.points &&
+  if (cached && cached.version === entry.version && cached.ticks === entry.ticks && cached.points === entry.points && cached.playhead === entry.playhead &&
       cached.ax === ax && cached.ay === ay && cached.m.every((v, i) => v === m[i])) return cached;
-  const samples = [], breaks = [];
-  let gap = false;
-  for (const t of entry.ticks) {
-    const sample = entry.points.get(t);
-    if (!sample) continue;
-    if (sample.missing) { gap = samples.length > 0; continue; }
+  const samples = [], breaks = [], {playhead} = entry;
+  let gap = false, ahead = playhead;
+  const add = sample => {
+    if (!sample) return;
+    if (sample.missing) { gap = samples.length > 0; return; }
     samples.push(sample); breaks.push(gap); gap = false;
+  };
+  for (const t of entry.ticks) {
+    if (ahead && ahead.tick < t) { add(ahead); ahead = null; }
+    add(entry.points.get(t));
   }
+  add(ahead);
   const n = samples.length, xs = new Float64Array(n), ys = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     const p = samples[i];
@@ -150,7 +164,7 @@ export function projectMotionPath(entry, project, {relative = false, tick} = {})
     if (anchor && p.rx !== undefined) { x += ax - p.rx; y += ay - p.ry; }
     xs[i] = m[0] * x + m[2] * y + m[4]; ys[i] = m[1] * x + m[3] * y + m[5];
   }
-  return entry.screen = {version: entry.version, ticks: entry.ticks, points: entry.points, m, ax, ay, samples, breaks, xs, ys, speed: null};
+  return entry.screen = {version: entry.version, ticks: entry.ticks, points: entry.points, playhead, m, ax, ay, samples, breaks, xs, ys, speed: null};
 }
 
 export function pickMotionPathPoint(entry, point, {project, radius = 9, excludeTick, tick, relative = false} = {}) {
@@ -261,10 +275,44 @@ function drawInfluence(context, screen, markers, influence, color, alpha) {
   }
 }
 
+/** Points of a line nearer than this (CSS pixels) to the one before draw nothing of their own: a held pose is one point, not hundreds. */
+const NEAR = 0.35;
+
+/** The ring of a point (`rank` 2 the playhead's, 3 and up the hovered or dragged one, filled). */
+function drawRing(context, x, y, color, alpha, active) {
+  context.beginPath(); context.arc(x, y, active ? 11 : 9, 0, Math.PI * 2);
+  context.globalAlpha = (active ? 0.22 : 0.15) * alpha; context.fillStyle = color; context.fill();
+  context.beginPath(); context.arc(x, y, active ? 6 : 5, 0, Math.PI * 2);
+  context.globalAlpha = alpha; context.fillStyle = active ? color : '#ffffff'; context.fill();
+  context.strokeStyle = active ? '#ffffff' : color; context.lineWidth = 2; context.stroke();
+}
+
+function drawBadge(context, b, color, alpha) {
+  context.globalAlpha = (b.rank >= 2 ? 1 : 0.82) * alpha;
+  context.beginPath(); context.roundRect(b.x, b.y, b.width, b.height, 5);
+  context.fillStyle = b.rank >= 3 ? color : '#263445'; context.fill();
+  context.fillStyle = '#ffffff'; context.fillText(b.text, b.x + b.width / 2, b.y + b.height / 2);
+}
+function badgeText(context) {
+  context.font = '600 10px Inter, system-ui, sans-serif';
+  context.textAlign = 'center'; context.textBaseline = 'middle';
+}
+
+/** The ring at the playhead's `point` of a trail and its frame number (`badge`), apart from the trail (`drawMotionPath` with `current: false`). */
+export function drawMotionPathMark(context, project, point, {color = '#0d99ff', badge = '', bounds, faint = false} = {}) {
+  const m = affineProjection(project), x = m[0] * point.x + m[2] * point.y + m[4], y = m[1] * point.x + m[3] * point.y + m[5];
+  if (bounds && (x < -24 || y < -24 || x > bounds.width + 24 || y > bounds.height + 24)) return;
+  context.save();
+  drawRing(context, x, y, color, faint ? 0.25 : 1, false);
+  if (badge) { badgeText(context); drawBadge(context, {x: x + 9, y: y - 23, width: badge.length * 6.2 + 12, height: 18, text: badge, rank: 2}, color, faint ? 0.25 : 1); }
+  context.restore();
+}
+
 /** Neutral contrast halo, quieter past, crisp keys, optional speed colours,
- * an optional falloff preview and collision-free labels. */
+ * an optional falloff preview and collision-free labels. `current: false` leaves
+ * out the mark of the playhead (`drawMotionPathMark` draws it). */
 export function drawMotionPath(context, entry, project, options = {}) {
-  const {tick, color = '#0d99ff', faint = false, speed = false, strong = false, influence = null} = options;
+  const {tick, color = '#0d99ff', faint = false, speed = false, strong = false, influence = null, current = true} = options;
   const {screen, markers, badges} = layoutMotionPath(entry, project, options);
   const {samples, breaks, xs, ys} = screen, n = samples.length;
   if (!n) return;
@@ -275,11 +323,14 @@ export function drawMotionPath(context, entry, project, options = {}) {
   // One canvas path per style; segment i joins sample i-1 to sample i.
   const stroke = (lineWidth, style, opacity, accept) => {
     context.beginPath();
-    let pen = false;
+    let pen = false, px = 0, py = 0;
     for (let i = 1; i < n; i++) {
       if (!breaks[i] && accept(i)) {
-        if (!pen) context.moveTo(xs[i - 1], ys[i - 1]);
-        context.lineTo(xs[i], ys[i]); pen = true;
+        if (!pen) context.moveTo(px = xs[i - 1], py = ys[i - 1]);
+        const goesOn = pen && i + 1 < n && !breaks[i + 1] && accept(i + 1);
+        pen = true;
+        if (goesOn && Math.abs(xs[i] - px) < NEAR && Math.abs(ys[i] - py) < NEAR) continue;
+        context.lineTo(px = xs[i], py = ys[i]);
       } else pen = false;
     }
     context.lineWidth = lineWidth; context.strokeStyle = style; context.globalAlpha = opacity * alpha; context.stroke();
@@ -311,21 +362,10 @@ export function drawMotionPath(context, entry, project, options = {}) {
   // The current frame is a ring; a hovered or dragged point fills with colour.
   for (let i = markers.length - 1; i >= 0; i--) {
     const p = markers[i], active = p.rank >= 3;
-    if (p.rank < 2) continue;
-    context.beginPath(); context.arc(p.x, p.y, active ? 11 : 9, 0, Math.PI * 2);
-    context.globalAlpha = (active ? 0.22 : 0.15) * alpha; context.fillStyle = color; context.fill();
-    context.beginPath(); context.arc(p.x, p.y, active ? 6 : 5, 0, Math.PI * 2);
-    context.globalAlpha = alpha; context.fillStyle = active ? color : '#ffffff'; context.fill();
-    context.strokeStyle = active ? '#ffffff' : color; context.lineWidth = 2; context.stroke();
+    if (p.rank >= 3 || p.rank === 2 && current) drawRing(context, p.x, p.y, color, alpha, active);
   }
-  context.font = '600 10px Inter, system-ui, sans-serif';
-  context.textAlign = 'center'; context.textBaseline = 'middle';
-  for (const b of badges) {
-    context.globalAlpha = (b.rank >= 2 ? 1 : 0.82) * alpha;
-    context.beginPath(); context.roundRect(b.x, b.y, b.width, b.height, 5);
-    context.fillStyle = b.rank >= 3 ? color : '#263445'; context.fill();
-    context.fillStyle = '#ffffff'; context.fillText(b.text, b.x + b.width / 2, b.y + b.height / 2);
-  }
+  badgeText(context);
+  for (const b of badges) if (current || b.rank !== 2) drawBadge(context, b, color, alpha);
   context.restore();
 }
 

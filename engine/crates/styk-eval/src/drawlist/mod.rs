@@ -898,6 +898,8 @@ pub struct Overrides<'a> {
     pub generators: Option<&'a crate::vfx::generated::Batch>,
     /// Drawing cels the interface holds live: drawn in place of their published tiles.
     pub live: Option<LiveView<'a>>,
+    /// Onion skins draw without their effects (the editor's performance mode).
+    pub plain_ghosts: bool,
 }
 
 impl Out {
@@ -1986,7 +1988,7 @@ fn assemble_composed(doc: &Document, assets: &Assets, scene: &Scene, overrides: 
     let bypass = overrides.bypass_effects;
     let current = encode_scene_span(assets, overrides.live, scene, overrides.hidden, overrides.translations, None, bypass, true, memory.as_deref_mut(), span, text);
     let camera_stack = if bypass { None } else { scene.vfx.as_ref().map(|v| &v.scene).filter(|s| !s.is_empty()) };
-    let ghost_scenes = encode_ghosts(assets, overrides.live, ghosts, bypass, memory);
+    let ghost_scenes = encode_ghosts(assets, overrides.live, ghosts, bypass || overrides.plain_ghosts, memory);
     // Generated effects: each draw encoded once, placed in the frame and in the camera image.
     let batch = overrides.generators.filter(|_| !bypass);
     // The exportSVG predicate runs on visible source drawables, not on emitted

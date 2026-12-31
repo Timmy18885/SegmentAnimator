@@ -8,6 +8,8 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Added
 
+- Performance mode, a button over the canvas: figures are drawn with hard edges so everything responds faster. Colors, sizes and exports stay the same.
+- Settings > Animation has Playback frames: show every frame, or skip some to keep the speed. Automatic skips only in performance mode.
 - A small picture of each layer beside its name on the timeline.
 - One button on the timeline opens two sliders: layer height and frame width.
 - Onion skin can keep fixed frames, together with the ones around the playhead: click one on the ruler. They have their own colour.
@@ -22,7 +24,6 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Window menu, and an Open recent submenu.
 - Music layers, from the timeline's + menu.
 - My library now shows Pivot figures (.stk) and animations (.piv) copied into its folder; an animation opens in a new tab.
-
 - MyPaint's brushes in Draw: 196 of them in groups, with pictures. A window shows every setting of a brush, with curves for pen pressure, speed, tilt and more.
 - Open and save MyPaint brush files (.myb).
 - Lasso fill (Shift+G): draw round a shape and it fills when you let go.
@@ -44,11 +45,18 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Tutorials are listed in the Help menu.
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
-
 - Brushes you saved are converted to MyPaint's engine. Paper grain and picture tips are left out. Drawings don't change.
+
+### Performance
+
+- Playback no longer stops where an effect starts.
+- Large 3D models, scaled up or zoomed in on, draw about twice as fast without a graphics card and are lighter with one.
+- Changing an effect responds sooner, most of all in performance mode.
+- Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
 
 ### Fixed
 
+- Onion skin no longer repeats the pose already on screen when you stand in the middle of a held pose.
 - Fixed marks left on the canvas after painting with a very large brush.
 - Fixed red camera outlines piling up when zooming during playback.
 - Fixed some older Pivot figures (.stk) failing to import with “Unsupported STK layout”.

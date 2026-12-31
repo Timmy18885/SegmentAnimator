@@ -191,6 +191,9 @@ pub struct Renderer {
     pub(crate) depth_layer: Option<(wgpu::Texture, [u32; 2])>,
     /// Ranges of the current list's prims that are depth-tested faces; empty when it has none.
     pub(crate) depth_faces: Vec<(u32, u32)>,
+    /// Faces draw with the shader of flat colour ([`Renderer::set_flat_faces`]), unless one of the list's has a paint.
+    pub(crate) flat_faces: bool,
+    pub(crate) painted_faces: bool,
     /// Of the current list: the runs of prims and the fragment shader each draws with ([`shading`]), and the pipelines of the
     /// simpler shaders (`shading::Shading::SIMPLER`), each created with the first frame that draws with it. Off ([`Renderer::set_shading_runs`]:
     /// the default but on a software rasterizer), every prim draws with the general one.
@@ -367,6 +370,7 @@ impl Renderer {
         // Where the depth-tested faces and the generated effects are: passes switch pipelines
         // there. (A reset without faces draws nothing, with or without a depth buffer.)
         self.depth_faces.clear();
+        self.painted_faces = false;
         self.generated_ranges.clear();
         let extend = |ranges: &mut Vec<(u32, u32)>, i: u32| match ranges.last_mut() {
             Some(last) if last.1 == i => last.1 = i + 1,
@@ -374,7 +378,10 @@ impl Renderer {
         };
         for (i, p) in list.prims.iter().enumerate() {
             match p.kind & 255 {
-                styk_draw::K_TRI if p.kind & styk_draw::F_DEPTH != 0 => extend(&mut self.depth_faces, i as u32),
+                styk_draw::K_TRI if p.kind & styk_draw::F_DEPTH != 0 => {
+                    self.painted_faces |= p.paint != styk_draw::NO_PAINT;
+                    extend(&mut self.depth_faces, i as u32)
+                }
                 styk_draw::K_PARTICLE | styk_draw::K_BEAM => extend(&mut self.generated_ranges, i as u32),
                 _ => {}
             }
@@ -395,6 +402,13 @@ impl Renderer {
         let root = list.passes.iter().find(|p| p.depth == 0).map_or((0, 0), |p| (p.start, p.end));
         let background = root.0..root.0 + list.background_prims.min(root.1.saturating_sub(root.0));
         self.shading_runs = shading::runs(&list.prims, background).into();
+    }
+
+    /// Whether the faces of 3D figures draw with the fragment shader that only holds flat colour, instead of the general one: a mesh
+    /// that covers the view runs it for every pixel of every face it lays down. For the stage, on any device; exports keep the
+    /// general shader they were compared with.
+    pub fn set_flat_faces(&mut self, on: bool) {
+        self.flat_faces = on;
     }
 
     /// Whether runs of prims draw with the simpler fragment shaders that hold their kinds or every prim with the general one.

@@ -58,7 +58,7 @@ fn a_frame_drawn_on_the_workers_is_the_frame_drawn_whole() {
             let view = view(&generation.prepared.doc, snapshot.frame.camera.as_ref(), size);
             let mut stage = StageRaster::new(engine);
             // No picture is handed over: the frame's job decodes what it samples from the document.
-            stage.request(Request { generation: generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World });
+            stage.request(Request { generation: generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth });
             settle(&mut stage);
             let shot = stage.ready().expect("drawn").clone();
             assert_eq!((shot.serial, shot.width, shot.height), (1, size[0], size[1]));
@@ -83,7 +83,7 @@ fn a_newer_request_replaces_the_one_waiting_and_the_buffers_stay_bounded() {
         let snapshot = engine.prepared_frame_now_at(0.0).expect("a frame");
         let size = [640, 360];
         let view = view(&snapshot.generation.prepared.doc, snapshot.frame.camera.as_ref(), size);
-        let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World };
+        let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth };
         let mut stage = StageRaster::new(engine);
         let frame = (size[0] * size[1] * 4) as usize;
         for _ in 0..6 {
@@ -119,7 +119,7 @@ fn a_frame_shown_carries_the_number_of_its_own_request() {
         let snapshot = engine.prepared_frame_now_at(0.0).expect("a frame");
         let size = [320, 180];
         let view = view(&snapshot.generation.prepared.doc, snapshot.frame.camera.as_ref(), size);
-        let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World };
+        let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth };
         let mut stage = StageRaster::new(engine);
         // The first is drawn, the second waits for it; the first ends before the third is asked for, without anybody looking.
         stage.request(request());
@@ -177,7 +177,7 @@ fn the_live_cels_slots_are_drawn_from_what_the_stage_hands_over() {
         let view = ViewParams { matrix: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], artboard: [0.0, 0.0, 128.0, 64.0], clip_to_artboard: false, clear: [0.0; 4], zoom: 1.0, pan: [0.0; 2], stretch: 1.0, camera_view: false, camera_limit: 2048.0 };
         let mut stage = StageRaster::new(engine);
         stage.add_live(base, &[run]);
-        stage.request(Request { generation: generation.clone(), list: list.clone(), view, orientation: None, size, grid: DrawingGrid::World });
+        stage.request(Request { generation: generation.clone(), list: list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth });
         settle(&mut stage);
         let shot = stage.ready().unwrap().clone();
         let at = |x: usize, y: usize| shot.pixels()[(y * 128 + x) * 4..][..4].to_vec();
@@ -187,7 +187,7 @@ fn the_live_cels_slots_are_drawn_from_what_the_stage_hands_over() {
         // The live pages moved: their tiles are let go of, and the slots draw nothing until they are written again.
         stage.shown(shot.serial);
         stage.drop_live_from(base);
-        stage.request(Request { generation, list, view, orientation: None, size, grid: DrawingGrid::World });
+        stage.request(Request { generation, list, view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth });
         settle(&mut stage);
         let shot = stage.ready().unwrap();
         assert_eq!(shot.pixels()[(30 * 128 + 30) * 4..][..4].to_vec(), [255, 255, 255, 255]);
@@ -212,7 +212,7 @@ fn a_soft_copy_never_takes_the_place_of_its_picture() {
             stage.add_image(assets, Arc::new(styk_eval::assets::decode_image(doc, assets, index).expect("a picture")));
             stage.add_image(assets, Arc::new(styk_eval::assets::soften_image(doc, assets, index).expect("its soft copy")));
         }
-        stage.request(Request { generation: generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World });
+        stage.request(Request { generation: generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth });
         settle(&mut stage);
         let shot = stage.ready().expect("drawn");
         let whole = Raster::new(Edges::Smooth).render(&snapshot.frame.list, &styk_raster::decode_all(doc, assets), &view, size).straight();
@@ -230,7 +230,7 @@ fn a_frame_whose_worker_was_lost_is_not_waited_for() {
     let snapshot = engine.prepared_frame_now_at(0.0).expect("a frame");
     let size = [160, 90];
     let view = view(&snapshot.generation.prepared.doc, snapshot.frame.camera.as_ref(), size);
-    let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World };
+    let request = || Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size, grid: DrawingGrid::World, edges: Edges::Smooth };
     let mut stage = StageRaster::new(&engine);
     stage.request(request());
     stage.request(request());

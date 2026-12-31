@@ -60,6 +60,8 @@ pub const TABLE_TICKS: f64 = 600.0;
 pub const MAX_DRAWN: f64 = 200_000.0;
 /// What an edit frame drawn on the interface thread draws at most ([`build_within`]).
 pub const EDIT_DRAWN: f64 = 8_000.0;
+/// The same in the editor's performance mode.
+pub const QUICK_DRAWN: f64 = 2_000.0;
 /// Movieclips nest generated effects at most this deep.
 pub const MAX_NESTING: u32 = 4;
 

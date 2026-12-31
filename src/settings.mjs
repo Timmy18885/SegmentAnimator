@@ -12,6 +12,7 @@ import { HotkeySettings } from './hotkey-settings.mjs';
 import { applyUIScale, currentUIScaleBase, normalizeUIScale, rebasedUIScale, UI_SCALE } from './ui-scale.mjs';
 import { applyEditorTheme, normalizeTheme } from './theme.mjs';
 import {normalizePlaybackQuality, playbackQualityOptions} from './preview-quality.mjs';
+import {normalizePlaybackFrames, PLAYBACK_FRAMES} from './playback-advance.mjs';
 import { normalizeSectionMemory } from './inspector-kit.mjs';
 import {normalizeExportPreferences} from './export-request.mjs';
 
@@ -101,6 +102,9 @@ export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   loopPlayback: true,
   fitViewOnPlayback: true,
   playbackQuality: 'normal',
+  // Whether playback shows every frame or leaves some out to keep its speed (playback-advance.mjs), and the performance mode.
+  playbackFrames: 'auto',
+  performanceMode: false,
   autosaveSeconds: 2.5,
   // The inspector's titled sections a person left open, per kind of selection: {figure: {colours: true}}.
   inspectorSections: Object.freeze({}),
@@ -141,6 +145,7 @@ export function normalizeEditorSettings(value = {}) {
   result.fingerDraw = normalizeFingerDraw(value?.fingerDraw ?? (value?.fingerDrawing === true ? 'always' : undefined));
   result.hotkeys = normalizeHotkeys(value?.hotkeys);
   result.playbackQuality = normalizePlaybackQuality(value?.playbackQuality);
+  result.playbackFrames = normalizePlaybackFrames(value?.playbackFrames);
   if (['scroll', 'ctrl-scroll'].includes(value?.canvasZoomGesture))
     result.canvasZoomGesture = value.canvasZoomGesture;
   if (['auto', 'on', 'off'].includes(value?.smoothZoom)) result.smoothZoom = value.smoothZoom;
@@ -179,6 +184,7 @@ export function normalizeEditorSettings(value = {}) {
     "onionShowOnTop",
     "autoKey",
     "loopPlayback",
+    "performanceMode",
     "fitViewOnPlayback",
   ])
     if (typeof value?.[key] === "boolean") result[key] = value[key];
@@ -640,6 +646,8 @@ export class EditorSettings {
       return this.group(say("settings.keyframes"), this.checkbox(say("settings.autoKey"), 'autoKey', say("settings.autoKeyNote")) + this.checkbox(say("settings.replaceOnDrop"), 'replaceKeyframesOnDrop', say("settings.replaceOnDropNote")))
         + this.group(say("settings.playback"),
           this.select(say("settings.playbackQuality"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: option.labelKey}})), say("settings.playbackQualityNote"))
+          + this.select(say("settings.playbackFrames"), 'playbackFrames', PLAYBACK_FRAMES.map(id => messageTuple([id, say(`settings.playbackFrames.${id}`)], {1: {key: `settings.playbackFrames.${id}`}})), say("settings.playbackFramesNote"))
+          + this.checkbox(say("settings.performanceMode"), 'performanceMode', say("settings.performanceModeNote"))
           + this.checkbox(say("settings.loop"), 'loopPlayback')
           + this.checkbox(say("settings.fitView"), 'fitViewOnPlayback', say("settings.fitViewNote")))
         + this.group(say("settings.recovery"), this.select(say("settings.autosaveInterval"), 'autosaveSeconds', autosave, say("settings.autosaveNote")));

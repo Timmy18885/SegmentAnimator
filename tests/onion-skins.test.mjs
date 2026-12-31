@@ -62,15 +62,15 @@ test('layer key insertion, retiming, removal, blanks and history change the skin
     assert.deepEqual(roots(plan(editor)), [100, 250]);
     editor.sheetMoveFrames(['layer-1'], 15, 15, 3);
     editor.seek(16);
-    assert.deepEqual(roots(plan(editor)), [200, 250]);
+    assert.deepEqual(roots(plan(editor)), [100, 250], 'the held pose is the one on show: before it is the pose before');
     editor.sheetClearKeys(['layer-1'], 18);
-    assert.deepEqual(roots(plan(editor)), [200, 300]);
+    assert.deepEqual(roots(plan(editor)), [100, 300]);
     editor.undo();
-    assert.deepEqual(roots(plan(editor)), [200, 250]);
+    assert.deepEqual(roots(plan(editor)), [100, 250]);
     editor.redo();
-    assert.deepEqual(roots(plan(editor)), [200, 300]);
+    assert.deepEqual(roots(plan(editor)), [100, 300]);
     editor.sheetInsertKey(['layer-1'], 18, {blank: true});
-    assert.deepEqual(roots(plan(editor)), [200, 300], 'a blank cell is not a pose to show');
+    assert.deepEqual(roots(plan(editor)), [100, 300], 'a blank cell is not a pose to show');
   } finally { owner.release(); }
 });
 
@@ -105,30 +105,67 @@ test('camera and blank layer keys do not replace the neighbouring figure poses, 
   } finally { owner.release(); }
 });
 
-test('a held cell edit changes the skin it precedes, and so does the history', {skip: !engineBuilt}, async () => {
+test('the pose on show is never one of the skins: inside a hold, the skin before is the pose before it', {skip: !engineBuilt}, async () => {
   const {editor, owner} = await open();
   try {
+    for (const tick of [10, 11, 15, 19]) {
+      editor.seek(tick);
+      assert.deepEqual(roots(plan(editor)), [100, 300], `tick ${tick} of the hold at 200`);
+      assert.deepEqual(roots(plan(editor, {onionBefore: 2})), [100, 300], 'nothing is made up to fill the count');
+      assert.deepEqual(roots(plan(editor, {onionRangeBefore: 9, onionRangeAfter: 0})), tick < 20 && tick - 0 <= 9 ? [100] : [], 'a range is still a distance in ticks');
+    }
+    editor.seek(25);
+    assert.deepEqual(roots(plan(editor)), [200], 'the last pose holds to the end of the layer');
+    editor.sheetSetEasing(['layer-1'], 10, 20, {interpolation: 'linear'});
+    editor.seek(15);
+    assert.deepEqual(roots(plan(editor)), [200, 300], 'a pose the figure is leaving is a neighbour');
+    editor.seek(5);
+    assert.deepEqual(roots(plan(editor, {onionMode: 'frames'})), [], 'every tick of a hold is the pose on show');
+    assert.deepEqual(roots(plan(editor, {onionMode: 'frames', onionAfter: 5})), [200], 'and a tick past it is not');
+  } finally { owner.release(); }
+});
+
+test('a held pose that still moves, with the figure it is joined to, keeps its skin', {skip: !engineBuilt}, async () => {
+  const report = fixture({objects: 2});
+  for (const frame of report.keyframes) frame.objects[1].join = {target_object_slot: 0, target_handle_id: 1};
+  const {editor, owner} = await open(report, editor => {
+    const layer = editor.createLayer('Carried');
+    editor.select(2); editor.assignSelectionToLayer?.(layer.id);
+    editor.sheetSetEasing(['layer-1'], 0, 20, {interpolation: 'linear'});
+    editor.sheetSetEasing([layer.id], 0, 20, {interpolation: 'constant'});
+  });
+  try {
+    editor.seek(15);
+    assert.ok(plan(editor).ghosts.some(ghost => ghost.tick === 10), 'the layer that moves shows where it was');
+  } finally { owner.release(); }
+});
+
+test('a held cell edit is on show and in the skins after it, and so is the history', {skip: !engineBuilt}, async () => {
+  const {editor, owner} = await open();
+  try {
+    const next = () => { editor.seek(20); const skins = roots(plan(editor)); editor.seek(15); return skins; };
     editor.seek(15);
     editor.updateObject({root_x: 240});
-    assert.deepEqual(roots(plan(editor)), [240, 300]);
+    assert.deepEqual([roots(plan(editor)), next()], [[100, 300], [240]]);
     editor.undo();
-    assert.deepEqual(roots(plan(editor)), [200, 300]);
+    assert.deepEqual([roots(plan(editor)), next()], [[100, 300], [200]]);
   } finally { owner.release(); }
 });
 
 test('a gesture leaves the skins as committed; they change when it commits and with the history', {skip: !engineBuilt}, async () => {
   const {editor, owner} = await open();
   try {
+    const next = () => { editor.seek(20); const skins = roots(plan(editor)); editor.seek(15); return skins; };
     editor.seek(15);
     const before = plan(editor);
     editor.beginDrag();
     for (let i = 0; i < 8; i++) { editor.moveSelection(5, 0); assert.deepEqual(plan(editor), before); }
     editor.commitDrag();
-    assert.deepEqual(roots(plan(editor)), [240, 300]);
-    editor.undo(); assert.deepEqual(roots(plan(editor)), [200, 300]);
-    editor.redo(); assert.deepEqual(roots(plan(editor)), [240, 300]);
+    assert.deepEqual(next(), [240]);
+    editor.undo(); assert.deepEqual(next(), [200]);
+    editor.redo(); assert.deepEqual(next(), [240]);
     editor.beginDrag(); editor.moveSelection(10, 0); editor.cancelDrag();
-    assert.deepEqual(roots(plan(editor)), [240, 300]);
+    assert.deepEqual(next(), [240]);
   } finally { owner.release(); }
 });
 

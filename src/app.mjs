@@ -45,7 +45,8 @@ import { createThumbnailRenderer } from "./engine/engine-thumbnails.mjs";
 import { EnginePoses } from "./engine/engine-pictures.mjs";
 import { ImportClient } from "./import-client.mjs";
 import { browserCodecHost, codecProfile } from "./codec-web-host.mjs";
-import {playbackWindow,playbackLookaheadSize,playbackStartupWindow,normalizePlaybackRange} from './playback-window.mjs';
+import {playbackWindow,playbackLookaheadSize,normalizePlaybackRange} from './playback-window.mjs';
+import {createPlaybackAdvance, skipsFrames} from './playback-advance.mjs';
 import {AudioEngine} from './audio-engine.mjs';
 import {audioState, audioFps, audibleClips} from './audio-model.mjs';
 import {PreviewImages} from './preview-images.mjs';
@@ -150,7 +151,8 @@ import {
   imageFileToBackground,
 } from "./media-authoring.mjs";
 import { icon, hydrateIcons } from "./icons.mjs";
-import { MotionTrails, motionPathTargets, motionPathTargetKey, pickMotionPathPoint, drawMotionPath, drawMotionPathGhost, affineProjection } from "./motion-path.mjs";
+import { MotionTrails, motionPathTargets, motionPathTargetKey, pickMotionPathPoint, drawMotionPathGhost, affineProjection } from "./motion-path.mjs";
+import { MotionPathLayer } from "./motion-path-layer.mjs";
 import { MOTION_PATH_FALLOFF_MAX } from "./motion-path-falloff.mjs";
 import { CanvasGuides } from "./canvas-guides.mjs";
 import { MotionPathControls } from "./motion-path-controls.mjs";
@@ -380,7 +382,6 @@ let drawingController, timelineUI, timelineHost,
   assetLibrary, projectLibrary,
   raf = 0,
   playStart = 0,
-  playTick = 0,
   lastUI = 0,
   importSequence = 0,
   canvasPointerId = null,
@@ -391,10 +392,7 @@ let drawingController, timelineUI, timelineHost,
 // Settles once the editor is ready (styk.ready): work that can wait, such as the band's first measurement, waits for it.
 let markEditorReady;
 const editorReady = new Promise((resolve) => { markEditorReady = resolve; });
-let warmTimer = null,
-  playDeadline = 0,
-  playStarted = false,
-  playStartupFrames = 2;
+let warmTimer = null;
 const playbackMetrics = new PlaybackMetrics();
 /** Playback moved to a frame the stage has not drawn yet. */
 let playbackAwaitsDraw = false;
@@ -467,7 +465,7 @@ function syncStageHead() {
     background: sceneBackground(),
     session: session === "movieclip" ? { done: "movieclip-done", name: scopes.map((scope) => scope.name).join(" › ") }
       : session === "camera" ? { done: "camera-done", nameKey: "layers.camera" } : null,
-    handles: state.handles, motionPaths: state.motionPaths, grid: Boolean(state.settings.canvasGrid), vfx: state.vfxEnabled,
+    handles: state.handles, motionPaths: state.motionPaths, grid: Boolean(state.settings.canvasGrid), vfx: state.vfxEnabled, performance: Boolean(state.settings.performanceMode),
     staticHandles: state.settings.builderShowStaticHandles !== false, highlight: Boolean(state.settings.builderHighlightSegment),
     isolate: Boolean(state.isolateMode),
   });
@@ -545,6 +543,8 @@ const createRenderer = (surface, options) => createStage(surface, options);
 installEngineOwner(editor);
 // Playback is the engine's: it holds the document already, and a tick is a ticket for a frame it has ready.
 const playback = createStagePlayback({stage: () => state.renderer});
+/** Which tick playback shows next: every one, or the one the clock has reached (Settings, Animation). */
+const advance = createPlaybackAdvance({playback, audio: audioEngine, onError: error => fail(error)});
 // Who is hidden is part of each prepared frame, so the engine's frames observe the same
 // inputs effectiveHidden() reads on the UI thread.
 let cachedLayerBitsReport = null, cachedLayerBitsRev = -1, cachedLayerBits = "";
@@ -1088,7 +1088,7 @@ function worldPoint(event) {
 function cameraSelected() {
   return state.inspectorContext === 'camera' && state.selectedTrackId === 'camera';
 }
-const trails = new MotionTrails(editor);
+const trails = new MotionTrails(editor), trailLayer = new MotionPathLayer({invalidate: () => requestOverlayRender()});
 const PATH_COLORS = ['#0d99ff', '#e8590c', '#12b886', '#7048e8', '#e64980', '#f08c00', '#0ca678', '#1098ad'];
 /** Every active trail: the camera, each selected figure, or every figure when
  * "all targets" is on — with limb tips per figure when that is chosen. Each
@@ -1373,31 +1373,19 @@ function pathInfluence(tick, falloff) {
  * frame: the ghost shows what a drag will change without seeking. */
 function drawMotionPaths() {
   const motionPaths = activeMotionPaths();
-  if (!motionPaths.length) return;
-  const project = affineProjection(screenPoint), relative = Boolean(state.settings.motionPathRelative);
-  const dragPath = state.drag?.kind === "motion-path" ? state.drag : null;
-  const focus = dragPath ?? state.hoverPathPoint;
-  const bounds = {width: viewport.clientWidth, height: viewport.clientHeight};
-  const falloff = editor.motionPathFalloff();
+  if (!motionPaths.length) return trailLayer.clear();
+  const matrix = affineProjection(screenPoint), {settings} = state, relative = Boolean(settings.motionPathRelative), {tick} = editor;
+  const dragPath = state.drag?.kind === "motion-path" ? state.drag : null, focus = dragPath ?? state.hoverPathPoint;
   let ghost = null;
-  for (const motionPath of motionPaths) {
-    const key = motionPathTargetKey(motionPath.target);
-    if (focus?.key === key && focus.tick !== editor.tick) ghost = motionPath;
-    const influence = focus?.key === key ? pathInfluence(focus.tick, dragPath ? falloff : null) : null;
-    drawMotionPath(ctx, motionPath.entry, project, {
-      tick: editor.tick, relative, bounds, strong: motionPath.strong, currentBadge: motionPath.lead,
-      influence, badgeSuffix: influence ? `· ±${influence.radius}` : '',
-      hover: state.hoverPathPoint?.key === key ? state.hoverPathPoint : null,
-      dragging: dragPath?.key === key ? {tick: dragPath.tick} : null,
-      color: motionPath.color,
-      labels: Boolean(state.settings.motionPathLabels) && motionPath.lead,
-      dots: state.settings.motionPathDots !== false,
-      speed: Boolean(state.settings.motionPathSpeed),
-      faint: motionPaths.length > 1 && focus && focus.key !== key,
-    });
-  }
-  if (ghost) drawMotionPathGhost(ctx, trails.ghost(ghost.target, focus.tick), project,
-    {color: ghost.color, entry: ghost.entry, relative, tick: editor.tick});
+  const paths = motionPaths.map(({target, entry, color, strong, lead}) => {
+    const key = motionPathTargetKey(target), held = focus?.key === key;
+    if (held && focus.tick !== tick) ghost = {target, entry, color};
+    return {key, entry, color, strong, lead, hover: state.hoverPathPoint?.key === key ? state.hoverPathPoint : null, dragging: dragPath && held ? {tick: dragPath.tick} : null,
+      influence: held ? pathInfluence(focus.tick, dragPath ? editor.motionPathFalloff() : null) : null};
+  });
+  trailLayer.draw(ctx, paths, {matrix, bounds: {width: viewport.clientWidth, height: viewport.clientHeight}, dpr: window.devicePixelRatio || 1, tick, relative,
+    dots: settings.motionPathDots !== false, speed: Boolean(settings.motionPathSpeed), labels: Boolean(settings.motionPathLabels), editing: Boolean(state.drag)});
+  if (ghost) drawMotionPathGhost(ctx, trails.ghost(ghost.target, focus.tick), matrix, {color: ghost.color, entry: ghost.entry, relative, tick});
 }
 /** Paints the overlay; `geometry()` is read only by what needs the objects' geometry (the highlight, the handles), so a workspace that shows neither does not have it built after each edit. */
 function overlayRender(geometry) {
@@ -1573,54 +1561,31 @@ function loop(now) {
     const fps = editor.report.frame_delay_ms
         ? 1000 / editor.report.frame_delay_ms
         : editor.report.fps,
-      range = playbackRange(),
-      interval = 1000 / fps;
+      range = playbackRange(), presentsLater = Boolean(state.renderer?.presentsLater);
     playbackMetrics.targetFps = fps;
     if (range.end <= range.start) {
       pause();
-    } else if (state.audioReady !== false && !audioEngine.starting && (!playStarted || now >= playDeadline) &&
-      (!audioEngine.running || audioEngine.position + .00001 >= (editor.tick + 1) / fps)) {
-      let next = playStarted ? editor.tick + 1 : playTick;
-      if (next >= range.end) {
-        if (state.loop) next = range.start;
-        else {
-          pause();
-          next = null;
+    } else {
+      const step = advance.step({now, fps, range, loop: state.loop, audioReady: state.audioReady !== false, waitsForPicture: presentsLater,
+        skip: skipsFrames(state.settings.playbackFrames, {performanceMode: state.settings.performanceMode, presentsLater}), effectsReady: () => !state.vfxEnabled || (state.renderer?.effectsReady?.() ?? true)});
+      if (step.ended) pause();
+      else if (step.show) {
+        editor.seek(step.show.tick, { evaluate: false });
+        state.playbackPacket = step.show.packet;
+        playbackAwaitsDraw = true;
+        if (state.buffering) {
+          state.buffering = false;
+          status({messageKey: "app.playing", messageParams: {}});
+          localizedText($("preview-badge"), "app.playing2", {});
         }
-      }
-      if (next !== null) {
-        const packet = playback.get(next);
-        if (!playStarted) {
-          // One read of the engine's statistics (each is a JSON answer), not one per field.
-          const { lastCompileMs, compileMs, preparedFrames } = playback.stats;
-          playStartupFrames = Math.max(playStartupFrames, playbackStartupWindow(fps,
-            Math.max(lastCompileMs, compileMs / Math.max(1, preparedFrames)), navigator.hardwareConcurrency || 4));
-        }
-        const startupReady=playStarted || playback.bufferedAhead(next,playStartupFrames,range.end);
-        if (packet && startupReady) {
-          if (audioEngine.hasAudio && (!audioEngine.running || next < editor.tick || audioEngine.position > (next + 1.5) / fps))
-            void audioEngine.start(next / fps, range.end / fps).catch(fail);
-          editor.seek(next, { evaluate: false });
-          state.playbackPacket = packet;
-          playbackAwaitsDraw = true;
-          playDeadline =
-            !playStarted || state.buffering
-              ? now + interval
-              : Math.max(playDeadline + interval, now);
-          playStarted = true;
-          if (state.buffering) {
-            state.buffering = false;
-            status({messageKey: "app.playing", messageParams: {}});
-            localizedText($("preview-badge"), "app.playing2", {});
-          }
-          prepareFrom = next + 1;
-          state.dirtyRender = true;
-        } else {
-          audioEngine.stop();
+        prepareFrom = step.show.tick + 1;
+        state.dirtyRender = true;
+      } else if (step.waiting !== undefined) {
+        if (!step.hold) {
           state.buffering = true;
           localizedText($("preview-badge"), "app.preparing", {});
-          prepareAhead(next, lookahead());
         }
+        prepareAhead(step.waiting, lookahead());
       }
     }
   }
@@ -1799,7 +1764,7 @@ async function play() {
   if (state.settings.fitViewOnPlayback) fit();
   selectPlaybackQuality();
   const range = playbackRange();
-  playTick =
+  const playTick =
     editor.tick >= range.end - 1 || editor.tick < range.start
       ? range.start
       : editor.tick;
@@ -1811,10 +1776,8 @@ async function play() {
   localizedText($("playback-fps"), "app.fps", {});
   setAttr($("playback-fps"), "data-health", "pending");
   setHidden($("playback-fps"), false);
-  playStarted = false;
   playbackAwaitsDraw = false;
-  playStartupFrames = 2;
-  playDeadline = playStart;
+  advance.reset(playTick, playStart);
   state.playbackPacket = null;
   // A changed density is committed with its repaint at the next animation task.
   // Avoid queuing obsolete full-size packets just before that transaction.
@@ -4256,6 +4219,11 @@ const actions = {
   },
   // The stage header's Grid (the split button's toggle; its chevron opens Grid and guides).
   "toggle-grid": () => editorSettings.commit({ canvasGrid: !state.settings.canvasGrid }),
+  // Hard edges and lighter drawing in the editor (docs/PERFORMANCE-MODE.md); exports never see it.
+  "toggle-performance": () => {
+    editorSettings.commit({ performanceMode: !state.settings.performanceMode });
+    status({messageKey: state.settings.performanceMode ? "app.performanceOn" : "app.performanceOff", messageParams: {}});
+  },
   "toggle-motion-paths": () => {
     editorSettings.commit({ motionPaths: !state.motionPaths });
     if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); }
@@ -4842,6 +4810,7 @@ const TOGGLE_STATES = {
   "toggle-handles": () => Boolean(state.handles),
   "toggle-motion-paths": () => Boolean(state.motionPaths),
   "toggle-grid": () => Boolean(state.settings.canvasGrid),
+  "toggle-performance": () => Boolean(state.settings.performanceMode),
   "toggle-onion": () => Boolean(state.onion),
   "toggle-loop": () => Boolean(state.loop),
   "toggle-auto-key": () => Boolean(state.settings.autoKey),
@@ -5378,7 +5347,7 @@ async function init() {
       state.motionPaths = next.motionPaths;
       pathControls?.sync();
       canvasGuides?.sync();
-      if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); trails.clear(); }
+      if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); trails.clear(); trailLayer.clear(); }
       if (patch.motionPathFalloffRadius !== undefined || patch.motionPathFalloffShape !== undefined || patch.motionPaths !== undefined) syncPathFalloff();
       appLocalization.setLocale(next.locale);
       canvasHandleView.repaint();
@@ -5782,7 +5751,7 @@ function presentedEditing(tick, revision, at) { state.lastEditingPresentation = 
 function rendererOptions() {
   return {
     // A frame drawn on the engine's workers is presented when its picture is shown, not when it was asked for.
-    onInvalidate: requestRender, onPicture: (prepared, at, frame) => { if (!prepared) presentedEditing(frame.tick, frame.revision, at); else if (state.playing) playbackMetrics.present(at); },
+    onInvalidate: requestRender, quick: () => state.settings.performanceMode, onPicture: (prepared, at, frame) => { if (!prepared) presentedEditing(frame.tick, frame.revision, at); else if (state.playing) { advance.pictureShown(); playbackMetrics.present(at); } },
     onMonitorPicture: requestMonitorRender, onReducedEffects: clipIds => vfxInspector?.setReducedEffects(clipIds),
     // A frame the engine refused: the previous picture stays and the document's next revision is tried again.
     onError: error => { stats.problem(error); status(error, true); },

@@ -34,6 +34,11 @@ fn ticking() -> f64 {
 const ORIGIN: &str = r#"{"kind":"node","uid":1,"handleId":0,"joint":-1}"#;
 const TIP: &str = r#"{"kind":"node","uid":1,"handleId":33,"joint":2}"#;
 
+/// The entries of a trail answer.
+fn entries(editor: &Editor, args: &str) -> Vec<Value> {
+    trails(editor, args).get("entries").and_then(Value::elements).unwrap().iter().collect()
+}
+
 fn trails(editor: &Editor, args: &str) -> Value {
     parse(&editor.interface_trails(&parse(args)).unwrap())
 }
@@ -149,6 +154,47 @@ fn a_ranged_trail_follows_the_playhead_and_keeps_what_it_sampled() {
     assert_eq!(after.get("ticks").unwrap().numbers().unwrap(), (8..=16).map(f64::from).collect::<Vec<_>>());
     assert_eq!(at(&after, 10.0), at(&before, 10.0));
     assert!(at(&after, 6.0).is_none());
+}
+
+#[test]
+fn a_trail_whose_plan_strides_over_the_playhead_is_told_where_it_is_without_being_sent_again() {
+    let mut editor = editor_at(0.0);
+    let args = |held: &str| format!(r#"{{"targets":[{ORIGIN},{TIP}],"maxPoints":5,"held":{{{held}}}}}"#);
+    let first = entries(&editor, &args(""));
+    let version = |entry: &Value| entry.get("version").and_then(Value::as_f64).unwrap();
+    let (origin, tip) = (&first[0], &first[1]);
+    assert!(at(origin, 5.0).is_none() && origin.get("playhead").is_none(), "tick 5 is not planned, and the playhead is");
+    let whole = entries(&editor_at(5.0), &format!(r#"{{"targets":[{ORIGIN},{TIP}]}}"#));
+    editor.set_view(5.0, 0, Selection::default());
+    let held = format!("\"1:0\":{},\"1:33\":{}", version(origin), version(tip));
+    let moved = entries(&editor, &args(&held));
+    for n in 0..2 {
+        let entry = &moved[n];
+        assert!(entry.get("points").is_none(), "the points it holds are the ones it held");
+        let playhead = entry.get("playhead").unwrap().numbers().unwrap();
+        assert_eq!((playhead[0], [playhead[1], playhead[2], playhead[3], playhead[4], playhead[5]]), (5.0, at(&whole[n], 5.0).unwrap()));
+    }
+    // Back at a planned tick there is nothing to say.
+    editor.set_view(0.0, 0, Selection::default());
+    assert!(entries(&editor, &args(&held))[0].get("playhead").is_none());
+}
+
+#[test]
+fn an_edit_that_moves_nothing_of_a_trail_leaves_its_readers_with_what_they_hold() {
+    let mut editor = editor_at(0.0);
+    let other = r#"{"kind":"node","uid":3,"handleId":0}"#;
+    let args = |held: &str| format!(r#"{{"targets":[{ORIGIN},{other}],"held":{{{held}}}}}"#);
+    let first = entries(&editor, &args(""));
+    let version = |n: usize| first[n].get("version").and_then(Value::as_f64).unwrap();
+    editor.report = {
+        let mut report = editor.report.clone();
+        let source = report.make_obj().unwrap().get_mut("_styk").unwrap().make_obj().unwrap().get_mut("frameSources").unwrap().make_obj().unwrap().get_mut("frame-2").unwrap().make_obj().unwrap().get_mut("objects").unwrap().make_arr().unwrap();
+        source[0].make_obj().unwrap().set("root_x", Value::Num(500.0));
+        report
+    };
+    let after = entries(&editor, &args(&format!("\"1:0\":{},\"3:0\":{}", version(0), version(1))));
+    assert_eq!(at(&after[0], 12.0).unwrap()[0], 500.0, "the figure that moved");
+    assert!(after[1].get("points").is_none(), "the figure that did not");
 }
 
 #[test]

@@ -420,6 +420,7 @@ pub struct Raster {
     drawing_grid: DrawingGrid,
     paint_context: PaintContext,
     orientation: Option<[f64; 6]>,
+    crop_scene: bool,
     glyphs: glyphs::Masks,
     pub stats: Stats,
 }
@@ -432,6 +433,7 @@ pub struct Bands {
     drawing_grid: DrawingGrid,
     paint_context: PaintContext,
     orientation: Option<[f64; 6]>,
+    crop_scene: bool,
     glyphs: Arc<[Option<glyphs::Placed>]>,
     glyph_stats: (u32, u32, usize),
 }
@@ -446,7 +448,7 @@ impl Bands {
         let size = [size[0].max(1), rows.max(1)];
         let (view, orientation) = if y0 == 0 { (*view, self.orientation) } else { band_view(view, self.orientation, y0 as f64) };
         let crisp = self.edges == Edges::Crisp;
-        let mut frame = frame::Frame::new(list, images, &view, size, crisp, &self.glyphs, self.drawing_grid, self.paint_context, orientation);
+        let mut frame = frame::Frame::new(list, images, &view, size, crisp, &self.glyphs, self.drawing_grid, self.paint_context, orientation, self.crop_scene);
         frame.cancelled = cancelled;
         if cancelled() { return None; }
         let pixels = frame.draw();
@@ -469,7 +471,7 @@ fn band_view(view: &ViewParams, orientation: Option<[f64; 6]>, dy: f64) -> (View
 
 impl Raster {
     pub fn new(edges: Edges) -> Raster {
-        Raster { edges, drawing_grid: DrawingGrid::World, paint_context: PaintContext::Native, orientation: None, glyphs: glyphs::Masks::default(), stats: Stats::default() }
+        Raster { edges, drawing_grid: DrawingGrid::World, paint_context: PaintContext::Native, orientation: None, crop_scene: false, glyphs: glyphs::Masks::default(), stats: Stats::default() }
     }
 
     /// How this renderer covers edges.
@@ -484,6 +486,9 @@ impl Raster {
     /// Uses the same layer/filter owner with an explicit drawing pixel grid.
     /// Defaults to the GPU-compatible world grid.
     pub fn set_drawing_grid(&mut self, grid: DrawingGrid) { self.drawing_grid = grid; }
+
+    /// Crops the camera image of a scene effect to what each band shows (`plan::View::crop_scene`): the stage's frames.
+    pub fn set_crop_scene(&mut self, crop: bool) { self.crop_scene = crop; }
 
     /// Selects the host's root paint contract; Native is the default. This does
     /// not change isolated child rasterization or allocate another cache.
@@ -502,7 +507,7 @@ impl Raster {
         let resolution = styk_render::effects::plan::raster_resolution(view.matrix[0].hypot(view.matrix[1]));
         let glyphs: Arc<[Option<glyphs::Placed>]> = if list.glyphs.is_empty() { Arc::from(Vec::new()) } else { Arc::from(self.glyphs.prepare(list, resolution, !crisp, cancelled)) };
         if cancelled() { return None; }
-        Some(Bands { edges: self.edges, drawing_grid: self.drawing_grid, paint_context: self.paint_context, orientation: self.orientation, glyphs,
+        Some(Bands { edges: self.edges, drawing_grid: self.drawing_grid, paint_context: self.paint_context, orientation: self.orientation, crop_scene: self.crop_scene, glyphs,
             glyph_stats: (self.glyphs.count() as u32, self.glyphs.filled, self.glyphs.bytes()) })
     }
 

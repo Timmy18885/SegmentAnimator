@@ -21,6 +21,7 @@ export default Object.freeze({
   "applicationMenu.fitSelection": "Fit selection",
   "applicationMenu.joints": "Joints",
   "applicationMenu.motionPaths": "Motion paths",
+  "applicationMenu.performanceMode": "Performance mode",
   "applicationMenu.onionSkin": "Onion skin",
   "applicationMenu.grid": "Grid",
   "applicationMenu.sceneProperties": "Scene properties…",

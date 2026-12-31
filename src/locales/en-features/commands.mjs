@@ -41,6 +41,7 @@ export default Object.freeze({
   "commands.toggleHandles": "Joints",
   "commands.toggleUnselectedHandles": "Other figures’ joints",
   "commands.toggleMotionPaths": "Motion paths",
+  "commands.togglePerformance": "Performance mode",
   "commands.toggleGrid": "Grid",
   "commands.toggleCamera": "Camera frame",
   "commands.toggleSelectionOrigins": "Box selects figure origins",

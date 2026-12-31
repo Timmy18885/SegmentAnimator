@@ -3,7 +3,8 @@
 //!
 //! The interface asks for a frame ([`StageRaster::request`]) and returns. A job on a worker readies what the frame needs
 //! (the pictures handed over since the last frame, any picture it samples that is not held, decoded there from the
-//! document; the lone glyphs' masks) and cuts the frame into bands of [`BAND_ROWS`] rows, each a task any worker takes;
+//! document; the lone glyphs' masks) and cuts the frame into bands of [`BAND_ROWS`] rows (four taller ones when it holds
+//! effects), each a task any worker takes;
 //! each band writes its rows, straight RGBA, into the frame's buffer. The interface looks again when the engine reports
 //! progress ([`StageRaster::poll`]) and shows the newest frame finished ([`StageRaster::ready`]); the picture on show stays
 //! meanwhile. Nothing here waits on the interface thread (D7): it only queues tasks, swaps pointers and copies the frame.
@@ -33,6 +34,15 @@ use crate::{Engine, Generation};
 /// whatever part of it the figures crowd.
 pub const BAND_ROWS: u32 = 64;
 
+/// The bands of a frame holding effects, at most. A band draws and filters the rows above and below it that its effects read, so
+/// that work repeats in each band: twelve thin bands of a soft glow did it about twice over what these four do.
+const EFFECT_BANDS: u32 = 4;
+
+/// The rows of a band of `list` in a frame of `height` rows.
+fn band_rows(list: &styk_draw::DrawList, height: u32) -> u32 {
+    if list.layers.iter().any(|layer| layer.effects.is_some()) { height.div_ceil(EFFECT_BANDS).max(BAND_ROWS) } else { BAND_ROWS }
+}
+
 /// Pictures waiting to be handed to the frames' job beyond which a job takes them without a frame (bytes): an idle stage
 /// taking in a document's pictures does not hold them twice.
 const PENDING_BYTES: usize = 16 << 20;
@@ -47,6 +57,8 @@ pub struct Request {
     pub orientation: Option<[f64; 6]>,
     pub size: [u32; 2],
     pub grid: DrawingGrid,
+    /// Smooth, or crisp in the performance mode.
+    pub edges: Edges,
 }
 
 /// One frame being drawn or drawn: straight RGBA rows, written band by band (each band its own rows).
@@ -65,6 +77,8 @@ pub struct Shot {
     asked_ms: f64,
     done_ms: AtomicU64,
     work_us: AtomicU64,
+    /// Its bands.
+    bands: u32,
 }
 
 // Bands write disjoint rows of `pixels`; the stage reads them only once every band has ended (`left` is 0).
@@ -192,9 +206,9 @@ impl StageRaster {
             // Every byte is written by a band before the frame is read.
             buffer = vec![0; len];
         }
-        let bands = height.div_ceil(BAND_ROWS);
+        let bands = height.div_ceil(band_rows(&request.list, height));
         let shot = Arc::new(Shot { serial, width, height, pixels: UnsafeCell::new(buffer), left: AtomicUsize::new(bands as usize + 1), cancelled: AtomicBool::new(false),
-            failed: AtomicBool::new(false), asked_ms: self.engine.now(), done_ms: AtomicU64::new(0), work_us: AtomicU64::new(0) });
+            failed: AtomicBool::new(false), asked_ms: self.engine.now(), done_ms: AtomicU64::new(0), work_us: AtomicU64::new(0), bands });
         let changes = std::mem::take(&mut self.changes);
         self.change_bytes = 0;
         let (painter, job, sizes) = (self.painter.clone(), shot.clone(), self.picture_bytes.clone());
@@ -235,7 +249,7 @@ impl StageRaster {
             } else {
                 self.stats.frame_ms = f64::from_bits(shot.done_ms.load(Ordering::Relaxed)) - shot.asked_ms;
                 self.stats.work_ms = shot.work_us.load(Ordering::Relaxed) as f64 / 1000.0;
-                self.stats.bands = shot.height.div_ceil(BAND_ROWS);
+                self.stats.bands = shot.bands;
                 if let Some(old) = self.ready.replace(shot) {
                     self.recycle(old);
                 }
@@ -421,18 +435,21 @@ fn frame_job(engine: &Engine, painter: &Mutex<Painter>, changes: Vec<Change>, re
             }
             Ok(()) => {
                 painter.raster.set_drawing_grid(request.grid);
+                painter.raster.set_edges(request.edges);
+                painter.raster.set_crop_scene(true);
                 painter.raster.set_orientation(request.orientation);
                 painter.raster.bands(&request.list, &request.view, &cancelled).map(|bands| (bands, painter.images.clone()))
             }
         }
     };
-    let bands = shot.height.div_ceil(BAND_ROWS);
+    let rows = band_rows(&request.list, shot.height);
+    let bands = shot.height.div_ceil(rows);
     match prepared {
         Some((prepared, images)) => {
             let (prepared, images) = (Arc::new(prepared), images);
             for band in 0..bands {
                 let (shot, request, prepared, images) = (shot.clone(), request.clone(), prepared.clone(), images.clone());
-                engine.spawn(move |engine| draw_band(engine, &shot, &request, &prepared, &images, band * BAND_ROWS));
+                engine.spawn(move |engine| draw_band(engine, &shot, &request, &prepared, &images, band * rows, rows));
             }
         }
         // Nothing to draw: the bands end at once.
@@ -445,10 +462,10 @@ fn frame_job(engine: &Engine, painter: &Mutex<Painter>, changes: Vec<Change>, re
     shot.end(engine);
 }
 
-/// Draws the band whose first row is `y0` into `shot`.
-fn draw_band(engine: &Engine, shot: &Shot, request: &Request, bands: &styk_raster::Bands, images: &Images, y0: u32) {
+/// Draws the band of `rows` rows from `y0` (fewer at the frame's end) into `shot`.
+fn draw_band(engine: &Engine, shot: &Shot, request: &Request, bands: &styk_raster::Bands, images: &Images, y0: u32, rows: u32) {
     let started = engine.now();
-    let rows = BAND_ROWS.min(shot.height - y0);
+    let rows = rows.min(shot.height - y0);
     let cancelled = || shot.cancelled.load(Ordering::Relaxed);
     if let Some((frame, _)) = bands.render(&request.list, images, &request.view, [shot.width, shot.height], y0, rows, &cancelled) {
         straighten(&frame.pixels, unsafe { shot.rows(y0, rows) });
@@ -512,7 +529,7 @@ mod tests {
         // A frame cannot be drawn with it: the stage says so (the page draws with the device), and its job ends.
         let view = ViewParams { matrix: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], artboard: [0.0, 0.0, 64.0, 64.0], clip_to_artboard: true, clear: [0.0; 4], zoom: 1.0, pan: [0.0; 2],
             stretch: 1.0, camera_view: false, camera_limit: 2048.0 };
-        stage.request(Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size: [64, 64], grid: styk_raster::DrawingGrid::World });
+        stage.request(Request { generation: snapshot.generation.clone(), list: snapshot.frame.list.clone(), view, orientation: None, size: [64, 64], grid: styk_raster::DrawingGrid::World, edges: Edges::Smooth });
         for _ in 0..4 {
             assert!(drained(&engine), "a frame's job waits for good on the painter");
             stage.poll();

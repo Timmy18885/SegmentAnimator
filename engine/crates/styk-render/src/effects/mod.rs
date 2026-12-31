@@ -7,6 +7,7 @@
 //! follows too, so both renderers place, filter and composite layers alike; it is
 //! built without the `gpu` feature.
 
+pub mod ahead;
 #[cfg(feature = "gpu")]
 pub mod executor;
 pub mod kernels;

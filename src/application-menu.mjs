@@ -43,7 +43,8 @@ export function applicationMenuItems(name, editor, desktop) {
       messageTuple(['toggle-handles', 'joints', interfaceText("applicationMenu.joints"), 'Shift J'], {2: {key: "applicationMenu.joints", params: {}}}),
       messageTuple(['toggle-motion-paths', 'motion-path', interfaceText("applicationMenu.motionPaths"), "M"], {2: {key: "applicationMenu.motionPaths", params: {}}}),
       messageTuple(['toggle-onion', 'onion', interfaceText("applicationMenu.onionSkin"), "O"], {2: {key: "applicationMenu.onionSkin", params: {}}}),
-      messageTuple(['toggle-grid', 'grid', interfaceText("applicationMenu.grid")], {2: {key: "applicationMenu.grid", params: {}}}), null,
+      messageTuple(['toggle-grid', 'grid', interfaceText("applicationMenu.grid")], {2: {key: "applicationMenu.grid", params: {}}}),
+      messageTuple(['toggle-performance', 'gauge', interfaceText("applicationMenu.performanceMode")], {2: {key: "applicationMenu.performanceMode", params: {}}}), null,
       messageTuple(['scene-settings', 'scene', interfaceText("applicationMenu.sceneProperties")], {2: {key: "applicationMenu.sceneProperties", params: {}}}),
     ],
     window: [
