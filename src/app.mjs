@@ -45,7 +45,8 @@ import { createThumbnailRenderer } from "./engine/engine-thumbnails.mjs";
 import { EnginePoses } from "./engine/engine-pictures.mjs";
 import { ImportClient } from "./import-client.mjs";
 import { browserCodecHost, codecProfile } from "./codec-web-host.mjs";
-import {playbackWindow,playbackLookaheadSize,playbackStartupWindow,normalizePlaybackRange} from './playback-window.mjs';
+import {playbackWindow,playbackLookaheadSize,normalizePlaybackRange} from './playback-window.mjs';
+import {createPlaybackAdvance, skipsFrames} from './playback-advance.mjs';
 import {AudioEngine} from './audio-engine.mjs';
 import {audioState, audioFps, audibleClips} from './audio-model.mjs';
 import {PreviewImages} from './preview-images.mjs';
@@ -381,7 +382,6 @@ let drawingController, timelineUI, timelineHost,
   assetLibrary, projectLibrary,
   raf = 0,
   playStart = 0,
-  playTick = 0,
   lastUI = 0,
   importSequence = 0,
   canvasPointerId = null,
@@ -392,10 +392,7 @@ let drawingController, timelineUI, timelineHost,
 // Settles once the editor is ready (styk.ready): work that can wait, such as the band's first measurement, waits for it.
 let markEditorReady;
 const editorReady = new Promise((resolve) => { markEditorReady = resolve; });
-let warmTimer = null,
-  playDeadline = 0,
-  playStarted = false,
-  playStartupFrames = 2;
+let warmTimer = null;
 const playbackMetrics = new PlaybackMetrics();
 /** Playback moved to a frame the stage has not drawn yet. */
 let playbackAwaitsDraw = false;
@@ -468,7 +465,7 @@ function syncStageHead() {
     background: sceneBackground(),
     session: session === "movieclip" ? { done: "movieclip-done", name: scopes.map((scope) => scope.name).join(" › ") }
       : session === "camera" ? { done: "camera-done", nameKey: "layers.camera" } : null,
-    handles: state.handles, motionPaths: state.motionPaths, grid: Boolean(state.settings.canvasGrid), vfx: state.vfxEnabled,
+    handles: state.handles, motionPaths: state.motionPaths, grid: Boolean(state.settings.canvasGrid), vfx: state.vfxEnabled, performance: Boolean(state.settings.performanceMode),
     staticHandles: state.settings.builderShowStaticHandles !== false, highlight: Boolean(state.settings.builderHighlightSegment),
     isolate: Boolean(state.isolateMode),
   });
@@ -546,6 +543,8 @@ const createRenderer = (surface, options) => createStage(surface, options);
 installEngineOwner(editor);
 // Playback is the engine's: it holds the document already, and a tick is a ticket for a frame it has ready.
 const playback = createStagePlayback({stage: () => state.renderer});
+/** Which tick playback shows next: every one, or the one the clock has reached (Settings, Animation). */
+const advance = createPlaybackAdvance({playback, audio: audioEngine, onError: error => fail(error)});
 // Who is hidden is part of each prepared frame, so the engine's frames observe the same
 // inputs effectiveHidden() reads on the UI thread.
 let cachedLayerBitsReport = null, cachedLayerBitsRev = -1, cachedLayerBits = "";
@@ -1562,54 +1561,31 @@ function loop(now) {
     const fps = editor.report.frame_delay_ms
         ? 1000 / editor.report.frame_delay_ms
         : editor.report.fps,
-      range = playbackRange(),
-      interval = 1000 / fps;
+      range = playbackRange(), presentsLater = Boolean(state.renderer?.presentsLater);
     playbackMetrics.targetFps = fps;
     if (range.end <= range.start) {
       pause();
-    } else if (state.audioReady !== false && !audioEngine.starting && (!playStarted || now >= playDeadline) &&
-      (!audioEngine.running || audioEngine.position + .00001 >= (editor.tick + 1) / fps)) {
-      let next = playStarted ? editor.tick + 1 : playTick;
-      if (next >= range.end) {
-        if (state.loop) next = range.start;
-        else {
-          pause();
-          next = null;
+    } else {
+      const step = advance.step({now, fps, range, loop: state.loop, audioReady: state.audioReady !== false, waitsForPicture: presentsLater,
+        skip: skipsFrames(state.settings.playbackFrames, {performanceMode: state.settings.performanceMode, presentsLater}), effectsReady: () => !state.vfxEnabled || (state.renderer?.effectsReady?.() ?? true)});
+      if (step.ended) pause();
+      else if (step.show) {
+        editor.seek(step.show.tick, { evaluate: false });
+        state.playbackPacket = step.show.packet;
+        playbackAwaitsDraw = true;
+        if (state.buffering) {
+          state.buffering = false;
+          status({messageKey: "app.playing", messageParams: {}});
+          localizedText($("preview-badge"), "app.playing2", {});
         }
-      }
-      if (next !== null) {
-        const packet = playback.get(next);
-        if (!playStarted) {
-          // One read of the engine's statistics (each is a JSON answer), not one per field.
-          const { lastCompileMs, compileMs, preparedFrames } = playback.stats;
-          playStartupFrames = Math.max(playStartupFrames, playbackStartupWindow(fps,
-            Math.max(lastCompileMs, compileMs / Math.max(1, preparedFrames)), navigator.hardwareConcurrency || 4));
-        }
-        const startupReady=playStarted || playback.bufferedAhead(next,playStartupFrames,range.end);
-        if (packet && startupReady) {
-          if (audioEngine.hasAudio && (!audioEngine.running || next < editor.tick || audioEngine.position > (next + 1.5) / fps))
-            void audioEngine.start(next / fps, range.end / fps).catch(fail);
-          editor.seek(next, { evaluate: false });
-          state.playbackPacket = packet;
-          playbackAwaitsDraw = true;
-          playDeadline =
-            !playStarted || state.buffering
-              ? now + interval
-              : Math.max(playDeadline + interval, now);
-          playStarted = true;
-          if (state.buffering) {
-            state.buffering = false;
-            status({messageKey: "app.playing", messageParams: {}});
-            localizedText($("preview-badge"), "app.playing2", {});
-          }
-          prepareFrom = next + 1;
-          state.dirtyRender = true;
-        } else {
-          audioEngine.stop();
+        prepareFrom = step.show.tick + 1;
+        state.dirtyRender = true;
+      } else if (step.waiting !== undefined) {
+        if (!step.hold) {
           state.buffering = true;
           localizedText($("preview-badge"), "app.preparing", {});
-          prepareAhead(next, lookahead());
         }
+        prepareAhead(step.waiting, lookahead());
       }
     }
   }
@@ -1788,7 +1764,7 @@ async function play() {
   if (state.settings.fitViewOnPlayback) fit();
   selectPlaybackQuality();
   const range = playbackRange();
-  playTick =
+  const playTick =
     editor.tick >= range.end - 1 || editor.tick < range.start
       ? range.start
       : editor.tick;
@@ -1800,10 +1776,8 @@ async function play() {
   localizedText($("playback-fps"), "app.fps", {});
   setAttr($("playback-fps"), "data-health", "pending");
   setHidden($("playback-fps"), false);
-  playStarted = false;
   playbackAwaitsDraw = false;
-  playStartupFrames = 2;
-  playDeadline = playStart;
+  advance.reset(playTick, playStart);
   state.playbackPacket = null;
   // A changed density is committed with its repaint at the next animation task.
   // Avoid queuing obsolete full-size packets just before that transaction.
@@ -4246,6 +4220,11 @@ const actions = {
   },
   // The stage header's Grid (the split button's toggle; its chevron opens Grid and guides).
   "toggle-grid": () => editorSettings.commit({ canvasGrid: !state.settings.canvasGrid }),
+  // Hard edges and lighter drawing in the editor (docs/PERFORMANCE-MODE.md); exports never see it.
+  "toggle-performance": () => {
+    editorSettings.commit({ performanceMode: !state.settings.performanceMode });
+    status({messageKey: state.settings.performanceMode ? "app.performanceOn" : "app.performanceOff", messageParams: {}});
+  },
   "toggle-motion-paths": () => {
     editorSettings.commit({ motionPaths: !state.motionPaths });
     if (!state.motionPaths) { state.hoverPathPoint = null; syncPathTooltip(); }
@@ -4832,6 +4811,7 @@ const TOGGLE_STATES = {
   "toggle-handles": () => Boolean(state.handles),
   "toggle-motion-paths": () => Boolean(state.motionPaths),
   "toggle-grid": () => Boolean(state.settings.canvasGrid),
+  "toggle-performance": () => Boolean(state.settings.performanceMode),
   "toggle-onion": () => Boolean(state.onion),
   "toggle-loop": () => Boolean(state.loop),
   "toggle-auto-key": () => Boolean(state.settings.autoKey),
@@ -5770,7 +5750,7 @@ function presentedEditing(tick, revision, at) { state.lastEditingPresentation = 
 function rendererOptions() {
   return {
     // A frame drawn on the engine's workers is presented when its picture is shown, not when it was asked for.
-    onInvalidate: requestRender, onPicture: (prepared, at, frame) => { if (!prepared) presentedEditing(frame.tick, frame.revision, at); else if (state.playing) playbackMetrics.present(at); },
+    onInvalidate: requestRender, quick: () => state.settings.performanceMode, onPicture: (prepared, at, frame) => { if (!prepared) presentedEditing(frame.tick, frame.revision, at); else if (state.playing) { advance.pictureShown(); playbackMetrics.present(at); } },
     onMonitorPicture: requestMonitorRender, onReducedEffects: clipIds => vfxInspector?.setReducedEffects(clipIds),
     // A frame the engine refused: the previous picture stays and the document's next revision is tried again.
     onError: error => { stats.problem(error); status(error, true); },
