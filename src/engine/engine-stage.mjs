@@ -134,6 +134,28 @@ export function uploadRemainingPictures(side, schedule = setTimeout) {
   schedule(step, IDLE_UPLOAD_MS);
 }
 
+/** How long a stage that draws nothing waits before it makes the effects' pipelines, and the pause between two of them. */
+const IDLE_WARM_MS = 120, WARM_SLICE_MS = 16;
+
+/**
+ * A frame was just drawn: while nothing else is, the graphics pipelines the document's effects will need are made one at a time
+ * (`Stage::warm_effects`; which ones is worked out on a worker), so the first frame of an effect does not wait for them: playback
+ * stopped there. Drawing another frame ends the loop, and the frame after it starts it again where it was.
+ */
+export function warmEffects(side, schedule = setTimeout) {
+  const token = side.pictureWait, stage = side.stage;
+  if (typeof stage?.warm_effects !== 'function') return;
+  const step = () => {
+    if (token !== side.pictureWait || side.stage !== stage) return;
+    const left = stage.warm_effects();
+    if (left === 1) schedule(step, WARM_SLICE_MS);
+    else if (left === 2) side.engine.whenProgress(side.engine.progressSeen(), WARM_WAIT_MS).then(step);
+  };
+  schedule(step, IDLE_WARM_MS);
+}
+/** How long a wait for the worker lasts before it is asked again. */
+const WARM_WAIT_MS = 100;
+
 /** How long a stage's start is waited for before it is started again over a new canvas, and how many times it is started again. */
 const STAGE_START_MS = 20000, STAGE_RESTARTS = 2;
 
@@ -196,7 +218,7 @@ async function adapterName(stage, waitMs = ADAPTER_NAME_MS) {
  * The stage over `canvas`, the page's scene canvas: the engine's surface for as long as the stage lives.
  * Rejects with a localized error when the engine or its graphics device cannot start.
  * @param {HTMLCanvasElement} canvas the scene canvas (a canvas keeps one context type: a stage replaced after a lost device gets a new canvas)
- * @param {object} options `onInvalidate()` asks for another frame; `onMonitorPicture()` asks for the camera monitor alone to be painted again (its picture arrived); `onStatus(message)` reports the device being lost; `onError(error)` reports a frame the engine refused; `onReducedEffects(clipIds)` says which effect clips a limit drew reduced in the frame on show, when that changes
+ * @param {object} options `onInvalidate()` asks for another frame; `quick()` says whether the performance mode is on; `onMonitorPicture()` asks for the camera monitor alone to be painted again (its picture arrived); `onStatus(message)` reports the device being lost; `onError(error)` reports a frame the engine refused; `onReducedEffects(clipIds)` says which effect clips a limit drew reduced in the frame on show, when that changes
  * @param {() => Promise<object>} [load] how the engine is loaded (a test stands in its own)
  */
 export async function createStage(canvas, options = {}, load = loadEngine) {
@@ -249,8 +271,20 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
   traceComplete('stage: adapter name', naming, performance.now() - naming, null, 'engine start');
   /** What the device chose for the shading of runs of primitives, and the live parameter's value last applied over it. */
   const shadingChosen = stage.shading_runs?.() === true;
-  let shadingAsked = -1;
-  const applyShading = () => {
+  let shadingAsked = -1, quick = false;
+  // In the performance mode effects are drawn at half the density while frames follow one another: playback, or anything
+  // changed with the pointer held down (a value dragged, a figure moved). The one on show is drawn whole again on release.
+  let held = false, moving = false;
+  const listening = new AbortController();
+  const hold = event => {
+    held = event.type === 'pointerdown';
+    if (!held && moving && quick) invalidate();
+  };
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel']) globalThis.addEventListener?.(type, hold, {capture: true, passive: true, signal: listening.signal});
+  const applyShading = playing => {
+    // The performance mode (`options.quick`): hard edges, one sample a pixel, plainer onion skins and fewer particles while editing.
+    if (quick !== Boolean(options.quick?.())) stage.set_quick?.(quick = !quick);
+    if (moving !== (quick && (playing || held))) stage.set_moving?.(moving = !moving);
     const asked = tuned('stage.shadingRuns', -1, SHADING_SPEC);
     if (asked !== shadingAsked) {
       shadingAsked = asked;
@@ -343,7 +377,7 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
     return `${fields.slice(0, -1)}${Object.keys(header).length ? ',' : ''}"objects":[${items.join(',')}]}`;
   };
 
-  const awaitPictures = seen => { waitForPictures(side, seen, invalidate); uploadRemainingPictures(side); };
+  const awaitPictures = seen => { waitForPictures(side, seen, invalidate); uploadRemainingPictures(side); warmEffects(side); };
 
   /** The workspace view's turn and mirror (the Draw view), applied to the frame about to be drawn. */
   const orient = view => stage.set_view_orientation(Number.isFinite(view.rotation) ? view.rotation : 0, Boolean(view.flip));
@@ -498,7 +532,7 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
       if (lost) return false;
       const revision = request.revision ?? 0;
       if (engineRefusal(side, request.report, revision)) return false;
-      applyShading();
+      applyShading(false);
       const asked = performance.now(), span = traceBegin('stage draw');
       try {
         const drawn = drawEdit(request);
@@ -542,7 +576,7 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
       const ticket = engineTicket(key);
       if (!ticket) return false;
       const view = frame.view ?? {}, seen = side.engine.progressSeen();
-      applyShading();
+      applyShading(true);
       const asked = performance.now(), span = traceBegin('stage draw prepared');
       try {
         stage.set_canvas_drawing(false);
@@ -561,6 +595,8 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
     },
     /** Destroys the graphics device as a driver reset would, for the tests of the recovery. */
     loseDevice() { stage.lose_device(); },
+    /** Makes the next graphics pipeline the document's effects will need; true once there is none left to make (playback starts then). */
+    effectsReady() { return destroyed || Boolean(lost) || (stage.warm_effects?.() ?? 0) === 0; },
     /** The quality ladder's edge sampling: four samples, or one (`previewMsaaLevels`). */
     setMsaa(count) { stage.set_multisampled(!(Number.isFinite(count) && count < 4)); },
     resize(width, height, dpr = 1) {
@@ -660,7 +696,7 @@ export async function createStage(canvas, options = {}, load = loadEngine) {
     destroy() {
       if (destroyed) return;
       destroyed = true; engineShown = false;
-      clearInterval(poller); clearTimeout(pickTimer);
+      clearInterval(poller); clearTimeout(pickTimer); listening.abort();
       side.pictureWait++;
       side.workerMonitor?.destroy(); side.workerMonitor = null;
       processor.destroy();
