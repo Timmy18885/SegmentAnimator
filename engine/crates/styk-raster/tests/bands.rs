@@ -94,11 +94,13 @@ fn a_frame_drawn_in_bands_is_the_frame_drawn_whole() {
             raster.set_drawing_grid(styk_raster::DrawingGrid::Destination);
             raster.set_orientation(orientation);
             let whole = raster.render(&case.list, &case.images, &view, size).pixels;
-            for rows in [64, 23] {
+            // As the stage draws them: the camera image cropped to each band (`crop_scene`).
+            for (rows, crop) in [(64, false), (23, false), (64, true)] {
+                raster.set_crop_scene(crop);
                 let bands = banded(&mut raster, &case, &view, size, rows);
                 let worst = whole.iter().zip(&bands).map(|(a, b)| a.abs_diff(*b)).max().unwrap_or(0);
                 let differ = whole.chunks(4).zip(bands.chunks(4)).filter(|(a, b)| a != b).count();
-                eprintln!("{file} turned {turn} in bands of {rows}: {differ} pixels differ, by {worst} levels at most");
+                eprintln!("{file} turned {turn} in bands of {rows}, scene cropped {crop}: {differ} pixels differ, by {worst} levels at most");
                 assert!(worst <= 2, "{file} turned {turn}, bands of {rows}: a pixel differs by {worst} levels");
                 compared += 1;
             }

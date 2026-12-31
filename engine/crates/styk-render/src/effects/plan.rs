@@ -39,6 +39,18 @@ pub enum DrawingGrid {
     #[default]
     World,
     Destination,
+    /// The editor's performance mode: every entry of an upright view is drawn on the destination's own grid, at the view's
+    /// density and no more, and copied into place. The world grid rounds the density up and resamples, which keeps an
+    /// entry's pixels the same as the view moves and costs up to twice the pixels. The number halves the density of what holds
+    /// effects that many times: 1 while playing or while an effect is being changed, where their cost is felt.
+    View(u8),
+}
+
+impl DrawingGrid {
+    /// Pixels of a layer with effects per pixel of the view.
+    fn effect_density(self) -> f64 {
+        if let DrawingGrid::View(halves) = self { 0.5f64.powi(halves.min(3) as i32) } else { 1.0 }
+    }
 }
 
 /// The view a frame is drawn for.
@@ -61,6 +73,9 @@ pub struct View {
     pub camera_limit: f64,
     /// The device's largest texture side.
     pub max_texture: u32,
+    /// The camera image is cropped to what reaches the screen, as every other layer is: a frame drawn in bands filtered all of it
+    /// in each of them. Off, it is drawn whole, which is what exports were recorded with.
+    pub crop_scene: bool,
 }
 
 /// How a filtered layer's effects read coordinates (`run`'s options), for the layer as cropped.
@@ -97,6 +112,13 @@ pub struct Placement {
 }
 
 impl Placement {
+    /// The same layer with `density` pixels for each of its own.
+    fn at_density(self, density: f64) -> Placement {
+        if density == 1.0 {
+            return self;
+        }
+        Placement { space: compose([density, 0.0, 0.0, density, 0.0, 0.0], self.space), rect: self.rect.map(|v| v * density), ..self }
+    }
     pub fn drawn(&self) -> bool {
         self.rect[2] > self.rect[0] && self.rect[3] > self.rect[1]
     }
@@ -203,7 +225,7 @@ pub struct CameraPlan {
     pub composite: CameraComposite,
 }
 
-pub fn camera_plan(stack: &[Arc<Effect>], canvas: [u32; 2], camera: Option<CameraPose>, view: &View) -> CameraPlan {
+pub fn camera_plan(stack: &[Arc<Effect>], canvas: [u32; 2], camera: Option<CameraPose>, view: &View, density: f64) -> CameraPlan {
     let camera = camera.map(|c| Camera { x: c.x, y: c.y, scale: c.scale, angle: c.angle, is_default: c.is_default, motion_offset: None });
     let (cw, ch) = (canvas[0] as f64, canvas[1] as f64);
     let longest = cw.max(ch);
@@ -211,7 +233,7 @@ pub fn camera_plan(stack: &[Arc<Effect>], canvas: [u32; 2], camera: Option<Camer
     let edge = 4096f64.min(view.max_texture as f64) - 128.0;
     let c = camera.unwrap_or_default();
     // A stretched export keeps both axes at least at the output's density.
-    let requested = (view.zoom * if view.camera_view { view.stretch.max(1.0) } else { c.scale }).max(0.01);
+    let requested = (view.zoom * density * if view.camera_view { view.stretch.max(1.0) } else { c.scale }).max(0.01);
     let resolution = requested.min(view.camera_limit / longest).min(edge / (cw + 2.0 * padding)).min(edge / (ch + 2.0 * padding));
     let (width, height) = ((cw * resolution).ceil().max(1.0), (ch * resolution).ceil().max(1.0));
     let scale = width / cw;
@@ -303,6 +325,8 @@ pub fn plan_with_grid(list: &DrawList, view: &View, drawing_grid: DrawingGrid) -
     let max = view.max_texture as f64;
     let physical = view.matrix[0].hypot(view.matrix[1]);
     let to_world = invert(view.matrix);
+    let effect_density = drawing_grid.effect_density();
+    let on_view = matches!(drawing_grid, DrawingGrid::View(_)) && view.matrix[1] == 0.0 && view.matrix[2] == 0.0 && view.matrix[0] > 0.0 && view.matrix[3] > 0.0;
     let visible = mapped(to_world, screen);
     let visible = [visible[0], visible[1], visible[2] - visible[0], visible[3] - visible[1]];
     let mut out: Vec<Placement> = Vec::with_capacity(list.groups.len());
@@ -330,6 +354,10 @@ pub fn plan_with_grid(list: &DrawList, view: &View, drawing_grid: DrawingGrid) -
                     Placement { space: parent.space, rect: capped(rect, max), filter: None, camera: None, canvas: parent.canvas }
                 }
             }
+            Some(LayerKind::Raster { bounds }) if on_view => {
+                let rect = outward(grow(mapped(parent.space, [bounds[0], bounds[1], bounds[0] + bounds[2], bounds[1] + bounds[3]]), 2.0));
+                Placement { space: parent.space, rect: capped(intersect(rect, parent.rect), max), filter: None, camera: None, canvas: true }
+            }
             Some(LayerKind::Raster { bounds }) => {
                 // An entry without effects: the editor's grid for the view, resampled.
                 let region = mapped(invert(parent.space), parent.rect);
@@ -342,14 +370,15 @@ pub fn plan_with_grid(list: &DrawList, view: &View, drawing_grid: DrawingGrid) -
                     }
                 }
             }
-            Some(LayerKind::Entry { bounds, domain, scale, single_drawing: true, .. }) if drawing_grid == DrawingGrid::Destination => {
-                destination_layer(parent, stack, bounds, domain, scale, max)
+            Some(LayerKind::Entry { bounds, domain, scale, single_drawing, .. }) if on_view || (single_drawing && drawing_grid == DrawingGrid::Destination) => {
+                // The bounds hold every effect's padding already, but a single drawing's.
+                destination_layer(parent.at_density(effect_density), stack, bounds, domain, scale, max, single_drawing)
             }
             Some(LayerKind::Entry { bounds, domain, scale, padding, .. }) => {
                 // What of the parent is drawn, in world units. The grid itself is the
                 // editor's for the view (the camera image reuses the view's rasters).
                 let region = mapped(invert(parent.space), parent.rect);
-                match entry_raster(bounds, padding, physical, visible, view.max_texture, true) {
+                match entry_raster(bounds, padding, physical * effect_density, visible, view.max_texture, true) {
                     None => none,
                     Some((origin, ps, size)) => {
                         let space = [ps, 0.0, 0.0, ps, -origin[0] * ps, -origin[1] * ps];
@@ -366,11 +395,18 @@ pub fn plan_with_grid(list: &DrawList, view: &View, drawing_grid: DrawingGrid) -
                 }
             }
             Some(LayerKind::Nested { bounds, domain, scale }) => {
-                destination_layer(parent, stack, bounds, domain, scale, max)
+                destination_layer(parent, stack, bounds, domain, scale, max, true)
             }
             Some(LayerKind::Camera { canvas, camera }) => {
-                let c = camera_plan(stack, canvas, camera, view);
-                Placement { space: c.space, rect: capped([0.0, 0.0, c.size[0] as f64, c.size[1] as f64], max), filter: Some(c.filter), camera: Some(c.composite), canvas: false }
+                let c = camera_plan(stack, canvas, camera, view, effect_density);
+                let (mut rect, mut filter, mut composite) = (capped([0.0, 0.0, c.size[0] as f64, c.size[1] as f64], max), c.filter, c.composite);
+                if view.crop_scene {
+                    let margin = styk_eval::vfx::sampling_padding(stack, filter.scale, filter.output_size[0].max(filter.output_size[1])) + 2.0;
+                    rect = intersect(rect, outward(grow(mapped(invert(composite.to_screen), parent.rect), margin)));
+                    filter.origin = [filter.origin[0] + rect[0], filter.origin[1] + rect[1]];
+                    composite.show = intersect(composite.show, rect);
+                }
+                Placement { space: c.space, rect, filter: Some(filter), camera: Some(composite), canvas: false }
             }
         };
         out.push(placement);
@@ -380,10 +416,10 @@ pub fn plan_with_grid(list: &DrawList, view: &View, drawing_grid: DrawingGrid) -
 
 /// `withVfx` on the destination's current affine grid. Nested artwork and
 /// explicitly eligible direct drawing entries share this exact owner.
-fn destination_layer(parent: Placement, stack: &[Arc<Effect>], bounds: [f64; 4], domain: [f64; 4], scale: f64, max: f64) -> Placement {
+fn destination_layer(parent: Placement, stack: &[Arc<Effect>], bounds: [f64; 4], domain: [f64; 4], scale: f64, max: f64, padded: bool) -> Placement {
     let space = parent.space;
     let ps = density(space);
-    let pad = styk_eval::vfx::padding(stack, ps * scale, 0.0) + 2.0;
+    let pad = if padded { styk_eval::vfx::padding(stack, ps * scale, 0.0) } else { 0.0 } + 2.0;
     let b = mapped(space, [bounds[0], bounds[1], bounds[0] + bounds[2], bounds[1] + bounds[3]]);
     let full = [b[0].floor() - pad, b[1].floor() - pad, b[2].ceil() + pad, b[3].ceil() + pad];
     let margin = styk_eval::vfx::sampling_padding(stack, ps * scale, 0.0) + 2.0;
@@ -470,7 +506,7 @@ mod tests {
     }
 
     fn view() -> View {
-        View { matrix: [1.25, 0.0, 0.0, 1.25, 10.0, 20.0], size: [1000, 800], zoom: 1.25, pan: [10.0, 20.0], orient: IDENTITY, stretch: 1.0, camera_view: false, camera_limit: 2048.0, max_texture: 8192 }
+        View { matrix: [1.25, 0.0, 0.0, 1.25, 10.0, 20.0], size: [1000, 800], zoom: 1.25, pan: [10.0, 20.0], orient: IDENTITY, stretch: 1.0, camera_view: false, camera_limit: 2048.0, max_texture: 8192, crop_scene: false }
     }
 
     #[test]
@@ -493,6 +529,27 @@ mod tests {
         assert_eq!(destination[2].rect,world[2].rect);
         assert_eq!(destination[2].filter,world[2].filter);
         assert!(!destination[0].canvas,"plain cel sampling remains unchanged");
+    }
+
+    /// The performance mode: a 3D figure and artwork with effects lie on the view's own pixels, at half of them while things move
+    /// for the effects alone; a turned view keeps the ordinary grids.
+    #[test]
+    fn the_performance_mode_draws_on_the_views_own_pixels() {
+        let root = Group { parent: 0, depth: 0, opacity: 1.0, bounds: [0.0; 4], layer: NO_LAYER };
+        let group = |layer| Group { parent: 0, depth: 1, opacity: 1.0, bounds: [10.0, 10.0, 60.0, 50.0], layer };
+        let bounds = [10.0, 10.0, 50.0, 40.0];
+        let layers = vec![
+            EffectLayer { effects: None, kind: LayerKind::Raster { bounds } },
+            EffectLayer { effects: Some(Arc::new(vec![blur(4.0)])), kind: LayerKind::Entry { bounds, domain: bounds, scale: 1.0, padding: 0.0, single_drawing: false } },
+        ];
+        let list = list(vec![root, group(0), group(1)], layers);
+        let density = |p: &Placement| p.space[0] / view().matrix[0];
+        for (grid, model, effects) in [(DrawingGrid::View(0), 1.0, 1.0), (DrawingGrid::View(1), 1.0, 0.5)] {
+            let p = plan_with_grid(&list, &view(), grid);
+            assert_eq!((density(&p[1]), density(&p[2])), (model, effects), "{grid:?}");
+        }
+        let turned = View { matrix: [0.0, 1.25, -1.25, 0.0, 0.0, 0.0], ..view() };
+        assert_eq!(plan_with_grid(&list, &turned, DrawingGrid::View(0))[1].space, plan(&list, &turned)[1].space);
     }
 
     #[test]
@@ -607,7 +664,7 @@ mod tests {
     fn the_camera_image_maps_onto_the_artboard() {
         let stack = vec![blur(8.0)];
         let camera = CameraPose { x: 40.0, y: -10.0, scale: 0.8, angle: 0.1, is_default: false };
-        let c = camera_plan(&stack, [960, 540], Some(camera), &view());
+        let c = camera_plan(&stack, [960, 540], Some(camera), &view(), 1.0);
         // The workspace zoom times the camera's scale, below the 2048-pixel cap.
         let resolution: f64 = 1.25 * 0.8;
         assert_eq!(c.filter.output_size, [(960.0 * resolution).ceil(), (540.0 * resolution).ceil()]);
@@ -621,12 +678,12 @@ mod tests {
         assert!((top_left[0] - (10.0 + corner[0] * 1.25)).abs() < 1e-9 && (top_left[1] - (20.0 + corner[1] * 1.25)).abs() < 1e-9);
         // A capped preview: never more than 2048 pixels on its longest side.
         let near = View { zoom: 9.0, matrix: [9.0, 0.0, 0.0, 9.0, 0.0, 0.0], ..view() };
-        assert_eq!(camera_plan(&stack, [960, 540], None, &near).filter.output_size[0], 2048.0);
+        assert_eq!(camera_plan(&stack, [960, 540], None, &near, 1.0).filter.output_size[0], 2048.0);
         // An export follows the output, within the effect surface (4096 less its margin).
         let export = View { camera_view: true, zoom: 3.0, matrix: [3.0, 0.0, 0.0, 3.0, 0.0, 0.0], pan: [0.0; 2], camera_limit: f64::INFINITY, ..view() };
-        assert_eq!(camera_plan(&stack, [960, 540], None, &export).filter.output_size[0], 2880.0);
+        assert_eq!(camera_plan(&stack, [960, 540], None, &export, 1.0).filter.output_size[0], 2880.0);
         let huge = View { zoom: 8.0, matrix: [8.0, 0.0, 0.0, 8.0, 0.0, 0.0], ..export };
-        let width = camera_plan(&stack, [960, 540], None, &huge).filter.output_size[0];
+        let width = camera_plan(&stack, [960, 540], None, &huge, 1.0).filter.output_size[0];
         assert!(width < 3968.0 && width > 3700.0, "{width}");
     }
 
@@ -634,7 +691,7 @@ mod tests {
     fn a_stretched_export_maps_the_camera_image_onto_the_whole_output() {
         // 960×540 exported at 1920×540: twice the density across, the same down.
         let view = View { camera_view: true, zoom: 2.0, stretch: 0.5, matrix: [2.0, 0.0, 0.0, 1.0, 0.0, 0.0], size: [1920, 540], pan: [0.0; 2], camera_limit: f64::INFINITY, ..view() };
-        let c = camera_plan(&[blur(8.0)], [960, 540], None, &view);
+        let c = camera_plan(&[blur(8.0)], [960, 540], None, &view, 1.0);
         let corner = |x: f64, y: f64| apply(c.composite.to_screen, [x, y]);
         let s = c.composite.show;
         assert_eq!(corner(s[0], s[1]), [0.0, 0.0]);

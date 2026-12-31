@@ -145,10 +145,15 @@ impl Triangle {
         let step = self.step();
         for y in y0..y1 {
             let mut v = self.corner(x0, y);
+            let mut entered = false;
             for x in x0..x1 {
                 let mask = self.classify(samples, v);
                 if mask != 0 {
+                    entered = true;
                     f(x, y, mask, v);
+                } else if entered && samples.count == 1 {
+                    // One sample a pixel: a row's covered pixels are one run.
+                    break;
                 }
                 v = [v[0] + step[0], v[1] + step[1], v[2] + step[2]];
             }
@@ -177,7 +182,38 @@ pub(crate) fn quad(c: [[f32; 2]; 4], clip: [i64; 4], positions: &[[i64; 2]], mut
         return;
     }
     let setup = triangles.map(|t| t.map(|t| (t, t.samples(positions), t.step())));
+    // An upright rectangle covers the pixels inside its border whole: nothing to decide there, which is most of a layer.
+    let inside = interior(&c).filter(|_| triangles.iter().all(Option::is_some));
+    let every = ((1u16 << positions.len()) - 1) as u8;
     for y in y0..y1 {
+        let whole = inside.filter(|r| y >= r[1] && y < r[3]).map(|r| [r[0].max(x0), r[2].min(x1)]).filter(|r| r[1] > r[0]);
+        let mut from = x0;
+        if let Some([left, right]) = whole {
+            row(&setup, y, x0, left, &mut f);
+            for x in left..right {
+                f(x, y, every);
+            }
+            from = right;
+        }
+        row(&setup, y, from, x1, &mut f);
+    }
+}
+
+/// The pixels an upright rectangle (corners in the order of [`quad`]) covers whole, a border of two pixels left out of it
+/// (positions are snapped to 1/256): `None` for a turned quad.
+pub(crate) fn interior(c: &[[f32; 2]; 4]) -> Option<[i64; 4]> {
+    let upright = c[0][1] == c[1][1] && c[2][1] == c[3][1] && c[0][0] == c[2][0] && c[1][0] == c[3][0];
+    if !upright || !c.iter().flatten().all(|v| v.abs() < 1e7) {
+        return None;
+    }
+    let (x, y) = ([c[0][0].min(c[1][0]), c[0][0].max(c[1][0])], [c[0][1].min(c[2][1]), c[0][1].max(c[2][1])]);
+    let r = [x[0].ceil() as i64 + 1, y[0].ceil() as i64 + 1, x[1].floor() as i64 - 1, y[1].floor() as i64 - 1];
+    (r[2] > r[0] && r[3] > r[1]).then_some(r)
+}
+
+/// Pixels `x0..x1` of row `y` of the two triangles of [`quad`].
+fn row(setup: &[Option<(Triangle, Samples, [i64; 3])>; 2], y: i64, x0: i64, x1: i64, f: &mut impl FnMut(i64, i64, u8)) {
+    if x1 > x0 {
         let mut v = setup.map(|s| s.map(|(t, _, _)| t.corner(x0, y)).unwrap_or([0; 3]));
         for x in x0..x1 {
             let mut mask = 0;

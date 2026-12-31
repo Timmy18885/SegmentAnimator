@@ -481,6 +481,7 @@ impl Renderer {
             camera_view: view.camera_view,
             camera_limit: view.camera_limit,
             max_texture: self.device.limits().max_texture_dimension_2d,
+            crop_scene: false,
         }, self.drawing_grid);
         let sizes: Vec<[u32; 2]> = planned.iter().map(plan::Placement::size).collect();
         let largest = sizes.iter().skip(1).fold([0u32, 0u32], |a, s| [a[0].max(s[0]), a[1].max(s[1])]);
@@ -684,8 +685,10 @@ impl Renderer {
         // Depth runs: depth-buffered passes, created only for lists that have faces.
         let depth_runs = (!self.depth_faces.is_empty()).then(|| {
             let ranges = self.depth_faces.clone();
+            let flat_faces = self.flat_faces && !self.painted_faces;
             let pipelines = self.depth_pipelines();
-            DepthRuns { flat: pipelines.flat.clone(), faces: pipelines.faces.clone(), flat_generated: pipelines.flat_generated.clone(), ranges }
+            let faces = pipelines.flat_faces.as_ref().filter(|_| flat_faces).unwrap_or(&pipelines.faces);
+            DepthRuns { flat: pipelines.flat.clone(), faces: faces.clone(), flat_generated: pipelines.flat_generated.clone(), ranges }
         });
         // The camera rectangle is cleared in the frame pass, which has a depth buffer when the root holds faces of a depth run.
         let frame_faces = depth_runs.as_ref().is_some_and(|r| r.within(root.0..root.1));

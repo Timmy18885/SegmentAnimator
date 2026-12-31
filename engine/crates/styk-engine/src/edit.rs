@@ -47,6 +47,8 @@ struct Pose {
     vfx_tick: Option<f64>,
     /// Its generated effects, built when first drawn (again while incomplete).
     generators: Option<Arc<Batch>>,
+    /// The batch was thinned for the performance mode ([`EditOptions::quick`]).
+    quick: bool,
     /// The record it was made from, when the pose came as a record ([`EditScene::update_shown`]): the next one is
     /// read as its difference.
     record: Option<Value>,
@@ -110,7 +112,7 @@ impl Pose {
     }
 
     fn shared(frame: Arc<Frame>, used: u64, times: Times) -> Pose {
-        Pose { frame, scene: None, built_for: 0, used, motion_tick: times.motion, shot: None, vfx_tick: times.vfx, generators: None, record: None, prepared: None, memory: BuildMemory::default(), shapes: false }
+        Pose { frame, scene: None, built_for: 0, used, motion_tick: times.motion, shot: None, vfx_tick: times.vfx, generators: None, quick: false, record: None, prepared: None, memory: BuildMemory::default(), shapes: false }
     }
 
     /// What the scene camera does to this pose, worked out once per document generation
@@ -195,6 +197,7 @@ struct ListKey {
     background: Option<u32>,
     bypass_effects: bool,
     camera: bool,
+    quick: bool,
     /// Per onion skin: its frame and scene, opacity, tint, whether it is drawn on top and its hidden slots.
     ghosts: Vec<(Arc<Frame>, Arc<Scene>, u64, Option<[u8; 3]>, bool, Vec<u32>)>,
 }
@@ -217,6 +220,7 @@ impl ListKey {
             && self.background == other.background
             && self.bypass_effects == other.bypass_effects
             && self.camera == other.camera
+            && self.quick == other.quick
             && self.ghosts.len() == other.ghosts.len()
             && self.ghosts.iter().zip(&other.ghosts).all(|(a, b)| Arc::ptr_eq(&a.0, &b.0) && Arc::ptr_eq(&a.1, &b.1) && a.2 == b.2 && a.3 == b.3 && a.4 == b.4 && a.5 == b.5)
     }
@@ -258,6 +262,8 @@ pub struct EditOptions<'a> {
     pub anchor_budget_ms: f64,
     /// Drawing cels the interface holds live ([`styk_eval::live`]), drawn in place of their published tiles.
     pub live: Option<&'a styk_eval::live::LiveCels>,
+    /// The performance mode: generated effects are thinned further ([`styk_eval::vfx::generated::QUICK_DRAWN`]).
+    pub quick: bool,
 }
 
 /// A clock for hosts that give none: anchors are then always evaluated.
@@ -480,12 +486,14 @@ impl EditScene {
         self.refining = false;
         let mut batch = None;
         if let Some(anchors) = generation.anchors.as_ref().filter(|_| !options.bypass_effects) {
-            if current.generators.as_ref().is_none_or(|b| b.incomplete) {
+            if current.generators.as_ref().is_none_or(|b| b.incomplete) || current.quick != options.quick {
+                current.quick = options.quick;
+                let budget = if options.quick { styk_eval::vfx::generated::QUICK_DRAWN } else { styk_eval::vfx::generated::EDIT_DRAWN };
                 let clock = options.clock.unwrap_or(no_clock);
                 let deadline = if options.clock.is_some() { clock() + options.anchor_budget_ms } else { f64::INFINITY };
                 let sampler = anchors.sampler(clock, deadline);
                 // The interface thread draws this frame: its particles are thinned evenly within a budget.
-                current.generators = styk_eval::vfx::generated::build_within(&generation.prepared, &current.frame, &scene, current.vfx_tick, Some(&sampler), styk_eval::vfx::generated::EDIT_DRAWN).map(Arc::new);
+                current.generators = styk_eval::vfx::generated::build_within(&generation.prepared, &current.frame, &scene, current.vfx_tick, Some(&sampler), budget).map(Arc::new);
             }
             // Incomplete anchors, or a material the workers have not generated yet (drawn as soft discs meanwhile).
             self.refining = current.generators.as_ref().is_some_and(|b| b.incomplete || b.draws.iter().any(|d| d.material >= 0 && styk_eval::vfx::generated::atlas::ready(d.material as usize).is_none()));
@@ -503,7 +511,7 @@ impl EditScene {
                 });
             }
         }
-        let overrides = Overrides { hidden: &hidden, translations, background: options.background, bypass_effects: options.bypass_effects, generators: batch.as_deref(), live: options.live.map(|cels| styk_eval::live::LiveView { cels, base: generation.assets.pages }) };
+        let overrides = Overrides { hidden: &hidden, translations, background: options.background, bypass_effects: options.bypass_effects, generators: batch.as_deref(), live: options.live.map(|cels| styk_eval::live::LiveView { cels, base: generation.assets.pages }), plain_ghosts: options.quick };
         let frame = current.frame.clone();
         let mut scenes = Vec::with_capacity(options.onions.len());
         let mut ghost_keys = Vec::with_capacity(options.onions.len());
@@ -528,6 +536,7 @@ impl EditScene {
             background: options.background,
             bypass_effects: options.bypass_effects,
             camera: options.camera,
+            quick: options.quick,
             ghosts: ghost_keys,
         });
         if let (Some(key), Some((held, list))) = (&key, &self.last)
