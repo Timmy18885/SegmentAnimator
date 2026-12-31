@@ -178,12 +178,25 @@ export function createTimelineHeader(ctx, host) {
   playbackLimits.id = 'playback-range-button';
   playbackLimits.type = 'button';
   playbackLimits.dataset.variant = 'ghost';
-  playbackLimits.setAttribute('aria-haspopup', 'dialog');
-  playbackLimits.setAttribute('aria-expanded', 'false');
+  playbackLimits.setAttribute('aria-pressed', 'false');
   localizedMarkup(playbackLimits, `${icon('stretch-horizontal')}<span class="tl-playback-range-label"></span>`);
   localizedAttribute(playbackLimits, 'aria-label', 'timeline.playbackRange');
   loop.after(playbackLimits);
-  playbackLimits.addEventListener('click', () => playbackRangePopover?.isOpen ? playbackRangePopover.hide('toggle') : openPlaybackRange());
+  // A click switches the range: the selected frames, else the whole animation, whose brackets are then dragged on the
+  // ruler (timeline-ruler-marks.mjs). The exact frames are a right click away; touch, with no brackets, opens them.
+  const exactRange = () => playbackRangePopover?.isOpen ? playbackRangePopover.hide('toggle') : openPlaybackRange();
+  playbackLimits.addEventListener('click', () => {
+    if (document.documentElement.dataset.input === 'touch') return exactRange();
+    if (ctx.state.loopRange) return applyPlaybackRange(null);
+    const {start, end} = host.timeline?.selectedTimeRange ?? {}, total = ctx.editor.totalTicks;
+    applyPlaybackRange(playbackRangeFromFrames(...(end - start > 1 ? [start + 1, end] : [1, total]), total));
+  });
+  playbackLimits.addEventListener('contextmenu', event => {
+    event.preventDefault();
+    // Where the menu comes with the press, its release would close what opened before it.
+    const open = () => setTimeout(exactRange);
+    if (event.buttons) window.addEventListener('pointerup', open, {once: true, capture: true}); else open();
+  });
   // The readout is a button that opens Go to frame; its text stays #time-display's.
   const time = $('time-display');
   const readout = element('button', null, 'tl-readout');
@@ -257,7 +270,7 @@ export function createTimelineHeader(ctx, host) {
   localizedAttribute(tall, 'data-tooltip', "timeline.tall", {});
   localizedMarkup(tall, icon('panel-bottom'));
   appendLocalized(rulerTools, tall);
-  // The pointer interface: Layer height and Frame width as two buttons that open their slider, in place of the zoom slider.
+  // The pointer interface: one button that opens Layer height and Frame width as two sliders, in place of the zoom slider.
   const sizes = createSizeControls({parent: rulerTools, before: fit, iconButton, menuOptions: () => menuOptions(), say,
     timeline: () => host.timeline, rowHeight: () => ctx.state.settings.timelineRowHeight, setRowHeight: value => host.setRowHeight?.(value)});
 
@@ -375,7 +388,7 @@ export function createTimelineHeader(ctx, host) {
 
   // Exact output-frame limits work in both views. Simple's selected cards
   // include their entire exposure when transferred through Use selection.
-  let playbackRangePopover = null, rangeFirst = null, rangeLast = null, rangeSelection = null, rangeTotal = null;
+  let shownRange = '', playbackRangePopover = null, rangeFirst = null, rangeLast = null, rangeSelection = null, rangeTotal = null;
   function openPlaybackRange() {
     if (!host.timeline) return;
     if (!playbackRangePopover) {
@@ -553,6 +566,9 @@ export function createTimelineHeader(ctx, host) {
       setAttr(loop, 'aria-pressed', String(Boolean(ctx.state.loop)));
       const active = Boolean(ctx.state.loopRange);
       setAttr(playbackLimits, 'data-active', active ? '' : null);
+      setAttr(playbackLimits, 'aria-pressed', String(active));
+      const key = active ? `${ctx.state.loopRange.startTick}-${ctx.state.loopRange.endTick}` : '';
+      if (key !== shownRange) { shownRange = key; host.timeline?.update?.(); }
       const {start, end} = normalizePlaybackRange(ctx.state.loopRange, ctx.editor.totalTicks);
       if (setText(playbackLimits.lastChild, active ? `${start + 1}–${end}` : '')) requestFold();
       localizedAttribute(playbackLimits, 'data-tooltip', active ? 'timeline.playbackRangeActive' : 'timeline.playbackRange', {first: start + 1, last: end});
@@ -567,6 +583,10 @@ export function createTimelineHeader(ctx, host) {
     /** Go to frame, from the readout or a command. */
     openGoToFrame,
     openPlaybackRange,
+    /** The range as the ruler shows it, and a drag of its brackets. */
+    playbackRange: () => ctx.state.loopRange,
+    playing: () => ctx.state.playing,
+    setPlaybackRange: applyPlaybackRange,
     closePlaybackRange: () => playbackRangePopover?.hide('timeline-reset'),
   };
 }

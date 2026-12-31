@@ -1900,7 +1900,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Postavke radnog prostora moraju biti objekt JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Postavke radnog prostora premašuju ograničenje od {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Potrebna je povratna funkcija.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Mjerilo sučelja mora biti od 75 do 200 u koracima od 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Mjerilo sučelja mora biti od 75 do 250 u koracima od 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Ograničenja ovlasti pristupa izvornom projektu moraju biti pozitivna.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Odaberite naziv datoteke projekta s nastavkom .styk. Izvorne datoteke programa Pivot spremaju se putem izvoza.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Ovo otvaranje izvornog projekta više nije aktivno. Ponovno otvorite datoteku kako biste je spremili na izvornu lokaciju.",

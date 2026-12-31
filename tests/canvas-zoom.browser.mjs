@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {normalizeEditorSettings} from '../src/settings.mjs';
 
-assert.equal(normalizeEditorSettings().canvasZoomGesture, 'ctrl-scroll');
-assert.equal(normalizeEditorSettings({canvasZoomGesture:'invalid'}).canvasZoomGesture, 'ctrl-scroll');
+assert.equal(normalizeEditorSettings().canvasZoomGesture, 'scroll');
+assert.equal(normalizeEditorSettings({canvasZoomGesture:'invalid'}).canvasZoomGesture, 'scroll');
 const browser = await chromium.launch({channel:'chrome', headless:true});
 const page = await browser.newPage({viewport:{width:1280,height:900}});
 const errors = [];
@@ -18,6 +18,7 @@ const wheel = modifiers => page.evaluate(modifiers => {
 try {
   await page.goto(process.env.STYK_URL || 'http://127.0.0.1:47831');
   await page.waitForFunction(() => window.styk?.ready);
+  await page.evaluate(() => styk.settingsUI.commit({canvasZoomGesture:'ctrl-scroll'}));
   let before = await view();
   await wheel({});
   let after = await view();

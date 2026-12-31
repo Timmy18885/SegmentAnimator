@@ -5,7 +5,7 @@ import {DrawingResources,defaultTileBudget} from '../src/drawing-resources.mjs';
 import {applyTileChanges} from '../src/drawing-pixels.mjs';
 import {DrawingStroke} from './support/sketch-stroke.mjs';
 import {drawingEngineOperation} from '../src/engine/engine-drawing-worker.mjs';
-import {drawingMetadata,drawingMatrix,drawingPixelMatrix,inversePoint,transformPoint,migrateDrawingFigure} from '../src/drawing-model.mjs';
+import {isGap,drawingMetadata,drawingMatrix,drawingPixelMatrix,inversePoint,transformPoint,migrateDrawingFigure} from '../src/drawing-model.mjs';
 import {TileStore,TILE,TILE_BYTES,tileKey} from '../src/drawing-tiles.mjs';
 import {encodeTileBlob,decodeTileBlob,tileStoreFromList,TILE_BLOB_PREFIX} from '../src/drawing-tile-codec.mjs';
 import {encodeDrawingPNG,decodeDrawingPNG} from '../src/drawing-png.mjs';
@@ -83,10 +83,11 @@ test('Add Frame makes a blank only on the active drawing at a key, inside a hold
     e.addDrawingFrame();assert.equal(e.tick,3);assert.equal(e.drawingTarget().figure,undefined);assert.equal(e.drawingTarget().end,8);e.undo();
     const original=e.drawingTarget().figure, before=structuredClone(e.report._styk.layerSheet.tracks[id]);
     e.seek(12,{allowBeyondEnd:true});e.addDrawingFrame();assert.equal(e.drawingTarget().figure,undefined);assert.equal(e.drawingTarget().key.tick,12);
-    assert.deepEqual(e.report._styk.layerSheet.tracks[id].keys.map(k=>k.tick),[0,12]);
-    for(const tick of [0,7,8,11])assert.equal(e.drawingTarget(id,tick).figure,original,'previous cel holds through the gap');
+    assert.deepEqual(e.report._styk.layerSheet.tracks[id].keys.map(k=>[k.tick,isGap(k)]),[[0,false],[8,true],[12,false]]);
+    for(const tick of [0,7])assert.equal(e.drawingTarget(id,tick).figure,original);
+    for(const tick of [8,11])assert.equal(e.drawingTarget(id,tick).figure,undefined,'the frames between stay free');
     e.undo();assert.deepEqual(e.report._styk.layerSheet.tracks[id],before);
-    e.redo();assert.equal(e.drawingTarget(id,11).figure,original);assert.equal(e.drawingTarget(id,12).figure,undefined);
+    e.redo();assert.equal(e.drawingTarget(id,7).figure,original);assert.equal(e.drawingTarget(id,12).figure,undefined);
     for(const [key,value] of Object.entries(unrelated))assert.deepEqual(e.report._styk.layerSheet.tracks[key],value);
   }finally{resources.dispose();}
 });
@@ -255,7 +256,7 @@ test('blank replacement and next drawing preserve unrelated layers and boundarie
 });
 test('drawing target and atomic lock checks reject before mutation',()=>{
   const {e,resources}=fixture();try{
-    e.seek(20,{allowBeyondEnd:true});assert.throws(()=>e.prepareDrawingCel(),/Blank drawing/);
+    e.seek(20,{allowBeyondEnd:true});e.prepareDrawingCel();assert.deepEqual([e.drawingTarget().key.tick,e.drawingTarget().end],[20,21],'painting past the end takes that frame only');e.undo();
     const second=e.createDrawingLayer('Second');e.setLayerLocked(second.id,true);const before=e.serialize();
     assert.throws(()=>e.drawingKey(['layer-2',second.id],0,{blank:true}),/unlock/i);assert.deepEqual(e.serialize(),before);
     assert.throws(()=>e.assignFiguresToLayer([1],second.id),/drawing/i);
@@ -846,17 +847,17 @@ test('decoded tiles keep their published PNG as bytes for republication',()=>{
   const png=store.get(0,0).png;assert.ok(png instanceof Uint8Array);assert.deepEqual([...png.slice()],[1,2,3]);
 });
 
-test('distant copied drawings extend the preceding hold and remain independent',async()=>{
+test('distant copied drawings leave the frames between free and remain independent',async()=>{
   const {e,resources}=fixture();try{
     const {target}=await stroke(e);e.drawingKey(undefined,12);
-    assert.deepEqual(e.layerFrameKeys().map(k=>k.tick),[0,12]);
-    assert.equal(drawingMetadata(e.drawingTarget(e.activeLayerId,11).figure).celId,drawingMetadata(target.figure).celId);
+    assert.deepEqual(e.layerFrameKeys().map(k=>k.tick),[0,1,12]);
+    assert.equal(e.drawingTarget(e.activeLayerId,11).figure,undefined);
     const copy=e.drawingTarget(e.activeLayerId,12).figure;
     assert.notEqual(drawingMetadata(copy).celId,drawingMetadata(target.figure).celId);
     assert.deepEqual(storePixels(resources.entry(copy).store),storePixels(resources.entry(target.figure).store));
     e.drawingKey(undefined,15,{blank:true});e.drawingKey(undefined,20,{blank:true});
     assert.equal(e.drawingTarget(e.activeLayerId,19).figure,undefined,'an intentional last blank stays blank');
-    assert.deepEqual(e.layerFrameKeys().map(k=>k.tick),[0,12,15,20]);
+    assert.deepEqual(e.layerFrameKeys().map(k=>k.tick),[0,1,12,13,15,16,20]);
   }finally{resources.dispose();}
 });
 

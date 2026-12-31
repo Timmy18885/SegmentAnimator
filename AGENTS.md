@@ -30,7 +30,7 @@ Several agents and people work in this repository at the same time. Run `git sta
 | Import, file formats, saving | `docs/IMPORT-PIPELINE.md`, `docs/document-exports.md`, `docs/engine/formats-piv.md` |
 | Stylesheets | `docs/DESIGN-SYSTEM.md` |
 | Interface text and languages | `docs/LOCALIZATION.md`, `docs/TRANSLATING.md` |
-| Home, project list, tutorials | `docs/HOME.md`, `docs/TUTORIALS.md` |
+| Tutorials | `docs/TUTORIALS.md` |
 | The browser build | `docs/WEB.md`; Linux: `docs/LINUX.md` |
 | Packaging, updates, releases | `docs/DESKTOP-RELEASE.md`, `docs/UPDATES.md`, `docs/RELEASING.md` |
 | Anything for speed, or how speed is measured | `docs/PERFORMANCE.md` |

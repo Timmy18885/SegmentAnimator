@@ -1,4 +1,5 @@
 import {messageError} from '../localized-error.mjs';
+import {isStatic} from './read-view.mjs';
 // What the interface reads of a frame's structure: a segment's branch and the figures a selection of joined figures moves.
 /** Find a complete branch in linear time, retaining the document's segment order. */
 export function segmentBranchIndices(segments, handleId) {
@@ -14,6 +15,16 @@ export function segmentBranchIndices(segments, handleId) {
   const indices = [];
   for (let i = 0; i < segments.length; i++) if (ids.has(segments[i].segment_id)) indices.push(i);
   return indices;
+}
+/** The segments that turn as one with `handleId`: the moving segment it hangs from (`active`) and every static one fixed to it. */
+export function rigidPart(segments, handleId) {
+  const byId = new Map(segments.map(segment => [segment.segment_id, segment])), seen = new Set();
+  let driver = byId.get(handleId);
+  while (driver && isStatic(driver) && byId.has(driver.parent_id) && !seen.has(driver.segment_id)) { seen.add(driver.segment_id); driver = byId.get(driver.parent_id); }
+  const active = driver?.segment_id ?? handleId, ids = new Set([active]), queue = [active];
+  for (let i = 0; i < queue.length; i++) for (const segment of segments)
+    if (segment.parent_id === queue[i] && isStatic(segment) && !ids.has(segment.segment_id)) { ids.add(segment.segment_id); queue.push(segment.segment_id); }
+  return {active, ids};
 }
 /** Joins address object slots, never UIDs or segment-array indices. */
 export function resolveJoinSelection(frame, uids, ancestors = false) {

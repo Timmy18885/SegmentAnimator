@@ -7,6 +7,8 @@ export const DRAWING_MAX_PIXELS = 16 * 1024 * 1024;
 export const FILL_SOURCE_MAX_PIXELS = 64 * 1024 * 1024;
 export const EMPTY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
 export const drawingMetadata = figure => figure?._styk?.drawing;
+/** Whether a drawing layer's key opens a gap: frames nobody drew, not a blank drawing (engine/crates/styk-edit/src/drawing_structure.rs). */
+export const isGap = key => Boolean(key?.empty) && key.interpolation === 'hold';
 export const isDrawingLayer = layer => layer?.drawing?.version === 1;
 function drawingId() { return `cel-${globalThis.crypto.randomUUID()}`; }
 /** v2 drawing cel: an ordinary image figure whose raster lives in the sparse

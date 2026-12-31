@@ -2,7 +2,7 @@
 // BEGIN generated localization diagnostics
 const diagnosticEnglish = {
   "desktop.preload.errors.aCallbackIsRequired": "A callback is required.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "UI scale must be 75–200 in steps of 5."
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "UI scale must be 75–250 in steps of 5."
 };
 function diagnosticError(error, source, messageKey, messageParams = {}) {
   if (typeof source !== 'string') throw new TypeError(`Unknown error message: ${messageKey}`);
@@ -62,22 +62,16 @@ function systemMemoryBytes() {
   try { return ipcRenderer.sendSync('styk:memory-bytes') || 0; } catch { return 0; }
 }
 
-// Where this window starts ('home' or 'editor'), when the launch decides it (main.cjs startupView); else null.
-function startupView() {
-  const value = (process.argv ?? []).find(argument => argument.startsWith('--styk-startup-view='))?.slice('--styk-startup-view='.length);
-  return value === 'home' || value === 'editor' ? value : null;
-}
-
 // Every privileged operation has a narrow handler in main.cjs. No filesystem,
 // Node.js, Electron object, or arbitrary IPC channel crosses this boundary.
 contextBridge.exposeInMainWorld('stykDesktop', Object.freeze({
   isDesktop: true,
-  startupView: startupView(),
   // Page zoom keeps CSS layout, pointer coordinates and devicePixelRatio aligned.
-  setUIScale: percent => {
-    if (!Number.isFinite(percent) || percent < 75 || percent > 200 || percent % 5 !== 0)
+  // `base` is the zoom 100% stands for (src/ui-scale.mjs).
+  setUIScale: (percent, base = 1) => {
+    if (!Number.isFinite(percent) || percent < 75 || percent > 250 || percent % 5 !== 0 || !(base >= .5 && base <= 1))
       throw messageError(new RangeError(''), 'desktop.preload.errors.uiScaleMustBe75200InStepsOf5', {});
-    webFrame.setZoomFactor(percent / 100);
+    webFrame.setZoomFactor(percent * base / 100);
   },
   newWindow: () => ipcRenderer.invoke('styk:new-window'),
   beginSharedClipboardWrite: () => ipcRenderer.invoke('styk:shared-clipboard-write-begin'),
@@ -181,14 +175,6 @@ contextBridge.exposeInMainWorld('stykDesktop', Object.freeze({
   listRecentFiles: () => ipcRenderer.invoke('styk:recent-list'),
   openRecentFile: id => ipcRenderer.invoke('styk:recent-open', id),
   clearRecentFiles: () => ipcRenderer.invoke('styk:recent-clear'),
-  listProjects: () => ipcRenderer.invoke('styk:projects-list'),
-  openProject: id => ipcRenderer.invoke('styk:projects-open', id),
-  updateProject: (id, changes) => ipcRenderer.invoke('styk:projects-update', id, changes),
-  removeProject: id => ipcRenderer.invoke('styk:projects-remove', id),
-  revealProject: id => ipcRenderer.invoke('styk:projects-reveal', id),
-  getProjectPreview: id => ipcRenderer.invoke('styk:projects-preview', id),
-  setProjectPreview: options => ipcRenderer.invoke('styk:projects-preview-set', options),
-  changeProjectFolder: change => ipcRenderer.invoke('styk:projects-folder', change),
   saveFile: (options) => ipcRenderer.invoke('styk:save-file', options),
   beginFileWrite: (options) => ipcRenderer.invoke('styk:file-write-begin', options),
   beginProjectWrite: (options) => ipcRenderer.invoke('styk:project-write-begin', options),

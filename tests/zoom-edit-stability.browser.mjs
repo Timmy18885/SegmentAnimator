@@ -13,7 +13,7 @@ try {
     const page = await browser.newPage({viewport: {width: 1440, height: 960}}), errors = [], samples = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('crash', () => errors.push('Browser renderer crashed'));
     await page.addInitScript(() => localStorage.setItem('stykanimate.editor.settings.v1',
-      JSON.stringify({locale: 'en', canvasZoomGesture: 'ctrl-scroll'})));
+      JSON.stringify({locale: 'en', canvasZoomGesture: 'ctrl-scroll', revision: 2})));
     await page.goto(server.origin); await page.waitForFunction(() => window.styk?.ready);
     await page.evaluate(async () => (await import('/tests/support/stage-probe.mjs')).watchStage());
     const initial = await page.evaluate(async () => {

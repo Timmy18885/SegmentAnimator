@@ -1035,7 +1035,7 @@ callback belong to styk-wasm/browser adapters. Primitive records remain 64 bytes
 Final composed source/artifact and app receipts are recorded with the renderer
 milestone in the plan; earlier failing captures above remain historical evidence.
 
-**Home and project pictures** are read from the stage's canvas (`stagePicture` in `src/app.mjs`):
+**Project pictures** are read from the stage's canvas (`stagePicture` in `src/app.mjs`):
 the engine's canvas where the engine draws the scene. They need no path of their own.
 
 **The GPU first, then the CPU.** A thumbnail on the stage's device takes about a millisecond and

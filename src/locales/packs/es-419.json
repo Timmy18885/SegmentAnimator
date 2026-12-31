@@ -1931,7 +1931,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Las preferencias del espacio de trabajo deben ser un objeto JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Las preferencias del espacio de trabajo superan el límite de {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Se requiere una función de retorno.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La escala de la interfaz debe ser de 75 a 200, en incrementos de 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "La escala de la interfaz debe ser de 75 a 250, en incrementos de 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Los límites de capacidad de proyectos nativos deben ser positivos.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Elige un nombre de archivo de proyecto .styk. Los archivos de origen de Pivot se guardan mediante Exportar.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "La apertura de este proyecto nativo ya no está activa. Vuelve a abrir el archivo para guardar en su ubicación original.",
@@ -7228,6 +7228,9 @@
     "dockTabs.floatPinned": "Sacar y dejar fija",
     "dockTabs.pin": "Fijar: queda adelante y no se mueve",
     "dockTabs.unpin": "Soltar",
-    "timeline.frameOfTotal": "{frame} de {total}"
+    "timeline.frameOfTotal": "{frame} de {total}",
+    "timeline.size": "Alto de capa y ancho de fotograma",
+    "layerTimeline.deleteDrawing": "Borrar dibujo",
+    "layerTimeline.deleteDrawings": "Borrar dibujos"
   }
 }

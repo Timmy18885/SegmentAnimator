@@ -1,0 +1,137 @@
+/* The tutorials (docs/TUTORIALS.md). A tutorial (src/tutorials/tutorial-presenter.mjs) adds no row: its strip
+ * takes the stage header's start in Animate, its mark and Show me's pointer
+ * are fixed boxes above the editor and below menus and dialogs. Its colour is
+ * the rose of hints (--tint-fx), the one tint no editor state uses on the
+ * stage. */
+@layer features {
+  /* ---- A tutorial: the strip in the stage header ------------------------------------------------------------------- */
+  /* In Animate the lesson has the header's start to itself; in Draw and Build their own bar keeps it and the lesson waits. */
+  :where(.stage-head[data-lesson][data-workspace="animate"]) > .stage-head-start > :not(.tutorial-strip) { display: none; }
+  :where(.stage-head[data-lesson]:not([data-workspace="animate"])) > .stage-head-start > .tutorial-strip { display: none; }
+  /* The view toggles keep their glyphs: the sentence gets the room. */
+  :where(.stage-head[data-lesson]) .ui-button.stage-toggle { --_px: 0; inline-size: var(--control-md); }
+  :where(.stage-head[data-lesson]) .stage-toggle > .ui-label { display: none; }
+  .tutorial-strip {
+    flex: 1 1 0; display: flex; align-items: center; gap: var(--space-1-5); min-inline-size: 0;
+    block-size: var(--control-lg); padding-inline: 2px var(--space-1);
+    border-radius: var(--radius-pill); background: var(--tint-fx-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint-fx) 34%, transparent);
+    container: lesson / inline-size;
+  }
+  .tutorial-strip[data-state="done"], .tutorial-strip[data-state="finished"] { background: var(--success-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success-dot) 40%, transparent); }
+  .tutorial-strip > [hidden] { display: none; }
+  .ui-button.tutorial-strip-title { --_px: var(--space-2); --_h: var(--control-md); flex: none; gap: var(--space-1); color: var(--tint-fx-ink); font-variant-numeric: tabular-nums; }
+  .tutorial-strip-count { font: var(--type-small-strong); white-space: nowrap; }
+  .ui-button > .tutorial-strip-chevron { inline-size: var(--icon-xs); block-size: var(--icon-xs); opacity: 0.7; }
+  .tutorial-dots { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+  .tutorial-dots > i { inline-size: 6px; block-size: 6px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tint-fx) 26%, transparent); transition: inline-size var(--dur-base) var(--ease-out), background-color var(--dur-base); }
+  .tutorial-dots > i[data-state="done"] { background: var(--tint-fx); }
+  .tutorial-dots > i[data-state="current"] { inline-size: 16px; background: var(--tint-fx); }
+  .tutorial-say {
+    flex: 1 1 0; display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; margin: 0;
+    font: var(--type-ui-strong); color: var(--text-1);
+  }
+  .tutorial-say-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tutorial-say-check { display: none; flex: none; color: var(--success-text); }
+  .tutorial-say-check > svg { display: block; inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+  .tutorial-strip:where([data-state="done"], [data-state="finished"]) .tutorial-say-check { display: block; }
+  .tutorial-strip:where([data-state="done"], [data-state="finished"]) .tutorial-say { color: var(--success-text); }
+  .tutorial-strip > :is(.ui-button, .ui-icon-button) { flex: none; }
+  .tutorial-strip > .ui-button { --_h: var(--control-md); --_px: var(--space-3); }
+  .tutorial-strip > .ui-icon-button { --_s: var(--control-md); --_r: var(--radius-pill); }
+  /* The sentence is never cut: where it does not fit the strip it shows on the caption under the header instead
+   * (tutorial-presenter.mjs syncSay; the strip's own keeps its place so the measurement holds). */
+  .tutorial-strip[data-say-below] > .tutorial-say { visibility: hidden; }
+  .tutorial-caption {
+    display: flex; align-items: flex-start; gap: var(--space-1); max-inline-size: var(--w, 320px); margin: 0;
+    padding: var(--space-1-5) var(--space-3); border-radius: var(--radius-lg);
+    background: var(--surface-raised); color: var(--text-1); font: var(--type-ui-strong); text-wrap: pretty;
+    box-shadow: 0 0 0 1.5px var(--tint-fx), var(--elevation-2);
+  }
+  .tutorial-caption:where([data-state="done"], [data-state="finished"]) { color: var(--success-text); box-shadow: 0 0 0 1.5px var(--success-dot), var(--elevation-2); }
+  .tutorial-caption:where([data-state="done"], [data-state="finished"]) > .tutorial-say-check { display: block; margin-block-start: 1px; }
+  /* A narrower header: the dots go (the count says the same), Show me keeps its glyph, then Back and Leave move to the details. */
+  @container lesson (inline-size < 620px) {
+    .tutorial-dots { display: none; }
+    .tutorial-show > .ui-label { display: none; }
+    .tutorial-strip > .tutorial-show { --_px: 0; inline-size: var(--control-md); }
+  }
+  @container lesson (inline-size < 300px) {
+    .tutorial-strip-title > svg:first-child, .tutorial-back { display: none; }
+    .tutorial-strip > .ui-button { --_px: var(--space-2); }
+  }
+  @container lesson (inline-size < 190px) {
+    .tutorial-leave, .tutorial-show { display: none; }
+  }
+
+  /* The details: every step, the longer explanation. */
+  .tutorial-popover { inline-size: min(360px, calc(100vw - var(--space-4))); }
+  .tutorial-pop-line { margin: 0 0 var(--space-3); font: var(--type-small); color: var(--text-2); text-wrap: pretty; }
+  .tutorial-steps { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .tutorial-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: start; padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-sm); }
+  .tutorial-step[data-state="current"] { background: var(--tint-fx-soft); }
+  .tutorial-step-mark {
+    display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--radius-pill);
+    background: var(--surface-well); color: var(--text-2); font: var(--type-micro); font-variant-numeric: tabular-nums;
+  }
+  .tutorial-step-mark > svg { inline-size: var(--icon-xs); block-size: var(--icon-xs); }
+  .tutorial-step[data-state="done"] > .tutorial-step-mark { background: var(--success-soft); color: var(--success-text); }
+  .tutorial-step[data-state="current"] > .tutorial-step-mark { background: var(--tint-fx); color: var(--on-badge); }
+  .tutorial-step-text { display: grid; gap: var(--space-1); min-inline-size: 0; }
+  .tutorial-step-name { padding: 0; border: 0; background: none; color: var(--text-2); font: var(--type-ui); text-align: start; text-wrap: pretty; }
+  button.tutorial-step-name:where(:hover) { color: var(--text-1); text-decoration: underline; }
+  button.tutorial-step-name:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-2xs); }
+  .tutorial-step[data-state="current"] .tutorial-step-name { color: var(--text-1); font: var(--type-ui-strong); }
+  .tutorial-step[data-state="todo"] .tutorial-step-name { color: var(--text-3); }
+  .tutorial-step-more { margin: 0; font: var(--type-small); color: var(--text-2); text-wrap: pretty; }
+  .tutorial-step-shortcut { margin: 0; font: var(--type-small-strong); color: var(--tint-fx-ink); }
+  .tutorial-pop-foot { display: flex; justify-content: space-between; gap: var(--space-2); inline-size: 100%; }
+
+  /* ---- The mark and Show me's pointer -------------------------------------------------------------------------------- */
+  .tutorial-mark, .tutorial-ghost, .tutorial-caption { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: var(--z-floating); pointer-events: none; translate: var(--x, 0) var(--y, 0); }
+  .tutorial-mark[hidden], .tutorial-ghost[hidden], .tutorial-caption[hidden] { display: none; }
+  .tutorial-mark[data-kind="ring"] {
+    inline-size: var(--w, 0); block-size: var(--h, 0); border-radius: var(--radius-lg);
+    box-shadow: 0 0 0 2px var(--tint-fx), 0 0 0 6px color-mix(in srgb, var(--tint-fx) 24%, transparent);
+    transition: translate var(--dur-base) var(--ease-out), inline-size var(--dur-base) var(--ease-out), block-size var(--dur-base) var(--ease-out);
+  }
+  .tutorial-mark[data-kind="ring"].is-pulsing { animation: tutorial-ring 0.9s var(--ease-out) 3; }
+  @keyframes tutorial-ring {
+    from { box-shadow: 0 0 0 2px var(--tint-fx), 0 0 0 2px color-mix(in srgb, var(--tint-fx) 55%, transparent); }
+    to { box-shadow: 0 0 0 2px var(--tint-fx), 0 0 0 16px color-mix(in srgb, var(--tint-fx) 0%, transparent); }
+  }
+  /* A dot marks the exact place to drag from: it sits on the joint and breathes until the step is done. */
+  .tutorial-mark[data-kind="dot"]::before, .tutorial-mark[data-kind="dot"]::after {
+    content: ""; position: absolute; inset-block-start: -9px; inset-inline-start: -9px; inline-size: 18px; block-size: 18px; border-radius: 50%;
+  }
+  .tutorial-mark[data-kind="dot"]::before { background: var(--tint-fx); box-shadow: 0 0 0 2px var(--surface), var(--elevation-2); }
+  .tutorial-mark[data-kind="dot"]::after { box-shadow: 0 0 0 2px var(--tint-fx); animation: tutorial-dot 1.6s var(--ease-out) infinite; }
+  @keyframes tutorial-dot { from { scale: 1; opacity: 0.9; } to { scale: 2.6; opacity: 0; } }
+
+  .tutorial-ghost-pointer { position: absolute; inset-block-start: -3px; inset-inline-start: -5px; display: block; color: var(--text-1); transition: scale var(--dur-fast) var(--ease-out); transform-origin: 20% 12%; }
+  .tutorial-ghost-pointer > svg { display: block; inline-size: 28px; block-size: 28px; fill: var(--surface-raised); filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text-1) 35%, transparent)); }
+  .tutorial-ghost::before {
+    content: ""; position: absolute; inset-block-start: -14px; inset-inline-start: -14px; inline-size: 28px; block-size: 28px; border-radius: 50%;
+    background: color-mix(in srgb, var(--tint-fx) 30%, transparent); box-shadow: 0 0 0 2px var(--tint-fx); scale: 0; opacity: 0;
+    transition: scale var(--dur-fast) var(--ease-out), opacity var(--dur-fast);
+  }
+  .tutorial-ghost.is-down::before { scale: 1; opacity: 1; }
+  .tutorial-ghost.is-down > .tutorial-ghost-pointer { scale: 0.86; }
+  .tutorial-ghost.is-scrolling > .tutorial-ghost-pointer { animation: tutorial-scroll 0.5s var(--ease-in-out) 3 alternate; }
+  @keyframes tutorial-scroll { to { translate: 0 -10px; } }
+  .tutorial-ghost-note {
+    position: absolute; inset-block-start: 30px; inset-inline-start: 14px; inline-size: max-content; max-inline-size: 260px;
+    padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+    background: var(--surface-inverse); color: var(--text-inverse); font: var(--type-small-strong); box-shadow: var(--elevation-2);
+  }
+  .tutorial-ghost-note[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tutorial-mark[data-kind="dot"]::after, .tutorial-mark[data-kind="ring"].is-pulsing, .tutorial-ghost.is-scrolling > .tutorial-ghost-pointer { animation: none; }
+    .tutorial-mark[data-kind="ring"] { transition: none; }
+  }
+  @media (forced-colors: active) {
+    .tutorial-strip { outline: 1px solid CanvasText; }
+    .tutorial-mark[data-kind="ring"] { outline: 3px solid Highlight; box-shadow: none; }
+    .tutorial-mark[data-kind="dot"]::before { background: Highlight; forced-color-adjust: none; }
+  }
+}

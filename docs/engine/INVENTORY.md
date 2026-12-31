@@ -11,15 +11,15 @@ the old module is deleted; **stays** not engine logic. Shares are of the engine 
 
 | Rust owner | Modules | Source at start | js | partial | ported | verified | removed | Covered by Rust | Partly covered | Deleted |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `styk-doc` | 2 | 20 KiB | 1 | 1 | 0 | 0 | 0 | 0 % | 14 % | 0 % |
+| `styk-doc` | 2 | 21 KiB | 1 | 1 | 0 | 0 | 0 | 0 % | 17 % | 0 % |
 | `styk-drawing` | 37 | 182 KiB | 9 | 7 | 9 | 0 | 12 | 32 % | 21 % | 3 % |
-| `styk-edit` | 93 | 601 KiB | 22 | 11 | 1 | 4 | 55 | 67 % | 9 % | 63 % |
+| `styk-edit` | 93 | 602 KiB | 22 | 11 | 1 | 4 | 55 | 67 % | 9 % | 63 % |
 | `styk-engine` | 24 | 28 KiB | 6 | 0 | 0 | 0 | 18 | 63 % | 0 % | 63 % |
 | `styk-eval` | 80 | 327 KiB | 10 | 32 | 2 | 2 | 34 | 31 % | 56 % | 17 % |
 | `styk-export` | 16 | 80 KiB | 10 | 2 | 0 | 0 | 4 | 0 % | 6 % | 0 % |
 | `styk-formats` | 54 | 692 KiB | 20 | 6 | 1 | 22 | 5 | 70 % | 6 % | 7 % |
 | `styk-render` | 51 | 76 KiB | 4 | 1 | 0 | 0 | 46 | 35 % | 29 % | 35 % |
-| **Total** | 357 | 2006 KiB | 82 | 60 | 13 | 28 | 174 | 54 % | 17 % | 27 % |
+| **Total** | 357 | 2008 KiB | 82 | 60 | 13 | 28 | 174 | 54 % | 17 % | 27 % |
 
 ## Engine modules
 
@@ -406,7 +406,7 @@ Browser, Electron or operating-system service: stays in JS (or native), driven b
 | `desktop/preferences.cjs` |  | stays | Electron shell and services |
 | `desktop/preload.cjs` |  | stays | Electron shell and services |
 | `desktop/project-files.cjs` |  | stays | Electron shell and services |
-| `desktop/project-library.cjs` |  | stays | Electron shell and services |
+| `desktop/project-library.cjs` |  | removed | deleted with Home: the project list only it showed |
 | `desktop/public-library.cjs` |  | stays | Electron shell and services |
 | `desktop/recent-files.cjs` |  | stays | Electron shell and services |
 | `desktop/recovery.cjs` |  | stays | Electron shell and services |
@@ -534,9 +534,9 @@ Interface: stays in JS.
 | `src/export-video-quality.mjs` |  | stays | export dialog and request |
 | `src/figure-join-action.mjs` |  | stays |  |
 | `src/figure-types.mjs` |  | stays | what the interface asks of a document's figure types, through the read view |
-| `src/home/home-model.mjs` |  | stays |  |
-| `src/home/home-view.mjs` |  | stays |  |
-| `src/home/home.mjs` |  | stays |  |
+| `src/home/home-model.mjs` |  | removed | deleted: SegmentAnimator has no Home |
+| `src/home/home-view.mjs` |  | removed | deleted: SegmentAnimator has no Home |
+| `src/home/home.mjs` |  | removed | deleted: SegmentAnimator has no Home |
 | `src/hotkey-hints.mjs` |  | stays |  |
 | `src/hotkey-labels.mjs` |  | stays |  |
 | `src/hotkey-settings.mjs` |  | stays |  |
@@ -629,6 +629,7 @@ Interface: stays in JS.
 | `src/timeline-navigation.mjs` |  | stays |  |
 | `src/timeline-organization.mjs` |  | stays |  |
 | `src/timeline-rows.mjs` |  | stays |  |
+| `src/timeline-ruler-marks.mjs` |  | stays |  |
 | `src/timeline-size-controls.mjs` |  | stays |  |
 | `src/timeline.mjs` |  | removed | deleted: an alias of layer-timeline.mjs that only tests imported (83 bytes) |
 | `src/touch/canvas-touch.mjs` |  | stays |  |

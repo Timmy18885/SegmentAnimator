@@ -1796,7 +1796,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Tùy chọn không gian làm việc phải là một đối tượng JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Tùy chọn không gian làm việc vượt giới hạn {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Cần hàm gọi lại.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Tỷ lệ giao diện phải từ 75–200, theo bước 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Tỷ lệ giao diện phải từ 75–250, theo bước 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Giới hạn quyền truy cập dự án của ứng dụng máy tính phải dương.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Chọn tên tệp dự án .styk. Tệp nguồn Pivot được lưu qua chức năng Xuất.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Phiên mở dự án trong ứng dụng máy tính này không còn hoạt động. Mở lại tệp để lưu vào vị trí ban đầu.",

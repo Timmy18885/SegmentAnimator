@@ -8,9 +8,12 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Added
 
+- Performance mode, a button over the canvas: figures are drawn with hard edges so everything responds faster. Colors, sizes and exports stay the same.
+- Settings > Animation has Playback frames: show every frame, or skip some to keep the speed. Automatic skips only in performance mode.
 - A small picture of each layer beside its name on the timeline.
-- Layer height and frame width controls on the timeline, each an icon that opens a slider.
+- One button on the timeline opens two sliders: layer height and frame width.
 - Onion skin can keep fixed frames: click one on a layer's strip, or right-click the ruler.
+- Brackets on the timeline's ruler: drag the red and green ones for the onion skin, and the blue ones for the playback range.
 - The Library shows a preview on top, a list, and a folder with everything already in the project.
 - Panels can be pinned when floating and folded to an icon, and the tool bar docks on any of the four sides.
 - Window menu, and an Open recent submenu.
@@ -24,22 +27,31 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - `,` and `.` step one frame, Ctrl+P shows and hides the joints, and Ctrl+Shift+P searches commands.
 - A selected figure's commands appear in the tool bar.
 - Properties sections fold with a click.
+- The interface's 100% is now the size that used to be 80%.
+- The mouse wheel zooms the canvas. You can change it in Settings.
+- The playback range button turns the range on over the selected frames, or the whole animation.
+- On a drawing layer, making a frame in an empty cell makes only that frame, and Delete empties the cells of a drawing.
+- In Build, clicking a joint or a limb selects the whole part, and Delete removes it.
+- Tutorials are listed in the Help menu.
 - The app is now SegmentAnimator, a separate app that can be installed next to StykAnimate and opens the same projects.
 - Updates and release notes come from SegmentAnimator’s own releases.
 
 ### Performance
 
+- Playback no longer stops where an effect starts.
 - Moving, zooming and stepping with motion paths on is much smoother, even with every figure's hands and feet shown.
 
 ### Fixed
 
 - Onion skin no longer repeats the pose already on screen when you stand in the middle of a held pose.
+- Fixed red camera outlines piling up when zooming during playback.
 - Fixed some older Pivot figures (.stk) failing to import with “Unsupported STK layout”.
 - Fixed deep or long folder paths in the Library pushing the panel off the screen.
 
 ### Removed
 
-- The Simple timeline and the onion range markers on the ruler.
+- The Simple timeline.
+- The Home page. The app opens on the editor.
 - The app no longer sends usage statistics.
 
 ## [1.3.2]

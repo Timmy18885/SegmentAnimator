@@ -21,7 +21,6 @@ export function createTutorialProbe(ctx) {
   return () => ({
     /** The workspace (animate, draw or rig) and whether Home covers it. */
     get mode() { return ctx.mode(); },
-    get home() { return Boolean(state.home); },
     get tool() { return state.tool; },
     /** The canvas view: its zoom (1 is 100%), its offset in the stage, and whether it is the fitted view. */
     get zoom() { return state.view.scale; },

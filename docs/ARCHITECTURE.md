@@ -1,9 +1,7 @@
 # Desktop architecture
 
-The optional [private course workspace](COURSES.md) uses the Home file browser and inspector over
-the existing document exporter and project tabs. Browser and desktop share `src/course/`.
-Only the desktop adds a fixed-origin authenticated transport via `desktop/course-proxy.cjs`.
-The independent Worker under `course/` is not bundled into either client.
+The private course workspace ([COURSES.md](COURSES.md)) isn't part of the app: `src/course/` and `course/` stay in the
+repository, but nothing opens them since SegmentAnimator has no Home page.
 
 StykAnimate separates the editable Pivot document, background work, and presentation. Changing the renderer or transport should not change file semantics or editor commands.
 
@@ -62,7 +60,7 @@ the interface (and, for unported subsystems, the engine) during the port.
 
 Several projects can be open in one window; one is live in the editor and the others rest as detached editor sessions with their history. See [Project tabs](PROJECT-TABS.md).
 
-The app opens on Home, a page over the workspace with the person's projects (the desktop's project list), Start and the tutorials; it holds no document and steps aside when one comes to the front. Tutorials run in the editor itself on a practice animation, their strip in the stage header. See [Home](HOME.md) and [Tutorials](TUTORIALS.md).
+The app opens on the editor. Tutorials run in the editor itself on a practice animation, their strip in the stage header. See [Tutorials](TUTORIALS.md).
 
 `editor.mjs` is the interface's view of the open document: its records as the engine session last published them, and the selection, playhead, active layer and layer focus the interface moves itself. Every edit is a call the session runs (`SESSION_COMMANDS` in `src/engine/engine-commands.mjs`); it works on native figure IDs, object UIDs, segment record order, joins, media tables and keyframes, records its history and answers with the patch the editor applies. Selection, editor visibility/locks, viewport transforms, and renderer caches are distinct from animation data. Shared definition edits propagate through instances and remain undoable. Rig topology traversals avoid recursive stack growth and repeated full-tree scans.
 
@@ -246,7 +244,7 @@ Settings → Animation → Playback includes “Fit view when playback starts”
 by default. Disabling it preserves the current canvas zoom and pan on transport
 start. The preference persists through the existing editor settings store.
 
-`src/ui-scale.mjs` owns the 75%–200% presentation range, five-percent steps,
+`src/ui-scale.mjs` owns the 75%–250% presentation range (100% is a page zoom of 0.8, `UI_SCALE_BASE`; touch keeps 1), five-percent steps,
 normalization, and application through the narrow desktop `setUIScale` preload
 API. `EditorSettings` persists `uiScale` through the existing editor preferences
 store and reapplies it at startup. Old or invalid preferences default to 100%.

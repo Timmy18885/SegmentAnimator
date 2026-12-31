@@ -1873,7 +1873,7 @@ const messages = {
   "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Les préférences de l’espace de travail doivent être un objet JSON.",
   "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Les préférences de l’espace de travail dépassent la limite de {value} KB.",
   "desktop.preload.errors.aCallbackIsRequired": "Une fonction de rappel est requise.",
-  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "L’échelle de l’interface doit être comprise entre 75 et 200, par pas de 5.",
+  "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "L’échelle de l’interface doit être comprise entre 75 et 250, par pas de 5.",
   "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Les limites de capacité des projets natifs doivent être positives.",
   "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Choisissez un nom de fichier de projet .styk. Les fichiers source Pivot s’enregistrent par la fonction Exporter.",
   "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Cette ouverture de projet natif n’est plus active. Rouvrez le fichier pour l’enregistrer à son emplacement d’origine.",

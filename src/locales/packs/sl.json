@@ -1931,7 +1931,7 @@
     "desktop.preferences.errors.workspacePreferencesMustBeAJSONObject": "Nastavitve delovnega prostora morajo biti objekt JSON.",
     "desktop.preferences.errors.workspacePreferencesExceedTheValueKBLimit": "Nastavitve delovnega prostora presegajo omejitev {value} KB.",
     "desktop.preload.errors.aCallbackIsRequired": "Zahtevana je povratna funkcija.",
-    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Merilo vmesnika mora biti od 75 do 200 v korakih po 5.",
+    "desktop.preload.errors.uiScaleMustBe75200InStepsOf5": "Merilo vmesnika mora biti od 75 do 250 v korakih po 5.",
     "desktop.projectFiles.errors.nativeProjectCapabilityLimitsMustBePositive": "Omejitve dostopa do izvornih projektov morajo biti pozitivne.",
     "desktop.projectFiles.errors.chooseAStykProjectFilenamePivotSourceFilesAreSavedThroughExport": "Izberite ime datoteke projekta .styk. Izvorne datoteke Pivot se shranijo z izvozom.",
     "desktop.projectFiles.errors.thisNativeProjectOpenIsNoLongerActiveReopenTheFileToSaveToItsOriginalLocation": "Ta seja odpiranja izvornega projekta ni več aktivna. Znova odprite datoteko, da jo shranite na izvorno mesto.",

@@ -207,7 +207,7 @@ test('opacity and colour only restyle the skins, and a document is never changed
     assert.deepEqual(plan(editor, {onionOpacity: .7}).ghosts.map(ghost => ghost.tick), skins.ghosts.map(ghost => ghost.tick));
     const red = plan(editor, {onionBeforeColor: '#ff0000'});
     assert.deepEqual(red.ghosts[0].tint, [255, 0, 0]);
-    assert.deepEqual(red.ghosts.at(-1).tint, [0x54, 0x9d, 0xe7], 'the other side keeps its colour');
+    assert.deepEqual(red.ghosts.at(-1).tint, [0x43, 0xb5, 0x7a], 'the other side keeps its colour');
     assert.equal(plan(editor, {onionTint: false}).ghosts[0].tint, null);
     assert.equal(JSON.stringify(editor.report), original);
   } finally { owner.release(); }
