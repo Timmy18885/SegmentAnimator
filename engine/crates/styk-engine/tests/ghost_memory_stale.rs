@@ -16,7 +16,8 @@ fn clock() -> f64 {
 }
 
 const STATE: &str = r#"{"tick":0,"frameIndex":0,"selectedUid":null,"selectedUids":[],"selectedJoint":-1,"layerTimeline":true,"propertyChannels":true}"#;
-const REQUEST: &str = r##"{"onionMode":"frames","onionBefore":2,"onionAfter":2,"onionStep":1,"onionRangeBefore":10,"onionRangeAfter":10,"onionScope":"all","onionJoined":true,"onionOpacity":0.4,"onionFade":true,"onionTint":true,"onionBeforeColor":"#e76b70","onionAfterColor":"#549de7","onionShowOnTop":false,"hidden":[]}"##;
+/// The fixed frames are skins even where nothing moves (`vfx/clips.json`: only its effects change).
+const REQUEST: &str = r##"{"onionMode":"frames","onionBefore":2,"onionAfter":2,"onionStep":1,"onionRangeBefore":10,"onionRangeAfter":10,"onionScope":"all","onionJoined":true,"onionOpacity":0.4,"onionFade":true,"onionTint":true,"onionBeforeColor":"#e76b70","onionAfterColor":"#549de7","onionShowOnTop":false,"onionFixed":[2,9],"hidden":[]}"##;
 
 fn republished(generation: &Generation, id: u64) -> Generation {
     Generation { id, lineage: generation.lineage, revision: generation.revision, prepared: generation.prepared.clone(), assets: generation.assets.clone(), open_ms: 0.0, anchors: generation.anchors.clone() }
@@ -61,5 +62,20 @@ fn ghosts_kept_across_generations_draw_what_fresh_ghosts_draw() {
         }
         assert!(compared > 0, "{name}: ghosts were exercised");
         let _ = Arc::strong_count(&base.prepared);
+    }
+}
+
+/// Figures that stand still have no skins of the ticks around them, but the ones a moving camera shifts by their layer's parallax do.
+#[test]
+fn a_still_pose_has_skins_only_where_parallax_moves_it() {
+    for (name, some) in [("eval/parallax-layers.json", true), ("vfx/clips.json", false)] {
+        let bytes = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../styk-eval/tests/fixtures").join(name)).unwrap();
+        let engine = Engine::new(clock, Budgets::for_device(None));
+        let opened = engine.open_document(OpenSource::Json { bytes: &bytes, name }, OpenOptions { layer_timeline: true }, &|| false).expect("opens");
+        let mut session = opened.start_session(STATE).expect("a session");
+        let view = r#"{"tick":4,"frameIndex":0}"#;
+        session.show(view, false).unwrap();
+        let set = session.onions(view, &REQUEST.replace("[2,9]", "[]")).unwrap();
+        assert_eq!(!set.ghosts.is_empty(), some, "{name}");
     }
 }

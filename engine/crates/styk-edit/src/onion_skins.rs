@@ -151,8 +151,15 @@ impl Editor {
                 None => objects,
             }
         };
-        let there = figures(&self.ghost_record(cache, records, prepared, tick)?);
-        Ok(there == figures(&self.document_frame()?))
+        let (there, here) = (self.ghost_record(cache, records, prepared, tick)?, self.document_frame()?);
+        Ok(figures(&there) == figures(&here) && self.same_depth(&there, &here))
+    }
+
+    /// Whether the layers with parallax lie in the same place in both frames: they do where the camera is the same, whatever their poses.
+    fn same_depth(&self, there: &Value, here: &Value) -> bool {
+        let parallax = |layer: &Value| layer.path(&["parallax", "enabled"]).is_some_and(Value::truthy);
+        let moves = self.report.path(&["_styk", "layers", "byId"]).and_then(Value::as_obj).is_some_and(|layers| layers.iter().any(|(_, layer)| parallax(layer)));
+        !moves || there.get("camera") == here.get("camera")
     }
 
     /// The layers of the document that draw (`layer.drawing`), and the ones that are visible, by id.
@@ -399,13 +406,13 @@ impl Editor {
         let (drawing, invisible) = self.layer_flags();
         let layer_of = |uid: u32| crate::frame::layer_of(layers.as_ref(), uid);
         // Every tick: a tick that holds the pose on show adds nothing to it.
-        let shown = if settings.frames && !candidates.is_empty() { Some(crate::frame::objects_of(&self.document_frame()?)) } else { None };
+        let shown = if settings.frames && !candidates.is_empty() { let frame = self.document_frame()?; Some((crate::frame::objects_of(&frame), frame)) } else { None };
         let mut ghosts = Vec::with_capacity(candidates.len());
         for candidate in candidates {
             let scope = crate::prof::scope("onions::evaluate");
             let record = self.ghost_record(cache, &mut records, &prepared, candidate.tick)?;
             drop(scope);
-            if !candidate.fixed && shown.as_ref().is_some_and(|shown| *shown == crate::frame::objects_of(&record)) {
+            if !candidate.fixed && shown.as_ref().is_some_and(|(shown, frame)| *shown == crate::frame::objects_of(&record) && self.same_depth(&record, frame)) {
                 continue;
             }
             let _scope = crate::prof::scope("onions::hidden");

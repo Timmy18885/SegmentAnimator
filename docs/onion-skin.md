@@ -15,7 +15,7 @@ sheet exists. Camera, Scene and other layers cannot use up its neighbouring pose
 blank exposures are skipped. The pose on show is never a skin: inside a held pose
 the skin before is the key before it, unless the held figure still moves (joined to
 one that does, or by a channel of its own). In output-frame mode the ticks that show
-the pose on show are left out. The selected range is a distance in ticks, and Step
+the pose on show are left out (with parallax layers, only where the camera is the same too). The selected range is a distance in ticks, and Step
 spaces the keys within each layer. Drawing layers show the nearest drawings either
 side of the playhead, never repeating the one on screen. Native keyframes remain
 compatibility sources; their indices do not identify authored layer keys. A document
