@@ -12,8 +12,13 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - Settings > Animation has Playback frames: show every frame, or skip some to keep the speed. Automatic skips only in performance mode.
 - A small picture of each layer beside its name on the timeline.
 - One button on the timeline opens two sliders: layer height and frame width.
-- Onion skin can keep fixed frames: click one on a layer's strip, or right-click the ruler.
-- Brackets on the timeline's ruler: drag the red and green ones for the onion skin, and the blue ones for the playback range.
+- Onion skin can keep fixed frames, together with the ones around the playhead: click one on the ruler. They have their own colour.
+- Onion skin can show only the frames where something changes, and each frame has its own opacity.
+- Drag the thick brackets on the timeline's ruler to choose what plays. They are always in view, and an end on the last frame stays there when you add more.
+- On the timeline, drag the end of any pose to stretch it, the top of any key to move it, and the corner of a selection to repeat it.
+- Hide or lock several layers in one drag over their eyes or locks.
+- Hints beside the pointer say what each part of the timeline does.
+- Settings for how the timeline looks (brackets, in-between frames, layer colour) and for the size of the icons.
 - The Library shows a preview on top, a list, and a folder with everything already in the project.
 - Panels can be pinned when floating and folded to an icon, and the tool bar docks on any of the four sides.
 - Window menu, and an Open recent submenu.
@@ -22,8 +27,9 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 
 ### Changed
 
-- New look: flat, compact and closer to classic animation programs, with a taller timeline, a bar for the tool in use and a status bar.
-- Click the curve between two poses to change their easing.
+- New look: flat, compact and closer to classic animation programs, with quiet colours, a taller timeline, a bar for the tool in use and a status bar.
+- Auto key is now in Settings, under Animation.
+- Click the curve between two poses to change their easing. Constant poses no longer show one.
 - `,` and `.` step one frame, Ctrl+P shows and hides the joints, and Ctrl+Shift+P searches commands.
 - The commands for a figure, a part, a joint or the camera appear in the tool bar, and Properties keeps only the values.
 - Properties sections fold with a click.

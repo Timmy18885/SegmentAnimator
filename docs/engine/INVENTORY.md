@@ -573,9 +573,10 @@ Interface: stays in JS.
 | `src/movieclip-ui.mjs` |  | stays |  |
 | `src/onion-controller.mjs` |  | stays |  |
 | `src/onion-controls.mjs` |  | stays |  |
-| `src/onion-frame-field.mjs` |  | stays |  |
-| `src/onion-range-drag.mjs` |  | stays |  |
-| `src/onion-range.mjs` |  | stays | the range the controls show and the counts the onion request carries (the plan is styk-edit onion_skins.rs) |
+| `src/onion-frame-field.mjs` |  | removed | deleted: each onion skin has an opacity of its own (src/onion-controls.mjs) |
+| `src/onion-plan.mjs` |  | stays | which frames are onion skins, for the request and the ruler (the drawing is styk-edit onion_skins.rs) |
+| `src/onion-range-drag.mjs` |  | removed | deleted with the ranges it dragged |
+| `src/onion-range.mjs` |  | removed | deleted: src/onion-plan.mjs lists the frames the onion request carries |
 | `src/pen-input.mjs` |  | stays |  |
 | `src/pivot/read-view.mjs` |  | stays | What the interface reads of stored data without evaluating it: colours, the static flag, the shortest turn, the timeline index. |
 | `src/playback-advance.mjs` |  | stays | which tick playback shows next: every one, or the one the clock has reached |
@@ -618,7 +619,9 @@ Interface: stays in JS.
 | `src/text-preview.mjs` |  | stays |  |
 | `src/theme-bootstrap.js` |  | stays |  |
 | `src/theme.mjs` |  | stays |  |
+| `src/timeline-cell-gestures.mjs` |  | stays | what a press on the timeline's cells takes hold of, and its preview |
 | `src/timeline-header.mjs` |  | stays |  |
+| `src/timeline-hints.mjs` |  | stays | the line beside the pointer over the timeline |
 | `src/timeline-host.mjs` |  | stays |  |
 | `src/timeline-hotkeys.mjs` |  | stays |  |
 | `src/timeline-layer-drag.mjs` |  | stays |  |

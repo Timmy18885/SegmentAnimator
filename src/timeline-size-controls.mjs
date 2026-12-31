@@ -7,16 +7,13 @@ import {createPopover} from './ui/ui-popover.mjs';
 import {icon} from './icons.mjs';
 import {setAttr, setHidden, setProp, setText, setVar} from './ui/dom-write.mjs';
 import {appendLocalized, localizedAttribute, localizedMarkup} from './localization-bindings.mjs';
-import {ROW, ROW_RANGE} from './timeline-rows.mjs';
+import {FRAME_RANGE, FRAME_WIDTH, ROW, ROW_RANGE} from './timeline-rows.mjs';
 
-/** The grid's width per frame at the start, in px (layer-timeline.mjs). */
-const FRAME_WIDTH = 14;
 const LABEL = 'timeline.size';
 
-/** `parent` takes the button (before `before`); `timeline()` is the mounted component. Returns {setShown, sync}. */
-export function createSizeControls({parent, before, iconButton, menuOptions, say, timeline, rowHeight, setRowHeight}) {
-  const button = iconButton(parent, 'stretch-both', say(LABEL), {size: 'sm'}), body = document.createElement('div');
-  parent.insertBefore(button, before);
+/** `parent` takes the button; `timeline()` is the mounted component. Returns {setShown, sync}. */
+export function createSizeControls({parent, iconButton, menuOptions, say, timeline, rowHeight, setRowHeight}) {
+  const button = iconButton(parent, 'bars', say(LABEL), {size: 'sm'}), body = document.createElement('div');
   button.classList.add('tl-size');
   localizedAttribute(button, 'aria-label', LABEL);
   localizedAttribute(button, 'data-tooltip', LABEL);
@@ -52,7 +49,7 @@ export function createSizeControls({parent, before, iconButton, menuOptions, say
   };
   const sliders = [
     slider({name: 'stretch-vertical', key: 'timeline.layerHeight', className: 'tl-layer-height', range: () => ROW_RANGE, read: rowHeight, write: setRowHeight, initial: ROW}),
-    slider({name: 'stretch-horizontal', key: 'timeline.frameWidth', className: 'tl-frame-width', range: () => timeline()?.zoomRange ?? {min: 1, max: 36},
+    slider({name: 'stretch-horizontal', key: 'timeline.frameWidth', className: 'tl-frame-width', range: () => timeline()?.zoomRange ?? FRAME_RANGE,
       read: () => timeline()?.pxPerTick ?? FRAME_WIDTH, write: value => timeline()?.setZoom?.(value), initial: FRAME_WIDTH}),
   ];
   const syncAll = () => { for (const {sync} of sliders) sync(); };

@@ -1351,7 +1351,7 @@ const canvasHandleView = createCanvasHandles({editor, state, builderMode: () => 
 const canvasHandles = canvasHandleView.handles, drawCanvasHandles = canvasHandleView.draw;
 let onionControls;
 const onionController = new OnionController({editor,
-  getSettings: () => state.settings, getEnabled: () => state.onion,
+  getSettings: () => state.settings, getEnabled: () => state.onion, getRange: () => state.loopRange,
   onCommit: patch => editorSettings.commit(patch),
   onToggle: () => actions["toggle-onion"](), onRender: () => requestRender(), onError: fail});
 let pathControls;
@@ -1862,7 +1862,6 @@ function updateTitle() {
 /** Auto key belongs to the Advanced timeline: edits on held frames key the playhead instead of the preceding key. */
 function syncAutoKey() {
   editor.autoKey = Boolean(state.settings.autoKey);
-  for (const button of document.querySelectorAll('[data-action="toggle-auto-key"]')) button.setAttribute("aria-pressed", String(editor.autoKey));
   $("timeline")?.closest(".timeline-panel")?.classList.toggle("auto-keying", editor.autoKey);
 }
 function syncSelectionControls() {
@@ -5339,7 +5338,8 @@ async function init() {
       if (patch.playbackQuality !== undefined && state.playing) selectPlaybackQuality();
       if (patch.hotkeys) { hotkeys.setBindings(next.hotkeys); refreshHotkeyHints(hotkeys); }
       onionController.sync();
-      if (patch.timelineRowHeight !== undefined) timelineUI?.resize?.();
+      if (patch.iconSize !== undefined) document.documentElement.dataset.icons = next.iconSize;
+      if (['timelineRowHeight', 'timelineBracket', 'timelineTween', 'timelineTint', 'onionOnRuler', 'onionFixed', 'onionRelative'].some(key => key in patch)) timelineUI?.resize?.();
       syncAutoKey();
       if (patch.motionPathRange !== undefined || patch.motionPathAllTargets !== undefined) trails.clear();
       state.handles = drawingController?.active ? false : next.showHandles;
@@ -5366,6 +5366,7 @@ async function init() {
     onDonate: desktop?.openDonate ? () => desktop.openDonate() : undefined,
   });
   state.settings = editorSettings.value;
+  document.documentElement.dataset.icons = state.settings.iconSize;
   // The touch interface (docs/TOUCH.md): decided before the shell lays out, kept current as the window turns.
   touchMode = installTouchMode({ getSetting: () => state.settings.touchInterface });
   window.styk.touch = touchMode;

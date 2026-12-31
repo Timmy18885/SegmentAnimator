@@ -1,53 +1,68 @@
-// The brackets on the timeline's ruler (src/timeline-ruler-marks.mjs): where they stand and what a drag of each sets.
+// What the timeline's ruler carries (src/timeline-ruler-marks.mjs): the range's two brackets and the onion skins' strips.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {beginRulerMark, endRulerMark, moveRulerMark, rulerMarkAt, rulerMarks} from '../src/timeline-ruler-marks.mjs';
+import {beginRulerMark, endRulerMark, moveRulerMark, playheadTabShift, rangeBrackets, resetRulerMark, rulerZone} from '../src/timeline-ruler-marks.mjs';
 
-function sheet({range = null, onion = true, touch = false, playing = false} = {}) {
-  const set = [], patches = [], state = {range, before: 3, after: 2};
-  return {set, patches, state, timeline: {
-    pxPerTick: 10, colors: {accent: 'blue'}, editor: {tick: 10, totalTicks: 48}, gesture: null, update() {},
-    _touch: () => touch, _offsetX: () => 0,
-    header: {playbackRange: () => state.range, playing: () => playing, setPlaybackRange: value => { state.range = value; set.push(value); }},
-    onionController: {getEnabled: () => onion, settings: {onionBeforeColor: 'red', onionAfterColor: 'green'},
-      snapshot: () => ({before: {span: state.before}, after: {span: state.after}}),
-      begin() {}, preview: (owner, patch) => patches.push(patch), commit: () => patches.push('commit')},
+function sheet({range = null, lanes = ['fixed', 'relative'], touch = false, offset = 0, width = 400, on = true} = {}) {
+  const set = [], calls = [], state = {range, offset};
+  const marks = [[7, -1, 3], [8, -1, 2], [9, -1, 1], [11, 1, 1], [12, 1, 2]].map(([tick, side, distance]) => ({tick, side, distance, opacity: distance < 3 ? 0.5 : 0}));
+  return {set, calls, state, timeline: {
+    pxPerTick: 10, width, colors: {}, editor: {tick: 10, totalTicks: 48}, gesture: null, update() {},
+    _touch: () => touch, _offsetX: () => state.offset,
+    header: {playbackRange: () => state.range, setPlaybackRange: value => { state.range = value; set.push(value); }},
+    onionController: {lanes, getEnabled: () => on, isFixed: tick => tick === 4, marks: () => marks, begin() {}, commit: () => calls.push('commit'), cancel() {},
+      countPatch: (side, count) => ({side, count}), preview: (owner, patch) => calls.push(patch), toggleLevel: (...at) => calls.push(at)},
   }};
 }
-const at = x => ({row: -1, x, y: 20}), drag = (timeline, from, to) => {
-  const mark = rulerMarkAt(timeline, at(from));
-  timeline.gesture = beginRulerMark(timeline, mark, {clientX: from, pointerId: 1});
-  moveRulerMark(timeline, timeline.gesture, at(to));
-  const gesture = timeline.gesture; timeline.gesture = null; endRulerMark(timeline, gesture);
-  return mark.kind;
-};
+const ruler = (x, y = 30) => ({row: -1, x, y, tick: Math.floor(x / 10)});
+function drag(timeline, from, to, y) {
+  const zone = rulerZone(timeline, ruler(from, y)), gesture = timeline.gesture = beginRulerMark(timeline, zone, {clientX: from, pointerId: 1});
+  if (to !== from) moveRulerMark(timeline, gesture, ruler(to, y), {clientX: to});
+  timeline.gesture = null; endRulerMark(timeline, gesture);
+  return zone.kind;
+}
 
-test('the onion skins stand before and after the playhead, the range at its ends', () => {
+test('each strip and the brackets answer in their own place, the rest of the ruler scrubs', () => {
   const {timeline} = sheet({range: {startTick: 0, endTick: 20}});
-  assert.deepEqual(rulerMarks(timeline).map(({kind, edge, color}) => [kind, edge, color]),
-    [['range-start', 0, 'blue'], ['range-end', 20, 'blue'], ['onion-before', 7, 'red'], ['onion-after', 13, 'green']]);
-  assert.equal(rulerMarkAt(timeline, at(100)), null, 'the rest of the ruler still scrubs');
-  assert.equal(rulerMarkAt(timeline, {row: -1, x: 70, y: 3}), null, 'the top edge fixes frames');
+  assert.equal(rulerZone(timeline, ruler(45, 5)).kind, 'fixed');
+  assert.equal(rulerZone(timeline, ruler(95, 16)).kind, 'relative');
+  assert.equal(rulerZone(timeline, ruler(200, 16)), null, 'no frame of the onion skins there');
+  assert.equal(rulerZone(timeline, ruler(3)).kind, 'range-start');
+  assert.equal(rulerZone(timeline, ruler(198)).kind, 'range-end');
+  assert.equal(rulerZone(timeline, ruler(100)), null);
+  assert.equal(rulerZone(timeline, {...ruler(3), row: 0}), null);
+  assert.equal(rulerZone(sheet({touch: true, range: {startTick: 0, endTick: 5}}).timeline, ruler(3)), null, 'touch has none');
 });
 
-test('no bracket under touch, nor the onion skins\' while they are off or the animation plays', () => {
-  assert.deepEqual(rulerMarks(sheet({touch: true, range: {startTick: 0, endTick: 5}}).timeline), []);
-  assert.deepEqual(rulerMarks(sheet({onion: false}).timeline), []);
-  assert.deepEqual(rulerMarks(sheet({playing: true}).timeline), []);
+test('a bracket whose frame is out of view waits at the edge, and a drag brings it from there', () => {
+  const {timeline, set} = sheet({range: {startTick: 0, endTick: 48, tail: true}, offset: 60});
+  const at = rangeBrackets(timeline);
+  assert.deepEqual([at.start, at.end, at.startAway, at.endAway], [0, 400, true, true]);
+  assert.equal(drag(timeline, 4, 40), 'range-start');
+  assert.deepEqual(set, [{startTick: 10, endTick: 48, tail: true}]);
 });
 
-test('a drag sets the frames before and after, never past the playhead', () => {
-  const {timeline, patches} = sheet();
-  assert.equal(drag(timeline, 70, 42), 'onion-before');
-  assert.equal(drag(timeline, 130, 181), 'onion-after');
-  drag(timeline, 70, 400);
-  assert.deepEqual(patches, [{onionRangeBefore: 6}, 'commit', {onionRangeAfter: 7}, 'commit', {onionRangeBefore: 0}, 'commit']);
+test('a range keeps one frame at least, and one that reaches the last frame stays there', () => {
+  const {timeline, set} = sheet({range: {startTick: 0, endTick: 20}, width: 600});
+  drag(timeline, 0, 52); drag(timeline, 200, 590); drag(timeline, 480, 10);
+  assert.deepEqual(set, [{startTick: 5, endTick: 20, tail: false}, {startTick: 5, endTick: 48, tail: true}, {startTick: 5, endTick: 6, tail: false}]);
+  drag(timeline, 58, 58);
+  assert.equal(set.length, 3, 'a press that does not move changes nothing');
+  resetRulerMark(timeline, {kind: 'range-start'}); resetRulerMark(timeline, {kind: 'range-end'});
+  assert.deepEqual(set.at(-1), {startTick: 0, endTick: 48, tail: true}, 'a double click takes each to its end');
 });
 
-test('a drag of the range keeps one frame at least and stays inside the animation', () => {
-  const {timeline, set} = sheet({range: {startTick: 0, endTick: 20}, onion: false});
-  assert.equal(drag(timeline, 0, 52), 'range-start');
-  assert.equal(drag(timeline, 200, 900), 'range-end');
-  drag(timeline, 480, 10);
-  assert.deepEqual(set, [{startTick: 5, endTick: 20}, {startTick: 5, endTick: 48}, {startTick: 5, endTick: 6}]);
+test('a click on a frame of the onion skins switches it, a drag says how far they go', () => {
+  const {timeline, calls} = sheet();
+  drag(timeline, 85, 85, 16);
+  drag(timeline, 95, 75, 16);
+  assert.deepEqual(calls, [[-1, 2], {side: -1, count: 3}, 'commit']);
+});
+
+test("the playhead's tab steps aside from a bracket", () => {
+  const {timeline} = sheet({range: {startTick: 0, endTick: 20}});
+  assert.ok(playheadTabShift(timeline, 5) > 0);
+  assert.ok(playheadTabShift(timeline, 195) < 0);
+  assert.equal(playheadTabShift(timeline, 100), 0);
+  assert.equal(playheadTabShift(sheet().timeline, 5), 0);
 });

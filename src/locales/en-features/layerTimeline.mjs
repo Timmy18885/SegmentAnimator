@@ -7,8 +7,6 @@ export default Object.freeze({
   "layerTimeline.selectLayer": "Select layer {name}",
   "layerTimeline.rename": "Rename {name}",
   "layerTimeline.frame": "{name}, frame {value}{value2}",
-  "layerTimeline.fitAnimation": "Fit animation",
-  "layerTimeline.fitSelectedFrames": "Fit selected frames",
   "layerTimeline.revealPlayhead": "Reveal playhead",
   "layerTimeline.findLayers": "Find layers",
   "layerTimeline.showAllLayersOnCanvas": "Show all layers on canvas",

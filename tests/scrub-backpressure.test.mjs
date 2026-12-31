@@ -21,7 +21,7 @@ test('busy scrubbing coalesces targets and release forces the exact final seek',
 test('pending scrub follows the pointer visually without changing document time',()=>{
     const timeline=Object.assign(Object.create(Timeline.prototype),{
       editor:{tick:2},pendingScrub:11,pxPerTick:14,_offsetX:()=>0,
-      playhead:{style:{}},playheadLabel:{textContent:''},
+      playhead:{style:{}},playheadLabel:{textContent:'',style:{getPropertyValue:()=>'',setProperty(){}}},
     });
     timeline._syncPlayhead();
     assert.equal(timeline.playheadLabel.textContent,'12');

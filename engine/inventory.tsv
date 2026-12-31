@@ -376,9 +376,10 @@ src/native-video-frame-worker.mjs	platform	styk-export	js	encoders and sinks (We
 src/object-identity.mjs	engine	styk-eval	removed	Deleted: the engine allocates identities (styk-edit) (443 bytes)
 src/onion-controller.mjs	ui	-	stays	
 src/onion-controls.mjs	ui	-	stays	
-src/onion-frame-field.mjs	ui	-	stays	
-src/onion-range-drag.mjs	ui	-	stays	
-src/onion-range.mjs	ui	-	stays	the range the controls show and the counts the onion request carries (the plan is styk-edit onion_skins.rs)
+src/onion-frame-field.mjs	ui	-	removed	deleted: each onion skin has an opacity of its own (src/onion-controls.mjs)
+src/onion-plan.mjs	ui	-	stays	which frames are onion skins, for the request and the ruler (the drawing is styk-edit onion_skins.rs)
+src/onion-range-drag.mjs	ui	-	removed	deleted with the ranges it dragged
+src/onion-range.mjs	ui	-	removed	deleted: src/onion-plan.mjs lists the frames the onion request carries
 src/onion-skin.mjs	engine	styk-edit	removed	deleted: the session plans the onion skins (styk-edit onion_skins.rs) and the stage draws them; the drawing cels' prefetch moved to src/drawing-cel-prefetch.mjs (19636 bytes)
 src/onion-surface-cache.mjs	engine	styk-render	removed	deleted with the JavaScript renderer: the engine stage and playback draw and prepare every frame
 src/paint.mjs	engine	styk-eval	partial	Rust: segment paints and gradients in draw lists; normalizePaint, segmentPaint, samplePaint, parseColor and hexColor for recolouring (styk-edit/src/recolor.rs); CSS and SVG helpers still JS
@@ -537,7 +538,9 @@ src/theme.mjs	ui	-	stays
 src/thumbnail-renderer.mjs	engine	styk-engine::thumbnails	removed	removed; src/engine/engine-thumbnails.mjs draws frame thumbnails with the stage or the preview worker
 src/thumbnail-validity.mjs	engine	styk-engine::thumbnails	js	
 src/thumbnail-worker.mjs	engine	styk-engine::thumbnails	removed	removed; the stage and the engine's preview worker draw thumbnails and in-between previews
+src/timeline-cell-gestures.mjs	ui	-	stays	what a press on the timeline's cells takes hold of, and its preview
 src/timeline-header.mjs	ui	-	stays	
+src/timeline-hints.mjs	ui	-	stays	the line beside the pointer over the timeline
 src/timeline-host.mjs	ui	-	stays	
 src/timeline-hotkeys.mjs	ui	-	stays	
 src/timeline-layer-drag.mjs	ui	-	stays	

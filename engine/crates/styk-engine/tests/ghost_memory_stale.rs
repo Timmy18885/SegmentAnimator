@@ -77,5 +77,11 @@ fn a_still_pose_has_skins_only_where_parallax_moves_it() {
         session.show(view, false).unwrap();
         let set = session.onions(view, &REQUEST.replace("[2,9]", "[]")).unwrap();
         assert_eq!(!set.ghosts.is_empty(), some, "{name}");
+        // The plan the interface sends: the same, and what it fixed stays.
+        let plan = r#""onionPlan":[{"tick":3,"distance":1,"side":-1,"opacity":0.5},{"tick":9,"distance":0,"side":0,"opacity":0.5}],"hidden":[]"#;
+        let set = session.onions(view, &REQUEST.replace(r#""hidden":[]"#, plan)).unwrap();
+        let ticks: Vec<f64> = set.ghosts.iter().map(|ghost| ghost.tick).collect();
+        assert_eq!(ticks.contains(&3.0), some, "{name}");
+        assert!(ticks.contains(&9.0), "{name}: a fixed frame is always shown");
     }
 }

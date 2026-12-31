@@ -46,9 +46,6 @@
   .tl-controls > .divider { display: none; }
   .tl-controls > .tl-play { --_s: var(--control-lg); margin-inline: var(--space-0-5); }
   .tl-controls > .tl-loop { margin-inline-start: var(--space-1); }
-  .tl-playback-range { --_px: var(--space-1); gap: var(--space-1); font-variant-numeric: tabular-nums; }
-  .tl-playback-range[data-active] { color: var(--accent-text); background: var(--accent-soft); }
-  .tl-playback-range-label:empty { display: none; }
   .tl-readout {
     display: inline-flex; align-items: center; block-size: var(--control-md);
     margin-inline-start: var(--space-1); padding: 0 var(--space-1-5);
@@ -68,16 +65,10 @@
   .tl-fps > input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 0; }
 
   .tl-onion { margin: 0; padding: 0; border: 0; gap: 0; }
-  /* Auto key (Advanced only): a record dot that fills red while edits key the playhead; the playhead turns red too. */
-  .tl-autokey { gap: var(--space-1); }
-  .tl-autokey-dot { inline-size: 8px; block-size: 8px; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0.7; }
-  .tl-autokey:where([aria-pressed="true"]) { color: var(--danger-text); }
-  .tl-autokey:where([aria-pressed="true"]) .tl-autokey-dot {
-    border-color: var(--danger-dot); background: var(--danger-dot); opacity: 1;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger-dot) 22%, transparent);
+  /* Auto key (Settings > Animation): the playhead's tab wears a white dot while an edit keys the frame. */
+  .timeline-panel:where(.auto-keying) .layer-timeline .sheet-playhead > span::before {
+    content: ""; display: inline-block; inline-size: 5px; block-size: 5px; margin-inline-end: 3px; border-radius: 50%; background: currentColor; vertical-align: 1.5px;
   }
-  .timeline-panel:where(.simple-mode) .tl-autokey { display: none; }
-  .timeline-panel:where(.auto-keying) .layer-timeline { --sheet-playhead: var(--danger-dot); --sheet-playhead-tab: var(--danger-dot); }
   /* Audio's dot: only while the animation has sound. */
   .tl-audio:where([data-has-audio="true"])::after {
     inset: 5px 5px auto auto; inline-size: 6px; block-size: 6px;
@@ -88,17 +79,19 @@
   .tl-head:where([data-fold~="zoom"]) .tl-ruler-tools > .tl-zoom { display: none; }
   .tl-head:where([data-fold~="together"]) .tl-together > :is(.ui-label, .range-edit-count),
   .tl-head:where([data-fold~="cel"]) .tl-cel-main > .ui-label,
-  .tl-head:where([data-fold~="add"]) .tl-add > .ui-label,
-  .tl-head:where([data-fold~="autokey"]) .tl-autokey > .ui-label {
+  .tl-head:where([data-fold~="add"]) .tl-add > .ui-label {
     position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .tl-head:where([data-fold~="together"]) .tl-together,
-  .tl-head:where([data-fold~="add"]) .tl-add,
-  .tl-head:where([data-fold~="autokey"]) .tl-autokey { --_px: 0; inline-size: var(--control-md); }
-  /* Last, where even the glyphs do not fit, Next copy's commands lead Timeline ⋯. */
+  .tl-head:where([data-fold~="add"]) .tl-add { --_px: 0; inline-size: var(--control-md); }
+  /* Last, where even the glyphs do not fit, Next copy's commands go too. */
   .tl-head:where([data-fold~="celmenu"]) .tl-cel,
-  .tl-head:where([data-fold~="autokeymenu"]) .tl-autokey,
   .tl-head:where([data-fold~="playbackrangemenu"]) .tl-playback-range { display: none; }
+
+  /* The slim bar gives up its name, then the clock, then the frame rate. */
+  .tl-head:where([data-fold~="title"]) > .tl-start > .timeline-title,
+  .tl-head:where([data-fold~="time"]) .tl-readout > :where(#frame-time),
+  .tl-head:where([data-fold~="rate"]) .tl-fps { display: none; }
 
   /* The frame rate folds at compact width (into the Scene's Rate), restated over this sheet's display. */
   :where(:root[data-tier="compact"], :root[data-tier="minimal"]) .tl-head .tl-fps { display: none; }
@@ -107,7 +100,7 @@
   :where(:root[data-tier="minimal"]) .tl-head .tl-readout { margin-inline-start: 0; padding-inline: var(--space-1); font: var(--type-small-strong); font-variant-numeric: tabular-nums; }
   :where(:root[data-tier="minimal"]) .tl-head > :is(.tl-start, .tl-end) { gap: var(--space-0-5); }
 
-  /* ---- The view tools: zoom, Fit timeline, Tall timeline, then a hairline before Onion ---- */
+  /* ---- The view tools: zoom, Tall timeline, then a hairline before Onion ---- */
   .shell-timeline-body:where(:not(:popover-open)) { position: relative; }
   .tl-end > .tl-ruler-tools {
     display: flex; align-items: center; gap: var(--space-0-5);
@@ -121,7 +114,7 @@
   :where(:root[data-tier="narrow"], :root[data-tier="compact"]) .timeline-toolbar.tl-head { column-gap: var(--space-2); }
   :where(:root[data-tier="compact"]) .tl-zoom > .ui-slider { inline-size: 48px; }
   :where(:root[data-tier="compact"], :root[data-tier="minimal"]) .tl-zoom > .tl-zoom-glyph { display: none; }
-  /* Minimal: the view tools leave the header (zoom stays on Ctrl + wheel, Fit leads Timeline ⋯). */
+  /* Minimal: the view tools leave the header (zoom stays on Ctrl + wheel). */
   :where(:root[data-tier="minimal"]) .tl-end > .tl-ruler-tools { display: none; }
   /* Tall timeline means nothing while the timeline is folded to its header. */
   :where(.shell-bottom[data-state="strip"]) .tl-ruler-tools > .tl-tall { display: none; }

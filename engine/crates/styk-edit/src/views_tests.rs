@@ -269,6 +269,20 @@ fn onions(editor: &Editor, request: &str) -> std::sync::Arc<crate::OnionSet> {
 
 const SKINS: &str = r##""onionMode":"keyframes","onionBefore":1,"onionAfter":1,"onionStep":1,"onionRangeBefore":10,"onionRangeAfter":10,"onionScope":"all","onionJoined":true,"onionOpacity":0.4,"onionFade":true,"onionTint":true,"onionBeforeColor":"#e76b70","onionAfterColor":"#549de7","onionShowOnTop":false"##;
 
+/// The interface's own plan (`onionPlan`, src/onion-plan.mjs) is drawn as it is: the counts, the fade and the fixed frames of
+/// the settings don't reach it.
+#[test]
+fn a_plan_of_the_interface_is_drawn_as_it_is() {
+    let editor = editor_at(5.0);
+    let plan = r##""onionPlan":[{"tick":2,"distance":3,"side":-1,"opacity":0.2,"layer":null},{"tick":4,"distance":1,"side":-1,"opacity":0.5,"layer":null},{"tick":9,"distance":0,"side":0,"opacity":0.3,"layer":null},{"tick":5,"distance":0,"side":0,"opacity":0.3,"layer":null}],"onionFixedColor":"#102030""##;
+    let set = onions(&editor, &format!("{{{SKINS},{plan},\"hidden\":[]}}"));
+    let mut skins: Vec<_> = set.ghosts.iter().map(|ghost| (ghost.tick, (ghost.opacity * 100.0).round() / 100.0, ghost.tint)).collect();
+    skins.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(skins.iter().map(|skin| (skin.0, skin.1)).collect::<Vec<_>>(), vec![(2.0, 0.2), (4.0, 0.5), (9.0, 0.3)], "never the frame on show");
+    assert_eq!(skins[2].2, Some([0x10, 0x20, 0x30]));
+    assert!(onions(&editor, &format!("{{{SKINS},\"onionPlan\":[],\"hidden\":[]}}")).ghosts.is_empty(), "an empty plan shows none");
+}
+
 #[test]
 fn each_layer_has_the_keys_either_side_of_the_playhead_as_its_onion_skins() {
     let editor = editor_at(15.0);

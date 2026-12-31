@@ -57,12 +57,6 @@ export const timelineOrganizationMethods = {
     if (top < offset + above) this._scrollToY(top - above);
     else if (bottom > offset + view) this._scrollToY(bottom - view);
   },
-  fitFrameRange(selection = false) {
-    const start = selection ? this.start : 0;
-    const end = selection ? this.end + 1 : this.editor.totalTicks;
-    this.setZoom(Math.min(36, (this.width - 32) / Math.max(1, end - start)));
-    this._scrollToX(Math.max(0, start * this.pxPerTick - 16));
-  },
   _syncOrganization() {
     this.focusedLayerIds = this.editor.getLayerFocus()?.ids ?? null;
     const count = this.visibleLayerCount;

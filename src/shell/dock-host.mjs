@@ -245,8 +245,9 @@ export function createDockHost({document: doc = globalThis.document, window: win
     islandTools ??= createIslandTools({document: doc, workspace: workspaceApi, show: id => showPanel(id), signal,
       glyphOf: id => descriptor(id)?.icon ?? 'panel-right', nameKeyOf: id => descriptor(id)?.titleKey});
     for (const group of s.groups) {
-      if (group.state !== 'docked') continue;
-      if (group.timeline) islandTools.sync(timeline, {group: group.id, tabs: group.tabs, active: 'timeline'}, timeline.querySelector('.timeline-toolbar > [data-slot="end"]') ?? timeline);
+      // The timeline keeps its bar, and its buttons, while it is collapsed.
+      if (group.state !== 'docked' && !(group.timeline && group.state === 'header')) continue;
+      if (group.timeline) islandTools.sync(timeline, {group: group.id, tabs: group.tabs, active: 'timeline', collapsed: group.collapsed, foldable: true}, timeline.querySelector('.timeline-toolbar > [data-slot="end"]') ?? timeline);
       else if (islands.get(group.id)) islandTools.sync(islands.get(group.id), {group: group.id, tabs: group.tabs, active: group.active});
     }
     for (const float of s.floats) if (islands.get(float.group)) islandTools.sync(islands.get(float.group), {...float, float: float.id});
@@ -418,6 +419,19 @@ export function createDockHost({document: doc = globalThis.document, window: win
       setAttr(button, 'data-group', group);
       return [button, ...stripActions(id)];
     });
+    // A group its own button folded opens again from the first button of its strip.
+    if (findGroup(layoutNow(), group)?.collapsed) {
+      let button = strip.querySelector(':scope > .shell-strip-expand');
+      if (!button) {
+        button = doc.createElement('button');
+        button.type = 'button';
+        button.className = 'ui-icon-button shell-strip-expand';
+        localizedMarkup(button, icon('expand'));
+        for (const attribute of ['aria-label', 'data-tooltip']) localizedAttribute(button, attribute, 'dockTabs.expand');
+        button.addEventListener('click', () => workspaceApi.collapse(group, false), {signal});
+      }
+      buttons.unshift(button);
+    }
     order(strip, buttons);
     for (const button of [...strip.children]) if (!buttons.includes(button)) button.remove();
   }
