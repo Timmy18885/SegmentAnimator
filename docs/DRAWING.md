@@ -13,39 +13,49 @@ Drawing cels never become Build figures.
 
 ## Workflow
 
-- **B / E:** Brush / Eraser. Ink, Brush pen, Pencil, Liner, Nib, Marker,
-  Soft, Airbrush, Charcoal, Chalk, Dry brush, Sponge, Blender and Oil presets
-  are starting points; each defines the whole tip, dynamics and blend.
-  A live preview stroke in Properties reflects the current tip. Size,
-  opacity, flow, hardness, pressure curves and smoothing remain editable with
-  the same numeric fields and scrubbing used elsewhere. **Tip** sets the
-  shape (Round, or the Chalk, Bristle and Sponge image tips), roundness,
-  angle (fixed, following the stroke direction, or following pen tilt) and
-  spacing. **Stroke** sets the start and end tapers and the smoothing mode:
-  Average (a trailing average) or Pulled string (the tip moves only once the
-  pointer pulls it past the string length, and the stroke ends at the tip).
-  **Texture** chooses the grain (Noise, Paper, Canvas), its strength and
-  scale; grain is anchored to the drawing, so overlapping strokes reveal the
-  same paper, and it caps how much paint a pixel can hold, so pits stay light
-  however often they are painted. **Dynamics** maps pressure to size, opacity
-  and flow and adds size, opacity and angle jitter and scatter. **Pen
-  pressure** is a global tablet curve (a Bézier with Soft, Linear and Firm
+- **B / E:** Brush / Eraser. The brushes are MyPaint's: its engine
+  (libmypaint, ported to Rust in `styk-drawing`) and its collection of 196
+  brushes in seven groups, shown with their own pictures in Properties, the
+  quick bar and the pop-up palette. A click on a group's name opens or closes
+  it. Size, opacity and hardness are the everyday controls; hardness and size
+  are the brush's own settings, opacity multiplies the whole brush.
+- **Brush settings** (the sliders icon under the brushes) opens a window beside
+  the canvas with all 65 MyPaint settings, in groups. The curve icon of a
+  setting shows what changes it while painting: any of the 18 inputs (pressure,
+  fine and gross speed, random, stroke, direction, tilt, barrel rotation, attack
+  angle, zoom, grid position…), each with its own curve. Drag a point, double-click
+  to add or remove one. A change applies to the brush in use at once; the
+  library keeps it when it is saved. The head's buttons put the brush back,
+  save it and export it.
+- **.myb files:** the import button reads one or several MyPaint brush files
+  (version 3), and export writes one MyPaint opens. Settings and inputs a later
+  MyPaint adds are kept as they are.
+- **Painting:** **Lock alpha** paints only where there is paint; **Colorize**
+  changes the hue and saturation of what is painted and keeps its light and
+  shade. Both add to what the brush itself does (`lock_alpha`, `colorize`).
+  Smudging, erasing, posterizing and pigment (spectral) mixing are settings of the brush.
+- **Stabilizer:** the slider in the quick bar and in Properties, 0 to 100 %,
+  for the brush, the eraser and the lasso fill. **Average** follows Clip Studio
+  Paint's stabilization, measured on a recording of it: the line is where the
+  pen was on average over a window of time that reaches 700 ms at 100 % and
+  never covers more than half of what the stroke has lasted, so a stroke starts
+  under the pen. The line catches up when the pen rests, and runs on to the pen,
+  thinning out, when it lifts. **Pulled string** moves the tip only once the
+  pen pulls it. A brush's own `slow_tracking` settings work besides it.
+- **Pen pressure** is a global tablet curve (a Bézier with Soft, Linear and Firm
   presets) that applies to every brush and persists with the brush library.
-  **Painting** chooses the blend mode (Normal, Behind,
-  Multiply, Screen, Overlay, Color, Smudge) and **Lock alpha**, which recolours
-  existing paint without covering empty pixels. Smudge carries the colour under the tip along the
-  stroke (Smudge length) and can mix in the brush colour (Color mix); it
-  composites each dab immediately, since every dab reads the previous result.
-  The colour under the tip is averaged on a grid of at most 64×64 samples, so
-  large smudge tips cost the same pickup as a 64-pixel one.
+- **Shift+G:** the lasso that fills. Draw round a shape and it fills with the
+  main colour when the pen lifts, closed by a straight line, as one undo step.
+  What the outline goes round is inside, also where it crosses itself. Opacity,
+  Lock alpha, the stabilizer, mirror painting and the pixel selection apply.
+  Selecting with the lasso is still **L**.
 - **Quick bar and sliders:** the stage header shows the active
-  tool's everyday settings (brush: preset, colours, size, opacity, flow,
-  smoothing, mirror). Drawing settings use Krita-style slider fields shared by
+  tool's everyday settings (brush: the brush, colours, size, opacity,
+  stabilizer, Lock alpha, Colorize, mirror). Drawing settings use Krita-style slider fields shared by
   the quick bar and Properties: press or drag to set, arrow keys and the wheel
   (quick bar) step, double-click types a value. A readout on the canvas
   confirms size, opacity and hardness changes. Number keys set opacity
-  (1 = 10% … 0 = 100%) and Shift+[ / ] change hardness. Presets show a stroke
-  drawn by the real brush engine. The bar sits in the stage header, above the canvas, so it never covers the artboard.
+  (1 = 10% … 0 = 100%) and Shift+[ / ] change hardness. The bar sits in the stage header, above the canvas, so it never covers the artboard.
   The bar names the active tool and, for painting tools, shows the colour
   rail next to the colour pair: the first eight colours of the palette the
   colour picker shows (the project's, the recent ones or a personal
@@ -59,11 +69,11 @@ Drawing cels never become Build figures.
 - **Pop-up palette:** right-clicking the canvas with a painting tool (Brush,
   Eraser, Fill, Shape) opens Krita's pop-up palette at the pointer:
   the colour pair, the palette's colours, brush presets and size and opacity sliders.
-  Choosing a preset or colour, clicking elsewhere or Escape closes it; a
+  Choosing a brush or colour, clicking elsewhere or Escape closes it; a
   closed palette holds no controls, so there is one live copy of each.
 - **Assist:** mirror painting across the stage's vertical and/or horizontal
   centre (Shift+M toggles horizontal). Shift-click draws a straight line from
-  the previous stroke's end; Alt-click (Brush, Fill) picks the visible colour;
+  the previous stroke's end; Alt-click (Brush, Fill, Lasso fill) picks the visible colour;
   Ctrl-drag resizes the brush. **M** flips the view horizontally to check
   proportions; like view rotation it is temporary and never changes pixels.
 - **U:** shapes. Drag a line, rectangle or ellipse; outlines are real brush
@@ -72,7 +82,9 @@ Drawing cels never become Build figures.
 - **Colours and brushes:** a second colour sits beside the main one (X
   swaps them); the palette's colours appear as swatches in Properties too.
   Painted colours join the app's twelve recent colours, shared with every
-  colour picker. Save brush stores the current tip as a custom preset. Recent
+  colour picker. Save brush adds the brush in use to My brushes.
+  Brushes saved before MyPaint's engine are converted once, to the nearest MyPaint brush; paper grain and
+  picture tips have no counterpart and are left out. Recent
   colours and brushes persist in local storage (optional; the app works
   without it); project colours save with the project, and personal
   palettes stay on this computer for every project.
@@ -106,7 +118,7 @@ Drawing cels never become Build figures.
   finger's provisional edit and pinches around their midpoint. Remaining fingers
   cannot edit until lifted. A recent pen gesture suppresses touch from a palm.
 - Brush and Eraser retain independent tip settings. Properties contains tool
-  controls; timing actions stay in the timeline. Dynamics and Resolution
+  controls; timing actions stay in the timeline. Pen pressure and Resolution
   are collapsed until needed.
 - New cels default to 2 pixels per scene unit; Resolution offers 1×, 2×
   and 4× and an explicit undoable resample. Pixel filtering offers Smooth
@@ -265,8 +277,8 @@ are not supported.
 
 The raster work below runs in the Rust drawing engine (`styk-drawing`,
 [docs/engine/drawing.md](engine/drawing.md)): the stroke, pixel and history
-workers each load its WebAssembly module, and the controller's brush model
-computes dab shapes with it. The JavaScript raster engine it replaced is gone;
+workers each load its WebAssembly module, and the controller runs each
+stroke through it without pixels. The JavaScript raster engine it replaced is gone;
 its recorded answers are the engine's frozen test oracle.
 
 `drawing-resources.mjs` owns sparse tile stores, worker jobs and disposal for
@@ -310,34 +322,22 @@ committed as one undo step. An untransformed float shows the exact stored
 pixels. Sparse worker previews preserve translucent colors and avoid allocating
 the empty space between distant selected tiles.
 
-Every brush and the eraser — including tip shape, grain, scatter, pressure flow,
-every blend mode, alpha lock, selection clipping and smudge — rasterize in the
+Every brush and the eraser, with mirror images, lock alpha, selection clipping and smudge, rasterize in the
 stroke worker, which commits through the same transaction and history as every
 other pixel operation. The engine's stage draws each batch of tiles as it returns
 ([live cels](engine/drawing.md#live-cels)).
 
-The brush model (`drawing-brush.mjs` holds the settings; the engine's `BrushPath`
-the geometry) runs on the main thread and is pure geometry. `RustBrushStroke`
-maps input through the pen pressure curve into the stroke path (stabilization,
-curve joining, dab spacing and arc length), then turns each path dab into its
-final tip — pressure size, tapers, size/opacity/angle jitter, scatter, per-dab
-opacity and flow, tip angle — with exact pixel bounds. Jitter is a hash of the
-stroke seed and the dab index, so a dab's shape never depends on painting order. Each batch seeds the stroke worker with exactly the
-tiles its shapes reach, and the worker refuses a dab outside its seeded tiles
-rather than painting over a blank guess. A start taper shrinks the tip and its
-spacing over the first pixels. An end taper cannot be known until pen-up, so
-dabs within the taper length of the pen stay a provisional tail: both
-the raster paints it at full size into scratch coverage over the final
-coverage every update and replace it the next, and at pen-up the tail is
-re-spaced along its path and tapered to a point. Final pixels are identical to
-painting the finished shapes once (the stroke fixtures of `styk-drawing`). A tap
-paints a full dot whatever the tapers. Smudge keeps the round tip and has no
-end taper, because every smudge dab reads the previous one. Image tips and
-grains are generated procedurally and deterministically on first use into one
-atlas the raster samples with bilinear formulas; it computes grain once per tile.
-Symmetry feeds each mirrored sample into its own pipeline (with its own jitter
-seed) so mirrored strokes keep even spacing while sharing one coverage buffer
-and undo step.
+A brush (`drawing-brush.mjs`) is the `settings` object of a `.myb` file. The pointer's samples go through the pen
+pressure curve and the stabilizer (`drawing-stabilizer.mjs`), are joined by quadratic curves through their midpoints
+(`StrokePath`) and become packed events: down, move or lift, position in the cel's pixels, pressure, tilt, seconds and
+barrel rotation. The same events run twice through the engine. On the main thread `BrushPath` runs the brush without
+pixels: it gives the dabs, for the wet ink, and the tiles they reach, so that the worker is sent exactly those; a smudge's
+pickup counts as reach. In the worker `StrokeEngine` paints them. Both runs start from the stroke's seed, so chance falls
+alike in both, and the worker refuses a dab outside its seeded tiles rather than painting over a blank guess.
+MyPaint measures speed and angles on the screen, so the stroke's settings carry the view's zoom and the cel's turn at the
+stroke's start. A resting pen still sends time while the stabilizer has a way to go or the brush paints by the second.
+MyPaint paints a stroke's first dab only after the pen has moved; a tap here leaves one.
+Symmetry paints every dab again through each mirror, seen in the cel's pixels, in the same undo step.
 Wet ink (`drawing-wet-ink.mjs`) draws the part of a stroke that is not yet
 on screen — the last presented dab, dabs in flight or pending, and the raw
 pointer — on a desynchronized canvas between the scene and the overlay, at
@@ -350,48 +350,27 @@ compositor with fine brushes and stalled every frame. The stage records each
 cel's `presentedStamp` when a frame it drew carried the tiles of that stamp, and a
 batch's wet segments retire one frame after their stamp is presented, so the
 exact stroke is always on screen before its preview leaves. Only brushes the preview
-matches closely use it (normal blend, firm round analytic tips, flow ≥ 50%, no
-selection clip); erasing, smudging and special blends show exact pixels only.
+matches closely use it (`plainBrush`: firm, opaque, round tips in the brush's own colour, no
+selection clip); erasing, smudging, scatter and the like show exact pixels only.
 
 The stage hands the engine the tiles of a cel that changed, a slice of them each
 frame, so a frame without a geometry change draws only what the stroke added.
 A pointer interrupted mid-gesture (lost capture, `pointercancel`, window
 blur) finishes the gesture and keeps its ink; only Escape discards it.
 
-At most one dab batch is in flight: while the stroke worker is busy, input
-samples accumulate and become dabs only as the next batch leaves, so a brush
-slower than the pointer never queues stale work or an unbounded dab list. Samples arrive through `pointerrawupdate` where available,
+At most one batch is in flight: while the stroke worker is busy, events
+accumulate and leave with its reply, so a brush
+slower than the pointer never queues stale work. Samples arrive through `pointerrawupdate` where available,
 and an idle worker takes a batch immediately instead of at the next frame.
-Dabs accumulate stroke coverage only; colour is composited once per batch over
-each tile's dirty span, since it depends only on final coverage, the pixels
-the stroke first saw and the blend mode. Soft falloff uses a per-stroke
-lookup table indexed by squared distance.
-
-`drawing-pixels.mjs` rasterizes real, distance-resampled samples. Stroke opacity
-caps the whole stroke, while flow accumulates dabs. Pressure release cannot
-remove previously deposited paint. Stabilization is a distance-windowed
-weighted average of the raw path — a linear-ramp centroid over
-`stabilization × 48` screen pixels of trailing path length, converted through
-the cel pose and zoom at stroke start — so every input
-sample yields output with no dead zone and the finish drains the tail to the
-exact endpoint. Pushed points, raw or smoothed, are joined by quadratic
-midpoint segments sampled by arc length, which keeps corners smooth at zero
-lag. Coalesced events have an ordinary-event
-fallback. Running distance and weighted sums replace repeated tail scans;
-Distance sampling follows the pressure-adjusted tip diameter, including
-pressure ramps, so a light stroke does not become a row of separated dabs.
-the smoothing window retains at most 4,096 samples, including stationary pen
-input, and release drains it in linear time. This limit affects only the
-smoothing history, not the input samples sent for painting. A stroke snapshots
-its pixel transform once. The main thread generates the final dabs and posts
-512 per batch, or up to 8,192 for tips small enough that 512 would make
-round trips the bottleneck (their batch covers about the same pixel area),
-with one batch outstanding. Acknowledgments release pending dabs before the
-final end message. Seed regions cover the actual dab extents, preserving
+A batch ends once its dabs cover about a set number of pixels, or at 2,048 events, so large tips answer often and fine
+ones are not held up. Seeds cover the actual dab extents, preserving
 existing pixels and exact undo records across batches. A stroke retains at
-most 65,536 input samples (minutes of 240 Hz pen input); a fine brush's dab
-count no longer limits stroke length. Exceeding the working memory limit
+most 65,536 waiting events; a fine brush's dab
+count does not limit stroke length. Exceeding the working memory limit
 cancels and rolls back the transaction.
+The worker paints on 15-bit premultiplied tiles, as libmypaint does, and writes 8-bit straight pixels back; a pixel no
+dab touched keeps its exact bytes. A stroke snapshots its pixel transform once.
+Coalesced events have an ordinary-event fallback.
 A gesture queued behind a closing stroke retains its samples within that bound;
 canvas publication coalesces into one animation-frame callback. Pointer
 capture, cancellation,

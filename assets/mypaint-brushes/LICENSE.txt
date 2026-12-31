@@ -1,0 +1,12 @@
+MyPaint brushes (https://github.com/mypaint/mypaint-brushes), as collected by
+scripts/build-mypaint-brushes.py: the settings and pictures of 196 brushes.
+
+Dedicated to the public domain by their authors under Creative Commons Zero 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/):
+
+  Classic, Experimental   Martin Renold and the MyPaint Development Team
+  Ramón                   Ramón Miranda
+  Tanda                   Marcelo "Tanda" Cerviño
+  Deevad                  David Revoy
+  Kaerhon                 Guillaume Loussarévian
+  Dieterle                Brien Dieterle

@@ -1,4 +1,3 @@
-import {brushMessages} from './drawing-brush-labels.mjs';
 import {tupleMessages, messageTuple, descriptorAttributes, messageAttributes, messageHTML} from './localization-bindings.mjs';
 
 import {t as interfaceText} from './localization.mjs';
@@ -9,62 +8,47 @@ import {paintStroke} from './engine/engine-drawing.mjs';
 import {TileStore} from './drawing-tiles.mjs';
 import {SLIDERS,sliderMarkup} from './drawing-sliders.mjs';
 import {paletteFor,projectColors} from './color-palette.mjs';
-import {BRUSH_DEFAULTS,BRUSH_KEYS,BRUSH_LENGTHS,LINEAR_PRESSURE} from './drawing-brush.mjs';
+import {LINEAR_PRESSURE,brushSize,withSize} from './drawing-brush.mjs';
+import {OWN} from './drawing-brush-library.mjs';
 import {pressureCurveMarkup} from './drawing-pressure-curve.mjs';
 
 export const DRAWING_TOOLS = [
   messageTuple(['brush',interfaceText("drawingView.brush"),'brush',interfaceText("drawingView.paintB")], {1: {key: "drawingView.brush", params: {}}, 3: {key: "drawingView.paintB", params: {}}}), messageTuple(['eraser',interfaceText("drawingView.eraser"),'eraser',interfaceText("drawingView.eraseE")], {1: {key: "drawingView.eraser", params: {}}, 3: {key: "drawingView.eraseE", params: {}}}),
   messageTuple(['fill',interfaceText("drawingView.fill"),'paint-bucket',interfaceText("drawingView.fillG")], {1: {key: "drawingView.fill", params: {}}, 3: {key: "drawingView.fillG", params: {}}}),
-  messageTuple(['lasso',interfaceText("drawingView.lasso"),'lasso',interfaceText("drawingView.selectPixelsL")], {1: {key: "drawingView.lasso", params: {}}, 3: {key: "drawingView.selectPixelsL", params: {}}}), messageTuple(['shape',interfaceText("drawingView.shape"),'square',interfaceText("drawingView.lineRectangleAndEllipseU")], {1: {key: "drawingView.shape", params: {}}, 3: {key: "drawingView.lineRectangleAndEllipseU", params: {}}}),
+  messageTuple(['lasso-fill',interfaceText("drawingView.lassoFill"),'lasso-fill',interfaceText("drawingView.lassoFillHint")], {1: {key: "drawingView.lassoFill", params: {}}, 3: {key: "drawingView.lassoFillHint", params: {}}}), messageTuple(['lasso',interfaceText("drawingView.lasso"),'lasso',interfaceText("drawingView.selectPixelsL")], {1: {key: "drawingView.lasso", params: {}}, 3: {key: "drawingView.selectPixelsL", params: {}}}), messageTuple(['shape',interfaceText("drawingView.shape"),'square',interfaceText("drawingView.lineRectangleAndEllipseU")], {1: {key: "drawingView.shape", params: {}}, 3: {key: "drawingView.lineRectangleAndEllipseU", params: {}}}),
   messageTuple(['transform',interfaceText("drawingView.transform"),'transform',interfaceText("drawingView.transformDrawingV")], {1: {key: "drawingView.transform", params: {}}, 3: {key: "drawingView.transformDrawingV", params: {}}}),
 ];
-// Every preset defines the whole tip, dynamics and blend (starting from the
-// brush defaults) so switching presets is deterministic; alpha lock is a
-// painting mode and persists.
-const TIP=Object.fromEntries(Object.entries(BRUSH_DEFAULTS).filter(([key])=>key!=='alphaLock'));
-export const BRUSH_PRESETS = [
-  {id:'ink',name:'Ink',description:"Crisp, pressure-sensitive lines",...TIP,size:8,spacingRatio:.08},
-  {id:'brushpen',name:'Brush pen',description:"Tapered ink strokes, even with a mouse",...TIP,size:12,spacingRatio:.05,taperIn:24,taperOut:48},
-  {id:'pencil',name:'Pencil',description:"Fine grainy lines for rough animation",...TIP,size:2,hardness:.85,flow:.7,pressureOpacity:true,spacingRatio:.05,texture:.5,grain:'paper',sizeJitter:.1},
-  {id:'liner',name:'Liner',description:"Smooth, stabilized clean-up lines",...TIP,size:5,spacingRatio:.05,stabilization:.45,taperOut:12},
-  {id:'calligraphy',name:'Nib',description:"Flat calligraphy nib: thick and thin by stroke direction",...TIP,size:16,spacingRatio:.03,roundness:.2,angle:40},
-  {id:'marker',name:'Marker',description:"Even translucent strokes",...TIP,size:24,hardness:.95,opacity:.35,pressureSize:false,spacingRatio:.12},
-  {id:'soft',name:'Soft',description:"Soft edges for shading",...TIP,size:32,hardness:0,flow:.25,spacingRatio:.1},
-  {id:'airbrush',name:'Airbrush',description:"Builds up soft paint with pen pressure",...TIP,size:72,hardness:0,flow:.06,pressureSize:false,pressureFlow:true,spacingRatio:.05},
-  {id:'charcoal',name:'Charcoal',description:"Rough chalky tip that catches the paper grain",...TIP,size:20,hardness:.8,flow:.6,opacity:.9,pressureOpacity:true,spacingRatio:.06,tip:'chalk',roundness:.75,angleMode:'direction',texture:.6,grain:'paper',scatter:.05,sizeJitter:.15},
-  {id:'chalk',name:'Chalk',description:"Broad pastel strokes with a broken edge",...TIP,size:30,hardness:.8,flow:.8,pressureOpacity:true,spacingRatio:.08,tip:'chalk',angleJitter:1,sizeJitter:.2,texture:.5,grain:'paper'},
-  {id:'drybrush',name:'Dry brush',description:"Bristle streaks that follow the stroke on canvas grain",...TIP,size:36,flow:.9,spacingRatio:.03,tip:'bristle',angleMode:'direction',texture:.3,grain:'canvas',taperOut:30},
-  {id:'sponge',name:'Sponge',description:"Porous, broken texture for foliage and clouds",...TIP,size:44,hardness:.6,flow:.5,pressureSize:false,spacingRatio:.25,tip:'sponge',opacityJitter:.5,angleJitter:1,scatter:.25},
-  {id:'blender',name:'Blender',description:"Smudges and blends existing paint",...TIP,blend:'smudge',size:36,hardness:.4,opacity:.8,pressureOpacity:true,spacingRatio:.06,smudgeLength:.85},
-  {id:'oil',name:'Oil',description:"Mixes the brush colour into wet paint",...TIP,blend:'smudge',size:28,hardness:.75,spacingRatio:.05,smudgeLength:.6,colorRate:.35},
-];
-const BRUSH_TIP_LABELS=[messageTuple(['round',interfaceText("drawingView.round")], {1: {key: "drawingView.round", params: {}}}),messageTuple(['chalk',interfaceText("drawingView.chalk")], {1: {key: "drawingView.chalk", params: {}}}),messageTuple(['bristle',interfaceText("drawingView.bristle")], {1: {key: "drawingView.bristle", params: {}}}),messageTuple(['sponge',interfaceText("drawingView.sponge")], {1: {key: "drawingView.sponge", params: {}}})];
-const BRUSH_GRAIN_LABELS=[messageTuple(['noise',interfaceText("drawingView.noise")], {1: {key: "drawingView.noise", params: {}}}),messageTuple(['paper',interfaceText("drawingView.paper")], {1: {key: "drawingView.paper", params: {}}}),messageTuple(['canvas',interfaceText("drawingView.canvas")], {1: {key: "drawingView.canvas", params: {}}})];
-export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText("drawingView.normal")], {1: {key: "drawingView.normal", params: {}}}),messageTuple(['behind',interfaceText("drawingView.behind")], {1: {key: "drawingView.behind", params: {}}}),messageTuple(['multiply',interfaceText("drawingView.multiply")], {1: {key: "drawingView.multiply", params: {}}}),messageTuple(['screen',interfaceText("drawingView.screen")], {1: {key: "drawingView.screen", params: {}}}),messageTuple(['overlay',interfaceText("drawingView.overlay")], {1: {key: "drawingView.overlay", params: {}}}),messageTuple(['color',interfaceText("drawingView.color")], {1: {key: "drawingView.color", params: {}}}),messageTuple(['smudge',interfaceText("drawingView.smudge")], {1: {key: "drawingView.smudge", params: {}}})];
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
-/** A small stroke drawn by the real brush engine, cached per preset tip. Smudge
- * presets drag two colour bands so the thumbnail shows what they do. */
-const thumbnails=new Map();
-function presetThumbnail(p){
+/** A picture of one of the person's own brushes, painted by the engine: a wave over a white and a blue half, so that
+ * smudging and erasing show too, as in MyPaint's own pictures. Cached until the brush changes. */
+const pictures=new Map();
+function ownPicture(brush){
   if(typeof document==='undefined')return '';
-  const key=p.id+':'+JSON.stringify(BRUSH_KEYS.map(k=>p[k]));
-  const hit=thumbnails.get(key);if(hit)return hit;
-  const W=120,H=36,store=new TileStore(),size=Math.max(2.5,Math.min(10,p.size*.5))*2;
-  if(p.blend==='smudge'){const band=new Uint8ClampedArray(W*H*4);for(let y=6;y<H-6;y++)for(let x=0;x<W;x++)band.set(x<W/2?[222,78,78,255]:[64,96,208,255],(y*W+x)*4);store.writeRect(0,0,W,H,band);}
+  const key=JSON.stringify(brush.settings),hit=pictures.get(key);if(hit)return hit;
+  const S=96,store=new TileStore(),base=new Uint8ClampedArray(S*S*4);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++)base.set(x+y>S*1.15?[133,170,227,255]:[255,255,255,255],(y*S+x)*4);
+  store.writeRect(0,0,S,S,base);
   try{
-    // Lengths scale with the thumbnail's capped tip size.
-    const scale=size/Math.max(.5,p.size??BRUSH_DEFAULTS.size),tip={...BRUSH_DEFAULTS,...p};for(const k of BRUSH_LENGTHS)tip[k]*=scale;
     const samples=[];
-    for(let i=0;i<=28;i++){const t=i/28;samples.push({x:10+t*(W-20),y:H/2+Math.sin(t*Math.PI*2)*H*.2,pressure:.25+.75*Math.sin(Math.PI*t),time:i*16});}
-    if(!paintStroke(store,{...tip,color:[42,42,48],seed:11,pixelsPerUnit:scale},samples))return '';
-    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;canvas.getContext('2d').putImageData(new ImageData(store.readRect(0,0,W,H),W,H),0,0);
+    for(let i=0;i<=60;i++){const t=i/60;samples.push({x:14+t*(S-28),y:S/2-Math.sin(t*Math.PI*5)*S*.28*(1-t*.35),pressure:.15+.75*Math.sin(Math.PI*Math.min(1,t*1.1)),time:i*9});}
+    if(!paintStroke(store,{brush:withSize(brush.settings,Math.min(22,brushSize(brush.settings))),color:[20,20,24],seed:11},samples))return '';
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=S;canvas.getContext('2d').putImageData(new ImageData(store.readRect(0,0,S,S),S,S),0,0);
     const url=canvas.toDataURL('image/png');canvas.width=canvas.height=1;
-    if(thumbnails.size>=96)thumbnails.delete(thumbnails.keys().next().value);thumbnails.set(key,url);return url;
+    if(pictures.size>=256)pictures.delete(pictures.keys().next().value);pictures.set(key,url);return url;
   }catch{return '';}
 }
-const presetButton=(p,s)=>`<button class="drawing-preset" data-draw-preset="${escape(p.id)}" aria-pressed="${s.preset===p.id}" title="${escape(p.description)}"${descriptorAttributes(brushMessages[p.id] ?? p, "description", "title")}><img class="drawing-preset-thumb" src="${presetThumbnail(p)}" alt=""><span ${brushMessages[p.id] ? messageAttributes(brushMessages[p.id].nameKey) : ''}>${escape(p.name)}</span></button>`;
-export const presetGrid=(drawing)=>{const s=drawing.settings,custom=drawing.library?.presets??[];return `<div class="drawing-presets" role="group" aria-label="Brush presets" data-i18n-aria-label="drawingView.brushPresets">${[...BRUSH_PRESETS,...custom].map(p=>presetButton(p,s)).join('')}</div>`;};
+const brushPicture=(library,brush)=>{const own=library.isOwn(brush.id)?ownPicture(brush):null;return own===null?library.picture(brush.id):own?`background-image:url('${own}');background-size:cover`:'';};
+const brushTile=(library,brush,current)=>`<button type="button" class="brush-tile" data-draw-preset="${escape(brush.id)}" aria-pressed="${brush.id===current}" title="${escape(brush.name)}" aria-label="${escape(brush.name)}" style="${escape(brushPicture(library,brush))}">${library.isOwn(brush.id)?`<span class="brush-tile-name">${escape(brush.name)}</span>`:''}</button>`;
+/** The brushes as pictures, in MyPaint's groups, with the person's own first. A closed group holds no tiles. */
+export const brushGrid=drawing=>{
+  const {library}=drawing,current=drawing.settings.preset;
+  const groups=[...(library.custom.length?[{id:OWN,brushes:library.custom}]:[]),...library.groups];
+  return `<div class="brush-library" role="group" aria-label="${interfaceText('drawingView.brushes')}" ${messageAttributes('drawingView.brushes',{},'aria-label')}>${groups.map(group=>{
+    const open=library.open.has(group.id);
+    return `<div class="brush-group"><button type="button" class="brush-group-title" data-brush-group="${group.id}" aria-expanded="${open}"><span ${group.id===OWN?messageAttributes('drawingView.myBrushes'):''}>${group.id===OWN?interfaceText('drawingView.myBrushes'):escape(group.name)}</span><span class="brush-group-count">${group.brushes.length}</span></button>${open?`<div class="brush-tiles">${group.brushes.map(b=>brushTile(library,b,current)).join('')}</div>`:''}</div>`;
+  }).join('')}</div>`;
+};
 /** The colours Draw offers: the project's, the recent ones or a personal
  * palette, whichever the colour picker shows, so the rail and every picker agree. */
 const drawingPalette=drawing=>paletteFor(projectColors(drawing.editor?.report),drawing.library?.recent??[]);
@@ -103,22 +87,21 @@ export function drawingInspector(drawing,{numericField,group:renderGroup,grid,he
   const toolTuple=DRAWING_TOOLS.find(t=>t[0]===tool),toolMessage=toolTuple?tupleMessages(toolTuple)[1]:{key:"drawingView.hand"};
   let html=heading(interfaceText(toolMessage.key),toolTuple?.[2]??'hand',{titleKey:toolMessage.key});
   if(!eligible)html+=group('',`<div class="drawing-empty" ${messageAttributes((isDrawingLayer(layer) ? "drawingView.showAndUnlockThisDrawingLayer" : "drawingView.paintOnTheCanvasToStartADrawing"), (isDrawingLayer(layer) ? {} : {}))}>${isDrawingLayer(layer)?interfaceText("drawingView.showAndUnlockThisDrawingLayer"):interfaceText("drawingView.paintOnTheCanvasToStartADrawing")}</div><div class="property-context-actions">${button('new',interfaceText("drawingView.newDrawingLayer"),'brush', undefined, undefined, {label: {key: "drawingView.newDrawingLayer", params: {}}})}</div>`);
+  const stabilizer=()=>group("drawingView.stabilizer",sliders('stabilization')+select('stabilizerMode',interfaceText("drawingView.smoothing"),[messageTuple(['average',interfaceText("drawingView.average")], {1: {key: "drawingView.average", params: {}}}),messageTuple(['string',interfaceText("drawingView.pulledString")], {1: {key: "drawingView.pulledString", params: {}}})], {label: {key: "drawingView.smoothing", params: {}}})+`<div class="drawing-hint">${messageHTML("drawingView.stabilizerHint", {})}</div>`);
   if(tool==='brush'||tool==='eraser') {
-    const custom=drawing.library?.presets??[],isCustom=custom.some(p=>p.id===s.preset);
-    if(tool==='brush')html+=group("drawingView.preset",presetGrid(drawing)+`<div class="property-context-actions">${button('save-preset',interfaceText("drawingView.saveBrush"),'plus', undefined, undefined, {label: {key: "drawingView.saveBrush", params: {}}})}${isCustom?button('delete-preset',interfaceText("drawingView.deleteBrush"),'trash', undefined, undefined, {label: {key: "drawingView.deleteBrush", params: {}}}):''}</div>`);
+    const own=drawing.library.isOwn(s.preset);
+    html+=group("drawingView.brushes",brushGrid(drawing)+`<div class="property-context-actions brush-actions">${iconButton('edit-brush','sliders',interfaceText("drawingView.brushSettings"), undefined, {title: {key: "drawingView.brushSettings", params: {}}})}${iconButton('save-preset','plus',interfaceText("drawingView.saveBrush"), undefined, {title: {key: "drawingView.saveBrush", params: {}}})}${iconButton('import-brush','import',interfaceText("drawingView.importBrush"), undefined, {title: {key: "drawingView.importBrush", params: {}}})}${iconButton('export-brush','export',interfaceText("drawingView.exportBrush"), undefined, {title: {key: "drawingView.exportBrush", params: {}}})}${own?iconButton('delete-preset','trash',interfaceText("drawingView.deleteBrush"), undefined, {title: {key: "drawingView.deleteBrush", params: {}}}):''}</div>`);
     html+=group('',preview+(tool==='brush'?swatches:'')+sliders('hardness')+quickHint);
-    if(tool==='brush')html+=group("drawingView.painting",select('blend',interfaceText("drawingView.blend"),BRUSH_BLEND_LABELS, {label: {key: "drawingView.blend", params: {}}})+(s.blend==='smudge'?sliders('smudgeLength','colorRate'):'')+`<div class="property-toggle-grid drawing-toggle-grid">${toggle('alphaLock','drawingView.lockAlpha','lock')}</div>`);
-    const smudge=s.blend==='smudge'&&tool==='brush';
-    html+=details(interfaceText("drawingView.tip"),(smudge?'':select('tip',interfaceText("drawingView.shape"),BRUSH_TIP_LABELS, {label: {key: "drawingView.shape", params: {}}}))+sliders('roundness','angle','spacingRatio')+select('angleMode',interfaceText("drawingView.tipFollows"),[messageTuple(['fixed',interfaceText("drawingView.fixedAngle")], {1: {key: "drawingView.fixedAngle", params: {}}}),messageTuple(['direction',interfaceText("drawingView.strokeDirection")], {1: {key: "drawingView.strokeDirection", params: {}}}),messageTuple(['tilt',interfaceText("drawingView.penTilt")], {1: {key: "drawingView.penTilt", params: {}}})], {label: {key: "drawingView.tipFollows", params: {}}}), {label: {key: "drawingView.tip", params: {}}});
-    html+=details(interfaceText("drawingView.stroke"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText("drawingView.smoothing"),[messageTuple(['average',interfaceText("drawingView.average")], {1: {key: "drawingView.average", params: {}}}),messageTuple(['string',interfaceText("drawingView.pulledString")], {1: {key: "drawingView.pulledString", params: {}}})], {label: {key: "drawingView.smoothing", params: {}}})+`<div class="drawing-hint">${messageHTML("drawingView.tapersThinTheStartAndEndOfEvery", {})}</div>`, {label: {key: "drawingView.stroke", params: {}}});
-    if(!smudge)html+=details(interfaceText("drawingView.texture"),select('grain',interfaceText("drawingView.grain"),BRUSH_GRAIN_LABELS, {label: {key: "drawingView.grain", params: {}}})+sliders('texture','grainScale'), {label: {key: "drawingView.texture", params: {}}});
-    html+=details(interfaceText("drawingView.dynamics"),`<div class="property-toggle-grid drawing-toggle-grid">${toggle('pressureSize','drawingView.sizePressure','scale')}${toggle('pressureOpacity','drawingView.opacityPressure','circle')}${toggle('pressureFlow','drawingView.flowPressure','activity')}</div>`+sliders('sizeCurve','opacityCurve','sizeJitter','opacityJitter','angleJitter','scatter'), {label: {key: "drawingView.dynamics", params: {}}});
+    if(tool==='brush')html+=group("drawingView.painting",`<div class="property-toggle-grid drawing-toggle-grid">${toggle('alphaLock','drawingView.lockAlpha','lock')}${toggle('colorize','drawingView.colorize','palette','drawingView.colorizeHint')}</div>`);
+    html+=stabilizer();
     html+=details(interfaceText("drawingView.penPressure"),pressureCurveMarkup(drawing.library?.pressureCurve??LINEAR_PRESSURE)+`<div class="drawing-hint">${messageHTML("drawingView.appliesToEveryBrushDragTheHandlesAbove", {})}</div>`, {label: {key: "drawingView.penPressure", params: {}}});
     html+=group("drawingView.assist",`<div class="property-toggle-grid drawing-toggle-grid">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mirrorPaintingAcrossTheHorizontalCentreHorizontalMirroring')}</div><div class="drawing-hint">${messageHTML(tool==='brush'?"drawingView.brushGestureHints":"drawingView.shiftClickStraightLineCtrlDragSizeSize", {value:""})}</div>`);
   }
   if(tool==='fill')html+=group("drawingView.fill",swatches+quickHint+`<div class="property-toggle-grid drawing-toggle-grid">${toggle('sampleAll','drawingView.sampleAllLayers','layers')}</div><div class="drawing-hint">${messageHTML("drawingView.altClickPicksAColourFillsStayInside", {})}</div>`);
   if(tool==='shape')html+=group("drawingView.shape",swatches+quickHint+`<div class="drawing-hint">${messageHTML("drawingView.outlinesUseTheCurrentBrushShiftConstrainsTo", {})}</div>`);
-  if(tool==='lasso'){
+  if(tool==='lasso-fill'){
+    html+=group("drawingView.lassoFill",swatches+quickHint+`<div class="property-toggle-grid drawing-toggle-grid">${toggle('alphaLock','drawingView.lockAlpha','lock')}</div><div class="drawing-hint">${messageHTML("drawingView.lassoFillHint", {})}</div>`)+stabilizer();
+  }else if(tool==='lasso'){
     html+=group("drawingView.select",(s.selectShape==='wand'?sliders('gap')+`<div class="property-toggle-grid drawing-toggle-grid">${toggle('sampleAll','drawingView.sampleAllLayers','layers')}</div>`:'')+`<div class="drawing-hint" data-i18n="drawingView.shiftAddsToTheSelectionAltSubtractsDragInside">Shift adds to the selection, Alt subtracts. Drag inside it to move pixels, a corner to scale or the top handle to rotate (Shift snaps to 15°).</div>`);
     const sel=drawing.selection,selected=Boolean(sel||drawing.marquee),moved=Boolean(sel&&(sel.dx||sel.dy||sel.scale!==1||sel.angle||(sel.fx??1)!==1||(sel.fy??1)!==1));
     html+=selected
@@ -138,7 +121,7 @@ export function drawingInspector(drawing,{numericField,group:renderGroup,grid,he
  * colour pair and the two sliders painters reach for most. */
 export function paletteMarkup(drawing){
   const s=drawing.settings;
-  return `${colorPair(s)}${paletteSwatches(drawing)}${drawing.tool==='brush'||drawing.tool==='eraser'?presetGrid(drawing):''}<div class="draw-sliders">${sliderMarkup('size',s.size)}${sliderMarkup('opacity',s.opacity)}</div>`;
+  return `${colorPair(s)}${paletteSwatches(drawing)}${drawing.tool==='brush'||drawing.tool==='eraser'?brushGrid(drawing):''}<div class="draw-sliders">${sliderMarkup('size',s.size)}${sliderMarkup('opacity',s.opacity)}</div>`;
 }
 /** The canvas quick bar: the settings a painter changes constantly, next to
  * the work instead of in the inspector. Choice buttons carry
@@ -161,13 +144,14 @@ export function quickBarMarkup(drawing){
   const colors=()=>colorPair(s,{hex:false})+(rail?`<div class="draw-quick-swatches" role="group" aria-label="${paletteLabel(palette)}" ${paletteLabelAttributes(palette)}>${rail}</div>`:'');
   let body=`<span class="draw-quick-tool" title="${escape(toolName)}" ${messageAttributes(toolMessage.key,{},"title")}>${icon(toolIcon)}<span ${messageAttributes(toolMessage.key)}>${escape(toolName)}</span></span>`+divider;
   if(tool==='brush'||tool==='eraser'){
-    const preset=[...BRUSH_PRESETS,...(drawing.library?.presets??[])].find(p=>p.id===s.preset);
-    if(tool==='brush')body+=`<button type="button" class="draw-quick-preset" data-draw-action="toggle-quick-presets" aria-expanded="${Boolean(drawing.quickPresets)}" title="Brush presets" data-i18n-title="drawingView.brushPresets">${preset?`<img src="${presetThumbnail(preset)}" alt="">`:icon('brush')}<span ${brushMessages[preset?.id] ? messageAttributes(brushMessages[preset.id].nameKey) : !preset ? messageAttributes("drawingView.custom") : ''}>${escape(preset?.name??interfaceText("drawingView.custom"))}</span></button>`+colors()+divider;
-    body+=slider('size',interfaceText("drawingView.size"))+slider('opacity',interfaceText("drawingView.opacity"))+slider('flow',interfaceText("drawingView.flow"))+slider('stabilization',interfaceText("drawingView.smooth"))+divider+toggleButton('mirrorX','flip',interfaceText("drawingView.mirrorPaintingShiftM"), {title: {key: "drawingView.mirrorPaintingShiftM", params: {}}});
+    const brush=drawing.library.find(s.preset),name=brush?.name??interfaceText("drawingView.custom");
+    body+=`<button type="button" class="draw-quick-preset" data-draw-action="toggle-quick-presets" aria-expanded="${Boolean(drawing.quickPresets)}" title="${escape(name)}">${brush?`<span class="brush-tile" style="${escape(brushPicture(drawing.library,brush))}"></span>`:icon('brush')}<span ${brush?'':messageAttributes("drawingView.custom")}>${escape(name)}</span></button>`+(tool==='brush'?colors():'')+divider;
+    body+=slider('size')+slider('opacity')+slider('stabilization')+divider+(tool==='brush'?toggleButton('alphaLock','lock',interfaceText("drawingView.lockAlpha"), {title: {key: "drawingView.lockAlpha", params: {}}})+toggleButton('colorize','palette',interfaceText("drawingView.colorizeHint"), {title: {key: "drawingView.colorizeHint", params: {}}}):'')+toggleButton('mirrorX','flip',interfaceText("drawingView.mirrorPaintingShiftM"), {title: {key: "drawingView.mirrorPaintingShiftM", params: {}}});
   }else if(tool==='fill')body+=colors()+divider+slider('tolerance',interfaceText("drawingView.tolerance"))+slider('gap',interfaceText("drawingView.gaps"))+slider('expansion',interfaceText("drawingView.expand"));
   else if(tool==='lasso')body+=choice('selectShape','lasso',interfaceText("drawingView.lasso"), undefined, {label: {key: "drawingView.lasso", params: {}}})+choice('selectShape','rect',interfaceText("drawingView.rectangle"), undefined, {label: {key: "drawingView.rectangle", params: {}}})+choice('selectShape','ellipse',interfaceText("drawingView.ellipse"), undefined, {label: {key: "drawingView.ellipse", params: {}}})+choice('selectShape','wand',interfaceText("drawingView.wand"), undefined, {label: {key: "drawingView.wand", params: {}}})+(s.selectShape==='wand'?divider+slider('tolerance',interfaceText("drawingView.tolerance")):'');
+  else if(tool==='lasso-fill')body+=colors()+divider+slider('opacity')+slider('stabilization')+divider+toggleButton('alphaLock','lock',interfaceText("drawingView.lockAlpha"), {title: {key: "drawingView.lockAlpha", params: {}}});
   else if(tool==='shape')body+=choice('shapeKind','line',interfaceText("drawingView.line"), undefined, {label: {key: "drawingView.line", params: {}}})+choice('shapeKind','rect',interfaceText("drawingView.rectangle"), undefined, {label: {key: "drawingView.rectangle", params: {}}})+choice('shapeKind','ellipse',interfaceText("drawingView.ellipse"), undefined, {label: {key: "drawingView.ellipse", params: {}}})+divider+`<button type="button" class="draw-quick-choice" data-draw-choice="shapeFill" data-value="toggle" aria-pressed="${Boolean(s.shapeFill)}" title="Fill the shape instead of outlining it" data-i18n-title="drawingView.fillTheShapeInsteadOfOutliningIt">${icon('paint-bucket')}${messageHTML("drawingView.fill", {})}</button>`+colors()+divider+slider('size',interfaceText("drawingView.size"))+slider('opacity',interfaceText("drawingView.opacity"));
   else body+=`<button type="button" class="draw-quick-choice" data-draw-action="flip-view" aria-pressed="${Boolean(drawing.state.view.flip)}" title="Mirror the view · M" data-i18n-title="drawingView.mirrorTheViewM" data-i18n="drawingView.flipView">${messageHTML("drawingView.flipView", {})}</button><button type="button" class="draw-quick-choice" data-draw-action="reset-rotation" title="Reset view rotation" data-i18n-title="drawingView.resetViewRotation" data-i18n="drawingView.resetRotation">${messageHTML("drawingView.resetRotation", {})}</button>`;
-  const presets=tool==='brush'&&drawing.quickPresets?`<div class="draw-quick-presets">${presetGrid(drawing)}</div>`:'';
+  const presets=(tool==='brush'||tool==='eraser')&&drawing.quickPresets?`<div class="draw-quick-presets">${brushGrid(drawing)}</div>`:'';
   return `<div class="draw-quick-row">${body}</div>${presets}`;
 }

@@ -191,6 +191,7 @@ export default Object.freeze({
   "commands.drawingBrush": "Brush",
   "commands.drawingEraser": "Eraser",
   "commands.drawingFill": "Fill",
+  "commands.drawingLassoFill": "Lasso fill",
   "commands.drawingLasso": "Select pixels",
   "commands.drawingShape": "Shapes",
   "commands.drawingSmaller": "Smaller brush",

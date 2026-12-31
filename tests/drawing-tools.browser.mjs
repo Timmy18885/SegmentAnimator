@@ -30,14 +30,27 @@ try{
 
   // Presets and painting modes.
   await page.locator('[data-tool="drawing-brush"]').click();
-  check('fourteen brush presets are offered',await page.locator('[data-draw-preset]').count()===14);
-  await page.locator('[data-draw-preset="calligraphy"]').click();
-  check('the nib preset sets a flat, angled tip',await page.evaluate(()=>styk.drawing.settings.roundness===.2&&styk.drawing.settings.angle===40));
-  await page.locator('[data-draw-preset="ink"]').click();
-  await page.locator('select[data-draw-setting="blend"]').selectOption('multiply');
-  check('the blend mode select stores its named mode',await page.evaluate(()=>styk.drawing.settings.blend==='multiply'));
-  await page.locator('select[data-draw-setting="blend"]').selectOption('normal');
-  await page.evaluate(()=>Object.assign(styk.drawing.settings,{size:10,color:'#202020',opacity:1,flow:1,hardness:1,stabilization:0}));
+  await page.waitForSelector('[data-brush-group="classic"]');
+  check("MyPaint's seven groups are offered with the starting brush's group open",await page.locator('#inspector [data-brush-group]').count()===7&&await page.locator('#inspector [data-draw-preset]').count()===35&&await page.locator('#inspector [data-draw-preset="classic/pen"][aria-pressed="true"]').count()===1);
+  for(const group of ['deevad','ramon'])await page.locator(`#inspector [data-brush-group="${group}"]`).click();
+  check('a group opens and shows its brushes',await page.locator('#inspector [data-draw-preset]').count()===35+36+28);
+  for(const group of ['deevad','ramon'])await page.locator(`#inspector [data-brush-group="${group}"]`).click();
+  // Every setting of the brush in use, beside the canvas.
+  await page.locator('[data-draw-action="edit-brush"]').click();
+  check('the brush window shows all 65 settings',await page.locator('.brush-editor [data-brush-setting]').count()===65);
+  await page.locator('[data-brush-setting="elliptical_dab_ratio"] input[type="number"]').fill('5');
+  await page.locator('[data-brush-setting="elliptical_dab_ratio"] [data-curves]').click();
+  await page.locator('[data-brush-setting="elliptical_dab_ratio"] [data-curve-add]').selectOption('pressure');
+  check('a value and a curve reach the brush at once',await page.evaluate(()=>{const v=styk.drawing.settings.brush.elliptical_dab_ratio;return v.base_value===5&&v.inputs.pressure.length===2;}));
+  const point=await page.locator('[data-brush-setting="elliptical_dab_ratio"] [data-point="1"]').boundingBox();
+  await page.mouse.move(point.x+point.width/2,point.y+point.height/2);await page.mouse.down();await page.mouse.move(point.x+point.width/2,point.y-15,{steps:4});await page.mouse.up();
+  check('dragging a point bends the curve',await page.evaluate(()=>styk.drawing.settings.brush.elliptical_dab_ratio.inputs.pressure[1][1]>.5));
+  await page.locator('[data-brush-action="revert"]').click();
+  check('the window puts the brush back as it was',await page.evaluate(()=>!styk.drawing.settings.brush.elliptical_dab_ratio));
+  await page.keyboard.press('Escape');await page.waitForSelector('.brush-editor',{state:'detached'});
+  // A plain round tip for the exact pixels below.
+  const plain=()=>page.evaluate(()=>Object.assign(styk.drawing.settings,{preset:null,brush:{hardness:.97,opaque_multiply:{base_value:1,inputs:{}},opaque_linearize:0,dabs_per_actual_radius:5},size:10,color:'#202020',opacity:1,hardness:1,stabilization:0,colorize:false,alphaLock:false}));
+  await plain();
 
   // The canvas quick bar and Krita-style sliders.
   const quickSize=page.locator('.drawing-quickbar [data-draw-slider="size"]');
@@ -56,8 +69,8 @@ try{
   await page.keyboard.press('0');await page.keyboard.press('Shift+BracketLeft');
   check('Shift+[ softens the brush',await page.evaluate(()=>styk.drawing.settings.opacity===1&&Math.abs(styk.drawing.settings.hardness-.9)<1e-9));
   await page.locator('.drawing-quickbar [data-draw-action="toggle-quick-presets"]').click();
-  await page.locator('.drawing-quickbar [data-draw-preset="pencil"]').click();
-  check('the quick bar picks presets from thumbnails',await page.evaluate(()=>styk.drawing.settings.preset==='pencil'&&!styk.drawing.quickPresets));
+  await page.locator('.drawing-quickbar [data-draw-preset="classic/pencil"]').click();
+  check('the quick bar picks presets from thumbnails',await page.evaluate(()=>styk.drawing.settings.preset==='classic/pencil'&&!styk.drawing.quickPresets));
   check('the quick bar names its tool',await page.locator('.drawing-quickbar .draw-quick-tool').innerText()==='Brush');
   // The colour picker applies live while dragging and keeps working after the
   // bar re-renders under it; recent colours in the bar apply in one click.
@@ -79,15 +92,14 @@ try{
   // Right-click opens Krita's pop-up palette at the pointer.
   await page.mouse.click(cx+150,cy+150,{button:'right'});
   check('right-click opens the pop-up palette',await page.locator('.drawing-palette:not([hidden])').isVisible());
-  await page.locator('.drawing-palette [data-draw-preset="marker"]').click();
-  check('choosing a preset in the palette applies it and closes the palette',await page.evaluate(()=>styk.drawing.settings.preset==='marker'&&document.querySelector('.drawing-palette').hidden));
+  await page.locator('.drawing-palette [data-draw-preset="classic/marker_small"]').click();
+  check('choosing a preset in the palette applies it and closes the palette',await page.evaluate(()=>styk.drawing.settings.preset==='classic/marker_small'&&document.querySelector('.drawing-palette').hidden));
   await page.mouse.click(cx+150,cy+150,{button:'right'});await page.keyboard.press('Escape');
   check('Escape closes the palette without painting',await page.evaluate(()=>document.querySelector('.drawing-palette').hidden&&!styk.drawing.gesture));
-  await page.locator('[data-draw-preset="ink"]').first().click();
-  await page.evaluate(()=>Object.assign(styk.drawing.settings,{size:10,color:'#202020',opacity:1,flow:1,hardness:1,stabilization:0}));
+  await plain();
   // Base artwork: a horizontal band.
   await stroke(line(cx-300,cy,cx+300,cy));
-  check('the base stroke painted',await page.evaluate(({x,y})=>alphaAt(x,y)===255,{x:cx,y:cy}));
+  check('the base stroke painted',await page.evaluate(({x,y})=>alphaAt(x,y)>=254,{x:cx,y:cy}));
 
   // Rectangle selection clips painting.
   await page.locator('[data-tool="drawing-lasso"]').click();
@@ -183,13 +195,22 @@ try{
   check('alpha lock recolours paint without covering empty pixels',await page.evaluate(({cx,cy})=>rgbAt(cx,cy)[0]>150&&alphaAt(cx,cy-15)===0,{cx,cy}));
   await page.evaluate(()=>{styk.drawing.settings.alphaLock=false;});
 
-  // The Blender preset smudges existing paint across empty canvas.
-  await page.locator('[data-draw-preset="blender"]').click();
-  check('the Blender preset selects the smudge blend',await page.evaluate(()=>styk.drawing.settings.blend==='smudge'));
+  // A smudge brush drags existing paint across empty canvas.
+  await page.evaluate(()=>{const s=styk.drawing.settings;s.brush={...s.brush,smudge:1,smudge_length:.8};s.size=40;});
   const beforeSmudge=await page.evaluate(({cx,cy})=>alphaAt(cx+10,cy+45),{cx,cy});
   await stroke(line(cx+10,cy,cx+10,cy+60,10));
   check('smudging drags paint into empty pixels',await page.evaluate(({cx,cy})=>alphaAt(cx+10,cy+45),{cx,cy})>beforeSmudge+20);
-  await page.locator('[data-draw-preset="ink"]').click();
+  await plain();
+  // Lasso that fills: its own tool, one undo step, the outline closed by the line back to its start.
+  await page.keyboard.press('Shift+G');
+  check('Shift+G selects the lasso that fills',await page.evaluate(()=>styk.drawing.tool==='lasso-fill'));
+  await page.evaluate(()=>{styk.drawing.settings.color='#c02080';window.fillUndo=styk.editor._undo.length;});
+  await stroke([{x:cx-380,y:cy+120},{x:cx-280,y:cy+120},{x:cx-280,y:cy+200},{x:cx-380,y:cy+200}]);
+  await page.waitForFunction(()=>styk.editor.undoLabel==='Lasso fill');
+  check('letting go fills what the lasso went round in one step',await page.evaluate(({cx,cy})=>rgbAt(cx-330,cy+160).join()==='192,32,128,255'&&alphaAt(cx-400,cy+160)===0&&styk.editor._undo.length===fillUndo+1&&!styk.drawing.marquee,{cx,cy}));
+  await page.locator('#viewport').focus();await page.keyboard.press('Control+z');await settle();
+  check('one undo takes the fill away',await page.evaluate(({cx,cy})=>alphaAt(cx-330,cy+160)===0,{cx,cy}));
+  await plain();
   // Shapes: a rectangle outline uses the brush; a filled ellipse fills its interior.
   await page.keyboard.press('u');
   check('U selects the shape tool',await page.evaluate(()=>styk.drawing.tool==='shape'));
@@ -225,11 +246,11 @@ try{
   await page.evaluate(()=>{styk.drawing.settings.color='#112233';styk.drawing.settings.color2='#445566';});
   await page.locator('#viewport').focus();await page.keyboard.press('x');
   check('X swaps the drawing colours',await page.evaluate(()=>styk.drawing.settings.color==='#445566'&&styk.drawing.settings.color2==='#112233'));
-  await page.locator('[data-draw-preset="calligraphy"]').click();await page.evaluate(()=>{styk.drawing.settings.size=33;});
+  await page.locator('[data-draw-preset="classic/calligraphy"]').click();await page.evaluate(()=>styk.drawing.setSetting('size',33));
   await page.locator('[data-draw-action="save-preset"]').click();
   const saved=await page.evaluate(()=>styk.drawing.settings.preset);
   await page.waitForSelector(`[data-draw-preset="${saved}"]`);
-  check('Save brush adds a custom preset',saved.startsWith('custom-'));
+  check('Save brush adds a custom preset',saved.startsWith('own-'));
   // Flip and filters on a selection.
   await page.locator('[data-tool="drawing-lasso"]').click();
   await page.locator('.drawing-quickbar [data-draw-choice="selectShape"][data-value="rect"]').click();
@@ -250,7 +271,7 @@ try{
   await page.reload();await page.waitForFunction(()=>window.styk?.ready);await page.locator('[data-workspace-mode="draw"]').click();await page.locator('[data-tool="drawing-brush"]').click();await page.waitForSelector(`[data-draw-preset="${saved}"]`);
   check('saved brushes and recent colours persist after a reload',await page.locator(`[data-draw-preset="${saved}"]`).count()===1&&await page.locator('.drawing-swatch').count()>=3);
   await page.locator(`[data-draw-preset="${saved}"]`).click();
-  check('a saved brush restores its tip',await page.evaluate(()=>styk.drawing.settings.size===33&&styk.drawing.settings.roundness===.2));
+  check('a saved brush restores its tip',await page.evaluate(()=>Math.abs(styk.drawing.settings.size-33)<.1&&Boolean(styk.drawing.settings.brush.elliptical_dab_ratio)));
   await page.locator('[data-draw-action="delete-preset"]').click();await page.waitForSelector(`[data-draw-preset="${saved}"]`,{state:'detached'});
   check('Delete brush removes a saved preset',await page.locator(`[data-draw-preset="${saved}"]`).count()===0);
   await page.screenshot({path:path.join(output,'tools.png')});

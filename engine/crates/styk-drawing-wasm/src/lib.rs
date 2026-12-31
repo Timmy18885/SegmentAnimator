@@ -13,7 +13,6 @@
 #![allow(clippy::type_complexity, clippy::chunks_exact_to_as_chunks)]
 
 use styk_doc::Value;
-use styk_drawing::brush::{Brush, BrushStroke, Dab, Sample, DAB_FLOATS};
 use styk_drawing::codec::{decode_tile_blob, EncodedTile, PublishTile, TileEncodeCache, TileEncoder};
 use styk_drawing::error::DrawingError;
 use styk_drawing::fill::{flood_tiles, FillOptions};
@@ -21,7 +20,8 @@ use styk_drawing::filters::{filter_tiles, Filter};
 use styk_drawing::lasso::{capture_mask_selection, capture_selection, Captured};
 use styk_drawing::levels::{level_store, Levels};
 use styk_drawing::mask::{flood_dense, DenseFlood, Flooded, Mask, MaskData};
-use styk_drawing::stroke::{SeedTile, StrokeEngine};
+use styk_drawing::path_fill::{fill_path, PathFill};
+use styk_drawing::stroke::{ReachStroke, SeedTile, StrokeEngine, StrokeSettings};
 use styk_drawing::tiles::{alpha_bounds, pixels_from, tile_changes, tiles_in_rect, Alpha, Before, Pixels, Rect, Side, TileChange, TileStore, TILE, TILE_BYTES};
 use styk_drawing::transform::{transform_selected_pixels, transform_tiles, Filter as Sampling};
 use styk_drawing::{clipboard, history, png, prepare, zlib};
@@ -57,7 +57,7 @@ pub fn memory_bytes() -> f64 {
 /// The version of the calls below, checked by `src/engine/engine-drawing.mjs`.
 #[wasm_bindgen(js_name = drawingApiVersion)]
 pub fn drawing_api_version() -> u32 {
-    1
+    2
 }
 
 fn error(e: DrawingError) -> JsError {
@@ -384,6 +384,16 @@ pub fn fill_mask(tiles: &Tiles, mask: MaskIn, color: &[f64]) -> JsResult<Output>
     }
     styk_drawing::mask::fill_mask_tiles(&mut store, &m, [color[0], color[1], color[2], color[3]]).map_err(error)?;
     Ok(changes_output(tile_changes(&store, before.entries())))
+}
+
+/// `fill-path`: fills a closed path (`x, y` each) with a colour, its edge antialiased.
+#[wasm_bindgen(js_name = fillPath)]
+pub fn fill_path_tiles(tiles: &Tiles, points: &[f64], color: &[f64], lock_alpha: bool, clip: Option<MaskIn>, max_bytes: f64) -> JsResult<Output> {
+    let Ok(color) = <[f64; 4]>::try_from(color) else { return Err(key("errors.drawingFill.invalidFillOptions")) };
+    let mut store = tiles.store()?;
+    let points: Vec<(f64, f64)> = points.chunks_exact(2).map(|p| (p[0], p[1])).collect();
+    let options = PathFill { color, lock_alpha, clip: clip.map(|m| m.mask), max_bytes };
+    Ok(changes_output(fill_path(&mut store, &points, &options).map_err(error)?))
 }
 
 fn captured_output(tiles: Vec<Captured>) -> Output {
@@ -722,10 +732,6 @@ pub struct Strokes {
     engine: StrokeEngine,
 }
 
-fn dabs(values: &[f64]) -> Vec<Dab> {
-    values.chunks_exact(DAB_FLOATS).map(Dab::unpack).collect()
-}
-
 #[wasm_bindgen]
 impl Strokes {
     #[wasm_bindgen(constructor)]
@@ -737,87 +743,53 @@ impl Strokes {
         let settings = styk_doc::json::parse(settings.as_bytes()).map_err(|_| key("errors.drawingBrush.invalidBrushSettings"))?;
         self.engine.begin(id as u64, &settings, mask.map(|m| m.mask)).map_err(error)
     }
-    /// `dabs(id, seq, dabs, tiles, tail)`: dab shapes packed 11 doubles each. `undefined`
-    /// for an unknown stroke or a stale batch; otherwise the dirty tiles (`a`) and `rect`.
-    pub fn dabs(&mut self, id: f64, seq: f64, shapes: &[f64], seeds: &Tiles, tail: Option<Vec<f64>>) -> JsResult<Option<Output>> {
+    /// Paints a batch of events packed 8 doubles each (`styk_drawing::stroke::EVENT_FLOATS`). `undefined` for an unknown
+    /// stroke or a stale batch; otherwise the dirty tiles (`a`) and `rect`.
+    pub fn events(&mut self, id: f64, seq: f64, events: &[f64], seeds: &Tiles) -> JsResult<Option<Output>> {
         let seeds = seeds.list.iter().map(|(tx, ty, pixels, _)| SeedTile { tx: *tx, ty: *ty, pixels: pixels.clone() }).collect();
-        let tail = tail.map(|t| dabs(&t));
-        let Some(result) = self.engine.dabs(id as u64, seq, &dabs(shapes), seeds, tail.as_deref()).map_err(error)? else { return Ok(None) };
+        let Some(result) = self.engine.events(id as u64, seq, events, seeds).map_err(error)? else { return Ok(None) };
         let items = result.tiles.into_iter().map(|(tx, ty, pixels)| Item { a: Some(Buf::Owned(pixels)), ..Item::new(tx, ty) }).collect();
         Ok(Some(Output { items, rect: result.dirty, ..Output::default() }))
     }
     /// `end(id)`: the stroke's undo records, or `undefined` for an unknown stroke.
     pub fn end(&mut self, id: f64) -> JsResult<Option<Output>> {
-        Ok(self.engine.end(id as u64).map_err(error)?.map(changes_output))
+        Ok(self.engine.end(id as u64).map(changes_output))
     }
     pub fn cancel(&mut self, id: f64) {
         self.engine.cancel(id as u64);
     }
 }
 
-// ------------------------------------------------------------------ the brush model
+// ------------------------------------------------------------------ the interface's run of a stroke
 
-/// `BrushStroke`: pointer samples to final dab shapes (packed 11 doubles each).
-#[wasm_bindgen(js_name = BrushPath)]
+/// A stroke followed without painting: which tiles it reaches and where its dabs fall.
+#[wasm_bindgen]
 pub struct BrushPath {
-    stroke: BrushStroke,
+    stroke: ReachStroke,
 }
 
-fn pack(shapes: &[Dab]) -> Vec<f64> {
-    let mut out = Vec::with_capacity(shapes.len() * DAB_FLOATS);
-    for d in shapes {
-        d.pack(&mut out);
-    }
-    out
-}
-
-#[wasm_bindgen(js_class = BrushPath)]
+#[wasm_bindgen]
 impl BrushPath {
-    /// A stroke of normalized brush settings (JSON); `seed` separates mirrored paths.
+    /// `settings` is the stroke's settings as JSON, the same the stroke worker begins with.
     #[wasm_bindgen(constructor)]
-    pub fn new(settings: &str, seed: Option<f64>) -> JsResult<BrushPath> {
+    pub fn new(settings: &str) -> JsResult<BrushPath> {
         let settings: Value = styk_doc::json::parse(settings.as_bytes()).map_err(|_| key("errors.drawingBrush.invalidBrushSettings"))?;
-        let brush = Brush::normalize(&settings).map_err(error)?;
-        let seed = seed.map(styk_drawing::js::to_u32);
-        Ok(BrushPath { stroke: BrushStroke::new(brush, seed) })
+        Ok(BrushPath { stroke: ReachStroke::new(&StrokeSettings::from_value(&settings).map_err(error)?) })
     }
-    /// One input sample; the final shapes it produced.
-    pub fn sample(&mut self, x: f64, y: f64, pressure: Option<f64>, time: Option<f64>, ax: Option<f64>, ay: Option<f64>) -> JsResult<Vec<f64>> {
-        let mut shapes = Vec::new();
-        self.stroke.sample(&Sample { x, y, pressure, time, ax, ay }, &mut |d| shapes.push(d)).map_err(error)?;
-        Ok(pack(&shapes))
+    /// Follows a batch of packed events; the dabs they leave (`x, y, radius` each), without their mirror images.
+    pub fn events(&mut self, events: &[f64]) -> Vec<f64> {
+        self.stroke.events(events);
+        std::mem::take(&mut self.stroke.reach.dabs)
     }
-    /// Ends the stroke; the last shapes (the tapered tail included).
-    pub fn finish(&mut self) -> Vec<f64> {
-        let mut shapes = Vec::new();
-        self.stroke.finish(&mut |d| shapes.push(d));
-        pack(&shapes)
+    /// The tiles reached for the first time since the last call (`tx, ty` each).
+    #[wasm_bindgen(js_name = takeTiles)]
+    pub fn take_tiles(&mut self) -> Vec<f64> {
+        std::mem::take(&mut self.stroke.reach.tiles).into_iter().flat_map(|(x, y)| [x as f64, y as f64]).collect()
     }
-    /// The provisional tail's shapes.
-    pub fn tail(&mut self) -> Vec<f64> {
-        pack(self.stroke.tail_shapes())
-    }
-    #[wasm_bindgen(getter, js_name = tailVersion)]
-    pub fn tail_version(&self) -> f64 {
-        self.stroke.tail_version as f64
-    }
-    #[wasm_bindgen(getter, js_name = hasTail)]
-    pub fn has_tail(&self) -> bool {
-        self.stroke.has_tail()
-    }
-    /// The pen curve applied to a pressure.
-    #[wasm_bindgen(js_name = mapPressure)]
-    pub fn map_pressure(&self, pressure: f64) -> f64 {
-        self.stroke.map_pressure(pressure)
-    }
-    #[wasm_bindgen(getter, js_name = hasPressureCurve)]
-    pub fn has_pressure_curve(&self) -> bool {
-        styk_drawing::brush::PressureMap::new(self.stroke.brush.pressure_curve).is_some()
-    }
-    /// The path's arc length so far.
-    #[wasm_bindgen(getter)]
-    pub fn dist(&self) -> f64 {
-        self.stroke.path.dist
+    /// Pixels the dabs cover since the last call: what painting them costs.
+    #[wasm_bindgen(js_name = takeCost)]
+    pub fn take_cost(&mut self) -> f64 {
+        std::mem::take(&mut self.stroke.reach.cost)
     }
 }
 

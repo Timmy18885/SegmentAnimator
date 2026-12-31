@@ -105,15 +105,16 @@ test('English ownership and locale plural categories are validated', () => {
 });
 
 test('brush and effect presentation never enter machine definitions', async () => {
-  const {BRUSH_PRESETS, presetGrid} = await import('../src/drawing-view.mjs');
+  const {brushGrid} = await import('../src/drawing-view.mjs');
+  const brush = {id: 'artist/ink', name: 'Tinta <b>', settings: {}};
+  const library = {custom: [brush], groups: [], open: new Set(['own']), isOwn: () => true};
   const {VFX_REGISTRY} = await import('../src/vfx-registry.mjs');
-  const before = JSON.stringify({BRUSH_PRESETS,VFX_REGISTRY});
-  assert.ok(BRUSH_PRESETS.every(preset => !Object.keys(preset).some(key => key.endsWith('Key'))));
+  const before = JSON.stringify({brush,VFX_REGISTRY});
   interfaceLocalization.setPseudo('long');
   try {
-    assert.equal(JSON.stringify({BRUSH_PRESETS,VFX_REGISTRY}),before);
-    const markup = presetGrid({settings:{preset:'ink'},library:{presets:[]}});
-    assert.ok(markup.includes('data-i18n-title="drawingView.crispPressureSensitiveLines"'));
+    assert.equal(JSON.stringify({brush,VFX_REGISTRY}),before);
+    const markup = brushGrid({settings:{preset:brush.id},library});
+    assert.ok(markup.includes('data-i18n="drawingView.myBrushes"') && markup.includes('title="Tinta &lt;b&gt;"'), 'the group is translated, the brush keeps the name it was given');
   } finally { interfaceLocalization.setPseudo(null); }
 });
 

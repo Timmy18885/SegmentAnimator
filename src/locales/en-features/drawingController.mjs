@@ -2,7 +2,6 @@ export default Object.freeze({
   "drawingController.brushPalette": "Brush palette",
   "drawingController.drawingToolOptions": "Drawing tool options",
   "drawingController.drawingCanvasBBrushEEraserGFillU": "Drawing canvas. B brush, E eraser, G fill, U shapes, L select pixels, V transform, H pan.",
-  "drawingController.savedBrush": "Saved brush",
   "drawingController.exposure": "{kind} · frames {start}–{end}{hold}",
   "drawingController.drawing": "Drawing",
   "drawingController.blank": "Blank",
@@ -33,5 +32,7 @@ export default Object.freeze({
   "drawingController.filter.blur": "Blur drawing",
   "drawingController.filter.hsl": "Adjust hue and saturation",
   "drawingController.filter.brightness": "Adjust brightness and contrast",
-  "drawingController.filter.invert": "Invert colours"
+  "drawingController.filter.invert": "Invert colours",
+  "drawingController.lassoFill": "Filling the lasso",
+  "drawingController.brushesConverted": "Your saved brushes were converted to the new brush engine: {count}. Paper grain and picture tips were left out."
 });

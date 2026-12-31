@@ -1,7 +1,7 @@
 # Engine: the drawing raster engine
 
 The raster engine of the Draw workspace (docs/DRAWING.md) in Rust: `engine/crates/styk-drawing`,
-run by the drawing workers and the brush model through its own WebAssembly module
+run by the drawing workers and the interface through its own WebAssembly module
 (`engine/crates/styk-drawing-wasm` → `src/engine/pkg/styk_drawing.js`), reached from
 JavaScript only through `src/engine/engine-drawing.mjs` and `src/engine/engine-drawing-worker.mjs`
 ([D17](decisions/0017-drawing-raster-engine.md)). Stage S6 of the plan. The engine's stage draws
@@ -13,9 +13,9 @@ No JavaScript raster engine or renderer takes part.
 
 | Thread | Engine |
 | --- | --- |
-| Interface (controller) | `RustBrushStroke` (`createBrushStroke`): input samples to dab shapes, tails, tail versions; `paintStroke`: the inspector's brush sample and the preset thumbnails, small strokes rasterized synchronously |
-| Stroke worker | `Strokes` (`begin`/`dabs`/`end`/`cancel`, batches and undo records) |
-| Pixel worker | `drawingEngineOperation`: fill, wand, filters, fill-mask, select, selection, paste, resample, decode-tiles, decode-legacy, encode-pngs, encode-tiles, copy-selection, thumbnail, prepare-tiles, preview |
+| Interface (controller) | `BrushPath`: a stroke's packed events to its dabs, the tiles they reach and their cost, without pixels; `paintStroke`: the inspector's brush sample and the pictures of a person's own brushes, small strokes rasterized synchronously |
+| Stroke worker | `Strokes` (`begin`/`events`/`end`/`cancel`, batches and undo records) |
+| Pixel worker | `drawingEngineOperation`: fill, wand, filters, fill-mask, fill-path, select, selection, paste, resample, decode-tiles, decode-legacy, encode-pngs, encode-tiles, copy-selection, thumbnail, prepare-tiles, preview |
 | History worker | `encodeHistoryChunk`/`decodeHistoryChunk` (IndexedDB, hashing and compression stay platform services) |
 | Interface (stage) | `Stage::live_cel_*`: the tiles of the cels being edited, in the engine's own atlas pages |
 | Preview worker | `Previews::composite`: the artwork of a frame on the CPU, for the fill and the wand |
@@ -51,6 +51,30 @@ display, saving and the workers share; the presenters and reduced levels for the
 renderer (`drawing-raster.mjs`), which go with it; Pivot flattening for export
 (`drawing-flatten.mjs`, the export path). The commits themselves are the engine session's
 commands and history entries ([History](#history)); the buffers stay here.
+
+## MyPaint's brush engine
+
+`src/mypaint/` is a port of [libmypaint](https://github.com/mypaint/libmypaint) (ISC; `assets/mypaint-brushes/libmypaint.LICENSE`)
+as of April 2026 (after 1.6): `settings.rs` (65 settings, 18 inputs), `brush.rs` (a `.myb` brush and its curves),
+`engine.rs` (events to dabs: `mypaint-brush.c`), `dab.rs` (a dab's mask, its blend modes and the colour under it:
+`mypaint-tiled-surface.c`, `brushmodes.c`), `color.rs` (HSV, HSL and the ten-band spectral mixing of pigment) and `rng.rs` (its
+random numbers). `src/stroke.rs` puts it on the drawing's tiles. What differs from libmypaint, on purpose:
+
+- `paint_mode` (pigment) is 0 for a brush that doesn't mention it; libmypaint 1.6 takes 1. Brushes without it were made
+  for plain mixing, and MyPaint 2's own files say what they want.
+- A setting's curve goes on past its ends as in libmypaint, but the file check drops curves on the eleven settings that are
+  constant during a stroke, which libmypaint ignores.
+- libmypaint samples colour for smudging with the C library's `rand()`; here the stroke's own generator does it, so a stroke is the same every time.
+- A tap leaves a dot; dabs a brush would make while the pen hovers are dropped, as this app starts a stroke when the pen touches.
+- The pixels in and out are 8-bit straight colour; libmypaint's are 15-bit premultiplied. The stroke works in 15 bits and rounds once.
+- Symmetry is the app's mirrors, not libmypaint's symmetry modes.
+
+`tests/mypaint.rs` replays eleven brushes against tiles recorded from the C library (`tests/fixtures/mypaint.json`) and checks tiles, reach, taps,
+mirrors, locks and refusals. Over the whole collection the port and the C library agree within one 8-bit step, except where
+the brush itself draws by chance of the C library's `rand()`, and one chaotic brush (`fur`) that differs from itself in C when moved by
+0.00003 of a pixel.
+
+`src/path_fill.rs` fills a lasso's outline: exact area coverage, nonzero winding.
 
 ## History
 
@@ -219,36 +243,27 @@ fill can differ by a pixel along an edge.
 The port follows the JavaScript engine it replaced operation for operation: `Math.round` and the
 `Uint8ClampedArray` store conversion, single-precision coverage, grain and soft-falloff
 tables where the JavaScript used `Float32Array`, `Map` insertion order for tiles, undo
-records and plans, V8's `sin`, `cos`, `atan2`, `hypot` and `pow` (`styk-math`, D16) in the
-brush model, textures and selections. Published tiles are byte-identical: `zlib.rs` writes
-the same deflate stream as `zlib-sync.mjs`, `png.rs` the same PNG. `x ** y` for custom
-pressure-size and opacity curves is V8's own `pow`, and the fixtures were recorded with Node
-pinned to it (`engine/tools/v8-pin.mjs`): Node 24's default is the platform's, which gave
-different dab shapes on Windows (MSVC) and Linux (glibc) in the one fixture with such
-curves (size curve 1.7, opacity curve 0.6). A browser's `**` is the platform's, so a dab
-there can differ in its last digits; the exponents 1, 2 and 0.5 are `x`, `x * x` and a
-square root in every engine.
+records and plans, V8's `sin`, `cos`, `atan2`, `hypot` and `pow` (`styk-math`, D16) in selections. Published tiles are byte-identical: `zlib.rs` writes
+the same deflate stream as `zlib-sync.mjs`, `png.rs` the same PNG.
 
 ## Parity
 
 The fixtures under `engine/crates/styk-drawing/tests/fixtures` were recorded from the JavaScript
 engine in Node (inputs and SHA-256 prefixes of every output) and are frozen: the JavaScript is
-deleted and the recording tool with it. `cargo test -p styk-drawing --test parity` replays them:
+deleted and the recording tool with it. The fixtures of its strokes and brushes left with its brushes, when MyPaint's engine took their place. `cargo test -p styk-drawing --test parity` replays them:
 
 | Fixture file | Cases | What must match |
 | --- | --- | --- |
-| strokes | 60 strokes, 41,146 dabs, 498 worker batches | every dab shape; every batch's seeded tiles, dirty tiles and rectangle; undo records; the `sample()` path with its live tail |
-| brush | settings, pen curves, jitter, dab shapes, atlas, stroke paths | values bit for bit |
 | fills | 16 (tolerance, gap closing both ways, expansion, clips, sample-all, blank cels, budgets, refusals) | undo records, tiles or error key |
 | masks | wand, dense fill, lasso masks, combine, invert, crop, edges, fill-mask | masks and tiles |
 | filters | blur, HSL, brightness/contrast, invert, masked and not, refusals | undo records and tiles |
 | selections | polygon, mask, whole-cel and over-budget capture | selected and remaining tiles with bounds |
 | transforms | moves, rotations, mirror, extreme scales, removal, resampling, affine, singular and out-of-range | undo records, tiles, coverage, support bounds |
 | levels | three cels, levels 1–5 | every reduced tile in order |
-| codecs | tile PNGs, deflate, other encoders' PNGs, broken PNGs, blobs, the encode cache, undo chunks, preparation, clipboard, paste, stroke region | bytes and error keys |
+| codecs | tile PNGs, deflate, other encoders' PNGs, broken PNGs, blobs, the encode cache, undo chunks, preparation, clipboard, paste | bytes and error keys |
 
 `tests/drawing-engine.test.mjs` runs every pixel-worker request, the stroke worker's protocol,
-the brush model and the undo codec through the facades in Node, checks the engine hands its
+the interface's run of a stroke, the lasso fill and the undo codec through the facades in Node, checks the engine hands its
 memory back, and that every error key the crate can raise is in the English catalogue.
 `tests/drawing.test.mjs`, `drawing-selection.test.mjs`, `drawing-preparation.test.mjs` and the
 other drawing tests run the controller, the resources and the history against the engine's

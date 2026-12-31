@@ -155,6 +155,12 @@ async function operation(data, post) {
       post({id, tiles}, transferOf(tiles));
       return;
     }
+    if (kind === 'fill-path') {
+      const output = withTiles(data.tiles, tiles => engineCall(g => g.fillPath(tiles, Float64Array.from(data.points.flatMap(p => [p.x, p.y])), Float64Array.from(data.color), Boolean(data.lockAlpha), maskIn(data.clip), data.maxBytes ?? TRANSFORM_BYTES)));
+      const tiles = changesOut(output);
+      post({id, tiles}, transferOf(tiles));
+      return;
+    }
     if (kind === 'select') {
       const output = withTiles(data.tiles, tiles => engineCall(g => g.select(tiles, data.mask ? undefined : Float64Array.from((data.points ?? []).flatMap(p => [p.x, p.y])), maskIn(data.mask), data.maxBytes ?? TRANSFORM_BYTES)));
       const tiles = [];

@@ -17,7 +17,7 @@ try{
   await page.locator('[data-draw-action="new"]').first().click();
   await page.locator('[data-tool="drawing-brush"]').click();
   await page.evaluate(()=>{
-    Object.assign(styk.drawing.settings,{preset:'ink',size:24,color:'#202020',opacity:1,flow:1,hardness:1,pressureSize:true,pressureOpacity:false,stabilization:0,texture:0,scatter:0,roundness:1,blend:'normal',alphaLock:false});
+    Object.assign(styk.drawing.settings,{preset:null,brush:{hardness:.97,opaque_multiply:{base_value:1,inputs:{}},opaque_linearize:0,dabs_per_actual_radius:5,radius_logarithmic:{base_value:2,inputs:{pressure:[[0,-3],[.25,-1.39],[.5,-.69],[1,0]]}}},size:24,color:'#202020',opacity:1,hardness:1,stabilization:0,alphaLock:false,colorize:false});
     window.alphaAt=(x,y)=>{const d=styk.drawing,t=styk.editor.drawingTarget();if(!t.figure)return 0;const p=d.pixel({clientX:x,clientY:y},t);return d.owner.entry(t.figure).store?.pixel(Math.floor(p.x),Math.floor(p.y))[3]??0;};
     // Ink thickness across a horizontal stroke at x: rows with visible alpha.
     window.thickness=(x,y)=>{let n=0;for(let dy=-40;dy<=40;dy++)if(alphaAt(x,y+dy)>100)n++;return n;};

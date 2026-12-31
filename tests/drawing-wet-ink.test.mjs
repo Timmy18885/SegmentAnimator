@@ -39,3 +39,18 @@ test('wet ink is sized when it next draws, not each time the stage resizes', () 
     assert.deepEqual(sizes.slice(2), ['width 900'], 'a resize during a stroke reaches its next draw, along the axis that changed');
   } finally { Object.assign(globalThis, saved); }
 });
+
+test('wet ink erases all that a segment covered, also where a wide point meets a thin one', () => {
+  const {canvas, viewport} = stage(), cleared = [];
+  const saved = {document: globalThis.document, ResizeObserver: globalThis.ResizeObserver};
+  globalThis.document = {createElement: () => canvas}; delete globalThis.ResizeObserver;
+  canvas.getContext = () => new Proxy({}, {get: (target, name) => name === 'clearRect' ? (...box) => cleared.push(box) : target[name] ?? (() => {}), set: (target, name, value) => { target[name] = value; return true; }});
+  try {
+    const ink = new WetInk(viewport, null);
+    // The stroke between them is as wide as the two radii together, at both ends.
+    ink.draw([[{x: 300, y: 300, r: 150}, {x: 400, y: 300, r: 10}]], {color: 'black'});
+    ink.clear();
+    const [x, y, width, height] = cleared.at(-1);
+    assert.ok(x <= 220 && x + width >= 480 && y <= 220 && y + height >= 380, cleared.at(-1).join());
+  } finally { Object.assign(globalThis, saved); }
+});

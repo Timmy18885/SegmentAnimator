@@ -5,10 +5,9 @@
 //! | Module | JavaScript |
 //! | --- | --- |
 //! | [`tiles`] | `drawing-tiles.mjs`, undo records of `drawing-pixels.mjs` |
-//! | [`brush`] | `drawing-brush.mjs`, `drawing-smoother.mjs` |
-//! | [`textures`] | `drawing-brush-textures.mjs` |
-//! | [`stroke`] | `DrawingStroke` (`drawing-pixels.mjs`), `drawing-stroke-engine.mjs` |
-//! | [`region`] | `drawing-stroke-region.mjs` |
+//! | [`mypaint`] | none: libmypaint's brush engine (C, ISC licence), ported |
+//! | [`stroke`] | the stroke worker's strokes, painted by [`mypaint`] |
+//! | [`path_fill`] | none: the lasso's antialiased fill |
 //! | [`mask`] | selections and the magic wand (`drawing-pixels.mjs`, `drawing-lasso.mjs`) |
 //! | [`fill`] | `drawing-fill.mjs` |
 //! | [`filters`] | `filterTiles` (`drawing-pixels.mjs`) |
@@ -36,7 +35,6 @@
     clippy::chunks_exact_to_as_chunks
 )]
 
-pub mod brush;
 pub mod clipboard;
 pub mod codec;
 pub mod error;
@@ -47,11 +45,11 @@ pub mod js;
 pub mod lasso;
 pub mod levels;
 pub mod mask;
+pub mod mypaint;
+pub mod path_fill;
 pub mod png;
 pub mod prepare;
-pub mod region;
 pub mod stroke;
-pub mod textures;
 pub mod tiles;
 pub mod transform;
 pub mod zlib;

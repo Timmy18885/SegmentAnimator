@@ -8,10 +8,13 @@ import {loadDrawingEngine, paintStroke} from '../../src/engine/engine-drawing.mj
 
 await loadDrawingEngine();
 
+/** A plain round tip of one size: hard, opaque and the same at any pressure. `brush` in the settings adds to it. */
+export const PLAIN_BRUSH = Object.freeze({hardness: .97, opaque: 1, opaque_multiply: {base_value: 1, inputs: {}}, opaque_linearize: 0, dabs_per_actual_radius: 6});
+
 export class DrawingStroke {
   constructor(store, settings = {}) {
     this.store = store;
-    this.settings = settings;
+    this.settings = {...settings, brush: {...PLAIN_BRUSH, ...settings.brush}};
     this.samples = [];
   }
 

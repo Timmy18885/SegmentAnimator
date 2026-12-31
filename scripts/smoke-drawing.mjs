@@ -30,6 +30,8 @@ const launch=async()=>{
   const welcome=page.getByRole('button',{name:'Close welcome screen'});if(await welcome.isVisible())await welcome.click();
   return page;
 };
+// A plain round tip, for exact pixels.
+const plain=page=>page.evaluate(()=>Object.assign(styk.drawing.settings,{preset:null,brush:{hardness:.97,opaque_multiply:{base_value:1,inputs:{}},opaque_linearize:0,dabs_per_actual_radius:5},size:8,hardness:1,opacity:1,stabilization:0}));
 const snapshot=page=>page.evaluate(async()=>{
   const e=styk.editor,d=styk.drawing,out=[];await d.barrier();
   for(const figure of e.report.figure_types){const meta=figure._styk?.drawing;if(!meta)continue;const entry=await d.owner.surface(figure),b=entry.store.bounds;
@@ -53,14 +55,14 @@ try{
   const stage=async()=>decodePng(await page.screenshot());
   const changedAt=async(base,x,y,enough=40)=>{const scale=await page.evaluate(()=>devicePixelRatio);let n=0;for(const started=Date.now();;){const now=await stage();n=0;for(let j=Math.max(0,Math.round(y*scale)-12);j<Math.min(now.height,Math.round(y*scale)+12);j++)for(let i=Math.max(0,Math.round(x*scale)-12);i<Math.min(now.width,Math.round(x*scale)+12);i++){const at=(j*now.width+i)*now.bpp;if(Math.abs(now.data[at]-base.data[at])+Math.abs(now.data[at+1]-base.data[at+1])+Math.abs(now.data[at+2]-base.data[at+2])>60)n++;}if(n>enough||Date.now()-started>6000)return n;await page.waitForTimeout(250);}};
   // Brush strokes through real pointer input.
-  await page.locator('[data-tool="drawing-brush"]').click();await page.locator('[data-draw-preset="ink"]').click();
+  await page.locator('[data-tool="drawing-brush"]').click();await plain(page);
   const blank=await stage();
   await stroke([{x:cx-300,y:cy},{x:cx,y:cy-40},{x:cx+300,y:cy}]);
   check('a brush stroke paints in the desktop app',await alphaAt(cx,cy-40)===255||await alphaAt(cx,cy-38)===255);
   await page.waitForTimeout(400);
   const inked=await changedAt(blank,cx,cy-40);
   check(`the stage shows the brush stroke (${inked} pixels of 576 changed where it was painted)`,inked>40);
-  await page.locator('[data-draw-preset="blender"]').click();await stroke([{x:cx-100,y:cy-27},{x:cx-100,y:cy+40}]);
+  await page.evaluate(()=>{const s=styk.drawing.settings;s.brush={...s.brush,smudge:1,smudge_length:.8};s.size=40;});await stroke([{x:cx-100,y:cy-27},{x:cx-100,y:cy+40}]);
   check('the smudge brush drags paint',await alphaAt(cx-100,cy+25)>0);
   await page.keyboard.press('u');await page.evaluate(()=>Object.assign(styk.drawing.settings,{shapeKind:'ellipse',shapeFill:true,color:'#d04020',opacity:1}));
   await stroke([{x:cx+120,y:cy+60},{x:cx+240,y:cy+140}]);await page.waitForFunction(()=>styk.editor.undoLabel==='Fill shape');
@@ -101,7 +103,7 @@ try{
   await page.evaluate(()=>styk.editor.redo());await idle();check('redo moves it again',await alphaAt(cx+60,cy+130)===255);
   await onStage('redo');
   // Second frame with its own drawing.
-  await page.locator('[data-tool="drawing-brush"]').click();await page.locator('[data-draw-preset="ink"]').click();await page.evaluate(()=>styk.drawing.action('next-blank'));await page.waitForTimeout(200);
+  await page.locator('[data-tool="drawing-brush"]').click();await plain(page);await page.evaluate(()=>styk.drawing.action('next-blank'));await page.waitForTimeout(200);
   const nothingYet=await stage();
   await stroke([{x:cx-200,y:cy-150},{x:cx+200,y:cy+150}]);
   await onStage('the first stroke of a new frame');
@@ -113,7 +115,7 @@ try{
   check('the Draw view is turned and mirrored',await page.evaluate(()=>Math.abs(styk.state.view.rotation-35*Math.PI/180)<1e-6&&styk.state.view.flip===true));
   // What the cel holds under a point of the turned view (the stage's picture of each step is kept with STYK_SMOKE_SHOTS).
   const quiet=await alphaAt(cx-300,cy+200);
-  await page.locator('[data-tool="drawing-brush"]').click();await page.locator('[data-draw-preset="ink"]').click();
+  await page.locator('[data-tool="drawing-brush"]').click();await plain(page);await page.evaluate(()=>{styk.drawing.settings.size=20;});
   // The V's arms (the previous frame's stroke crosses its vertex in this view).
   const arms=()=>Promise.all([alphaAt(cx-30,cy+75),alphaAt(cx+30,cy+75)]),inkBefore=await arms();
   await stroke([{x:cx-60,y:cy+60},{x:cx,y:cy+90},{x:cx+60,y:cy+60}]);await onStage('painting on a turned view');

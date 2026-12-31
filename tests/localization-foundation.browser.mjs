@@ -134,7 +134,7 @@ try {
     const add=probe.querySelector('.draw-quick-add');
     return document.activeElement===drawingDraft&&drawingDraft.value==='37.25'&&drawingProbeNodes.every((node,index)=>node===nodes[index])
       &&probe.querySelector('.draw-quick-tool span').textContent===t('drawingView.brush')
-      &&probe.querySelector('[data-i18n="drawingView.preset"]').textContent===t('drawingView.preset')
+      &&probe.querySelector('[data-i18n="drawingView.brushes"]').textContent===t('drawingView.brushes')
       &&probe.querySelector('#draw-alphaLock').getAttribute('aria-label')===t('drawingView.lockAlpha')
       &&drawingDraft.getAttribute('aria-label')===t('inspector.withUnit',{label:{messageKey:'inspectorView.scale'},unit:'%'})
       &&(!add||add.getAttribute('aria-label')===t('drawingView.addTo',{value:styk.drawing.settings.color.toUpperCase(),where:{messageKey:'colorPicker.projectColors'}}));

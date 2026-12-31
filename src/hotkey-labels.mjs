@@ -306,6 +306,9 @@ const commands = {
   "drawing-fill": {
     "key": "commands.drawingFill"
   },
+  "drawing-lasso-fill": {
+    "key": "commands.drawingLassoFill"
+  },
   "drawing-lasso": {
     "key": "commands.drawingLasso"
   },

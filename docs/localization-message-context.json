@@ -2035,14 +2035,14 @@
   },
   "applicationMenu.zoomIn": {
     "locations": [
-      "index.html:205",
+      "index.html:206",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-in\" aria-label=\"Zoom in\" data-tooltip=\"Zoom in\" data-icon=\"zoom-in\" data-i18n-ari"
   },
   "applicationMenu.zoomOut": {
     "locations": [
-      "index.html:203",
+      "index.html:204",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-out\" aria-label=\"Zoom out\" data-tooltip=\"Zoom out\" data-icon=\"zoom-out\" data-i18n"
@@ -2856,6 +2856,48 @@
       "src/background-dialog.mjs:148"
     ],
     "context": "localizedMarkup(this.$(\"background-library\"), `<option value=\"0\" data-i18n=\"backgroundDialog.white\">${messageHTML(\"backgroundDialog.white\", {})}</option>` +"
+  },
+  "brushEditor.addCurve": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:54"
+    ],
+    "context": "<select class=\"inline-select\" data-curve-add aria-label=\"${escape(interfaceText('brushEditor.addCurve'))}\" ${messageAttributes('brushEditor.addCurve',{},'aria-l"
+  },
+  "brushEditor.curveHint": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:38"
+    ],
+    "context": "return `<svg class=\"brush-curve\" data-curve=\"${name}\" data-input=\"${input}\" viewBox=\"-6 -6 ${WIDTH+12} ${HEIGHT+12}\" aria-label=\"${interfaceText('brushEditor.cu"
+  },
+  "brushEditor.curves": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:58"
+    ],
+    "context": "${s.constant?'<span class=\"brush-setting-fixed\"></span>':iconButton('data-curves','activity','brushEditor.curves',`aria-expanded=\"${open}\" aria-pressed=\"${input"
+  },
+  "brushEditor.export": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:68"
+    ],
+    "context": "body.innerHTML=`<div class=\"brush-editor-actions\">${iconButton('data-brush-action=\"revert\"','reset','brushEditor.revert')}${iconButton('data-brush-action=\"save\""
+  },
+  "brushEditor.removeCurve": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:53"
+    ],
+    "context": "const body=open?`<div class=\"brush-setting-curves\">${inputs.map(input=>`<div class=\"brush-curve-row\"><div class=\"brush-curve-head\">${caption(inputName(input),'s"
+  },
+  "brushEditor.revert": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:68"
+    ],
+    "context": "body.innerHTML=`<div class=\"brush-editor-actions\">${iconButton('data-brush-action=\"revert\"','reset','brushEditor.revert')}${iconButton('data-brush-action=\"save\""
+  },
+  "brushEditor.save": {
+    "locations": [
+      "src/drawing-brush-editor.mjs:68"
+    ],
+    "context": "body.innerHTML=`<div class=\"brush-editor-actions\">${iconButton('data-brush-action=\"revert\"','reset','brushEditor.revert')}${iconButton('data-brush-action=\"save\""
   },
   "builderConstruction.links": {
     "locations": [
@@ -4428,13 +4470,13 @@
   },
   "chrome.addATitleOrCaption": {
     "locations": [
-      "index.html:365"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.addToYourScene": {
     "locations": [
-      "index.html:362"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
@@ -4453,7 +4495,7 @@
   },
   "chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt": {
     "locations": [
-      "index.html:216"
+      "index.html:217"
     ],
     "context": "data-i18n-aria-label=\"chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt\">"
   },
@@ -4465,7 +4507,7 @@
   },
   "chrome.aReusableAnimatedGroupThatPlaysInsideYourScene": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4477,13 +4519,13 @@
   },
   "chrome.audio": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.backgroundColour": {
     "locations": [
-      "index.html:167"
+      "index.html:168"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-swatch\" id=\"crumb-background\" data-paint-picker aria-label=\"Background colour\" data-tooltip=\"Background colour\" data-i18n-"
   },
@@ -4501,7 +4543,7 @@
   },
   "chrome.buildActions": {
     "locations": [
-      "index.html:158"
+      "index.html:159"
     ],
     "context": "<div class=\"rail-quick\" role=\"toolbar\" aria-label=\"Build actions\" aria-orientation=\"vertical\" hidden data-i18n-aria-label=\"chrome.buildActions\">"
   },
@@ -4519,32 +4561,32 @@
   },
   "chrome.cancelChain": {
     "locations": [
-      "index.html:169"
+      "index.html:170"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
   "chrome.cancelEscape": {
     "locations": [
-      "index.html:169"
+      "index.html:170"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
   "chrome.cancelPolygon": {
     "locations": [
-      "index.html:187"
+      "index.html:188"
     ],
     "context": "data-i18n-aria-label=\"chrome.cancelPolygon\"></button>"
   },
   "chrome.canvasZoom": {
     "locations": [
-      "index.html:204",
+      "index.html:205",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
   },
   "chrome.chain": {
     "locations": [
-      "index.html:169"
+      "index.html:170"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4569,25 +4611,25 @@
   },
   "chrome.closeAddDialog": {
     "locations": [
-      "index.html:362"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.constructionBackground": {
     "locations": [
-      "index.html:199"
+      "index.html:200"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"builder-canvas-color\" data-quiet data-workspaces=\"rig\" aria-label=\"Construction background\" data-toolt"
   },
   "chrome.create": {
     "locations": [
-      "index.html:362"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.currentFrame": {
     "locations": [
-      "index.html:210"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -4614,7 +4656,7 @@
   },
   "chrome.dropAStykAnimatePivotOrStickNodesFileHere": {
     "locations": [
-      "index.html:224"
+      "index.html:225"
     ],
     "context": "<div id=\"canvas-empty\" hidden data-i18n=\"chrome.dropAStykAnimatePivotOrStickNodesFileHere\">Drop a SegmentAnimator, Pivot or Stick Nodes file here</div>"
   },
@@ -4650,25 +4692,25 @@
   },
   "chrome.editSelectedFrames": {
     "locations": [
-      "index.html:285"
+      "index.html:286"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
   "chrome.effects": {
     "locations": [
-      "index.html:196"
+      "index.html:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"vfx-preview\" data-workspaces=\"animate draw\" aria-pressed=\"true\" ari"
   },
   "chrome.effectsPreview": {
     "locations": [
-      "index.html:196"
+      "index.html:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"vfx-preview\" data-workspaces=\"animate draw\" aria-pressed=\"true\" ari"
   },
   "chrome.emptyMovieclip": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4680,13 +4722,13 @@
   },
   "chrome.exampleAnimations": {
     "locations": [
-      "index.html:371"
+      "index.html:372"
     ],
     "context": "<details class=\"insert-examples\"><summary data-i18n=\"chrome.exampleAnimations\">Example animations</summary><div id=\"sample-list\"></div></details>"
   },
   "chrome.expandTimeline": {
     "locations": [
-      "index.html:290"
+      "index.html:291"
     ],
     "context": "<button id=\"expand-timeline\" class=\"icon-button\" title=\"Expand timeline\" aria-label=\"Expand timeline\" aria-pressed=\"false\" data-icon=\"maximize\" data-i18n-title="
   },
@@ -4699,13 +4741,13 @@
   },
   "chrome.figure": {
     "locations": [
-      "index.html:317"
+      "index.html:318"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.figureSelectionAndJointHandles": {
     "locations": [
-      "index.html:222"
+      "index.html:223"
     ],
     "context": "data-i18n-aria-label=\"chrome.figureSelectionAndJointHandles\"></canvas>"
   },
@@ -4729,8 +4771,8 @@
   },
   "chrome.finish": {
     "locations": [
-      "index.html:169",
-      "index.html:179"
+      "index.html:170",
+      "index.html:180"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4742,7 +4784,7 @@
   },
   "chrome.finishChainEnter": {
     "locations": [
-      "index.html:169"
+      "index.html:170"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4760,61 +4802,61 @@
   },
   "chrome.firstFrameHome": {
     "locations": [
-      "index.html:242"
+      "index.html:243"
     ],
     "context": "data-i18n-title=\"chrome.firstFrameHome\"></button"
   },
   "chrome.fitCanvas": {
     "locations": [
-      "index.html:206"
+      "index.html:207"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"zoom-reset\" aria-label=\"Fit canvas\" data-tooltip=\"Fit canvas\" data-icon=\"fit\" data-i18n-aria-label=\"ch"
   },
   "chrome.fps": {
     "locations": [
-      "index.html:223"
+      "index.html:224"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.framesPerSecond": {
     "locations": [
-      "index.html:280"
+      "index.html:281"
     ],
     "context": "data-i18n-aria-label=\"chrome.framesPerSecond\" />fps</label"
   },
   "chrome.fromFrameRange": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.fromSelection": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.grid": {
     "locations": [
-      "index.html:195"
+      "index.html:196"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.gridAndGuides": {
     "locations": [
-      "index.html:195"
+      "index.html:196"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.gridAndGuidesSettings": {
     "locations": [
-      "index.html:195"
+      "index.html:196"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.handles": {
     "locations": [
-      "index.html:197"
+      "index.html:198"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
@@ -4826,25 +4868,25 @@
   },
   "chrome.highlight": {
     "locations": [
-      "index.html:198"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.highlightPart": {
     "locations": [
-      "index.html:198"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.image": {
     "locations": [
-      "index.html:366"
+      "index.html:367"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.importFigure": {
     "locations": [
-      "index.html:367"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -4856,25 +4898,31 @@
   },
   "chrome.initializingWebGPU": {
     "locations": [
-      "index.html:334"
+      "index.html:335"
     ],
     "context": "><span id=\"renderer-label\" data-i18n=\"chrome.initializingWebGPU\">Initializing WebGPU</span"
   },
   "chrome.jointCount": {
     "locations": [
-      "index.html:171"
+      "index.html:172"
     ],
     "context": "<span id=\"polygon-count\" data-i18n=\"chrome.jointCount\">0 joints</span"
   },
   "chrome.joints": {
     "locations": [
-      "index.html:193"
+      "index.html:194"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"handles-button\" data-action=\"toggle-handles\" data-workspaces=\"anima"
   },
+  "chrome.lassoFill": {
+    "locations": [
+      "index.html:139"
+    ],
+    "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"drawing-lasso-fill\" data-icon=\"lasso-fill\" aria-label=\"Lasso fill\" hidden data-i18n-aria-label=\"chr"
+  },
   "chrome.library": {
     "locations": [
-      "index.html:314"
+      "index.html:315"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"library-tab\" data-panel=\"library\" aria-controls=\"user-library\" aria-selected=\"false\" tabindex=\"-1\" data-i18n"
   },
@@ -4886,13 +4934,13 @@
   },
   "chrome.location": {
     "locations": [
-      "index.html:165"
+      "index.html:166"
     ],
     "context": "<nav class=\"ui-crumb\" aria-label=\"Location\" data-i18n-aria-label=\"chrome.location\">"
   },
   "chrome.loopPlayback": {
     "locations": [
-      "index.html:269"
+      "index.html:270"
     ],
     "context": "data-i18n-title=\"chrome.loopPlayback\"></button"
   },
@@ -4919,7 +4967,7 @@
   },
   "chrome.motionPaths": {
     "locations": [
-      "index.html:194"
+      "index.html:195"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"paths-button\" data-action=\"toggle-motion-paths\" data-workspaces=\"an"
   },
@@ -4931,25 +4979,25 @@
   },
   "chrome.nextFrame": {
     "locations": [
-      "index.html:262"
+      "index.html:263"
     ],
     "context": "data-i18n-title=\"chrome.nextFrame\"></button"
   },
   "chrome.onionSkin": {
     "locations": [
-      "index.html:286"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinO": {
     "locations": [
-      "index.html:286"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinSettings": {
     "locations": [
-      "index.html:286"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
@@ -4961,7 +5009,7 @@
   },
   "chrome.openAFigureOrMovieClip": {
     "locations": [
-      "index.html:367"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -4979,88 +5027,88 @@
   },
   "chrome.panCanvas": {
     "locations": [
-      "index.html:142"
+      "index.html:143"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"hand\" data-icon=\"hand\" aria-label=\"Pan canvas\" data-i18n-aria-label=\"chrome.panCanvas\"></button>"
   },
   "chrome.paths": {
     "locations": [
-      "index.html:194"
+      "index.html:195"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"paths-button\" data-action=\"toggle-motion-paths\" data-workspaces=\"an"
   },
   "chrome.performanceDetails": {
     "locations": [
-      "index.html:342"
+      "index.html:343"
     ],
     "context": "data-i18n-title=\"chrome.performanceDetails\"></button>"
   },
   "chrome.placeAnImage": {
     "locations": [
-      "index.html:366"
+      "index.html:367"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.play": {
     "locations": [
-      "index.html:256"
+      "index.html:257"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
   "chrome.playbackFramesPerSecond": {
     "locations": [
-      "index.html:223"
+      "index.html:224"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.playing": {
     "locations": [
-      "index.html:333"
+      "index.html:334"
     ],
     "context": "><span id=\"preview-badge\" hidden data-i18n=\"chrome.playing\">PLAYING</span></span"
   },
   "chrome.playPauseSpace": {
     "locations": [
-      "index.html:256"
+      "index.html:257"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
   "chrome.polygon": {
     "locations": [
       "index.html:135",
-      "index.html:170"
+      "index.html:171"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"polygon\" data-icon=\"polygon\" aria-label=\"Polygon\" data-i18n-aria-label=\"chrome.polygon\"></button>"
   },
   "chrome.previewDetailFollowsYourPlaybackQualitySettingOrAvailableMemoryOriginalArtworkAndExportQualityArePreserved": {
     "locations": [
-      "index.html:201"
+      "index.html:202"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.previousFrame": {
     "locations": [
-      "index.html:248"
+      "index.html:249"
     ],
     "context": "data-i18n-title=\"chrome.previousFrame\"></button"
   },
   "chrome.projectLibrary": {
     "locations": [
-      "index.html:370"
+      "index.html:371"
     ],
     "context": "<div class=\"insert-library\"><h3 data-i18n=\"chrome.projectLibrary\">Project library</h3><div id=\"asset-list\"></div></div>"
   },
   "chrome.properties": {
     "locations": [
       "index.html:84",
-      "index.html:312",
-      "index.html:317"
+      "index.html:313",
+      "index.html:318"
     ],
     "context": "data-i18n-aria-label=\"chrome.properties\"></button>"
   },
   "chrome.ready": {
     "locations": [
-      "index.html:329"
+      "index.html:330"
     ],
     "context": "><span id=\"status\" data-i18n=\"chrome.ready\">Ready</span>"
   },
@@ -5078,13 +5126,13 @@
   },
   "chrome.reducedPreview": {
     "locations": [
-      "index.html:201"
+      "index.html:202"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.returnToAnimation": {
     "locations": [
-      "index.html:210"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5108,13 +5156,13 @@
   },
   "chrome.scene": {
     "locations": [
-      "index.html:166"
+      "index.html:167"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-item\" data-action=\"scene-settings\" data-crumb=\"scene\" data-tooltip=\"Scene properties\" data-icon=\"scene\" data-i18n-tooltip="
   },
   "chrome.scene01": {
     "locations": [
-      "index.html:217"
+      "index.html:218"
     ],
     "context": "<div id=\"artboard\"><span class=\"artboard-name\" data-i18n=\"chrome.scene01\">Scene 01</span></div>"
   },
@@ -5126,7 +5174,7 @@
   },
   "chrome.sceneProperties": {
     "locations": [
-      "index.html:166"
+      "index.html:167"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-item\" data-action=\"scene-settings\" data-crumb=\"scene\" data-tooltip=\"Scene properties\" data-icon=\"scene\" data-i18n-tooltip="
   },
@@ -5138,7 +5186,7 @@
   },
   "chrome.select": {
     "locations": [
-      "index.html:210"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5150,68 +5198,68 @@
   },
   "chrome.selectedFigure": {
     "locations": [
-      "index.html:147"
+      "index.html:148"
     ],
     "context": "<div class=\"rail-figure\" role=\"toolbar\" aria-label=\"Selected figure\" aria-orientation=\"vertical\" hidden data-i18n-aria-label=\"chrome.selectedFigure\">"
   },
   "chrome.selectionActions": {
     "locations": [
-      "index.html:317"
+      "index.html:318"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.selectMultipleFramesToEditThemTogether": {
     "locations": [
-      "index.html:285"
+      "index.html:286"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
   "chrome.selectPixels": {
     "locations": [
-      "index.html:139"
+      "index.html:140"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"drawing-lasso\" data-icon=\"lasso\" aria-label=\"Select pixels\" data-rail-menu=\"lasso\" hidden data-i18n"
   },
   "chrome.shapes": {
     "locations": [
-      "index.html:140"
+      "index.html:141"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"drawing-shape\" data-icon=\"shapes\" aria-label=\"Shapes\" data-rail-menu=\"shape\" hidden data-i18n-aria-"
   },
   "chrome.showAudio": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.showOrHideAudioEditingAudioKeepsPlayingWhenHidden": {
     "locations": [
-      "index.html:287"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.stage": {
     "locations": [
-      "index.html:162",
-      "index.html:163"
+      "index.html:163",
+      "index.html:164"
     ],
     "context": "<main class=\"center shell-stage\" aria-label=\"Stage\" data-i18n-aria-label=\"chrome.stage\">"
   },
   "chrome.startWithACharacter": {
     "locations": [
-      "index.html:364"
+      "index.html:365"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
   "chrome.staticHandles": {
     "locations": [
-      "index.html:197"
+      "index.html:198"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
   "chrome.stickFigure": {
     "locations": [
-      "index.html:364"
+      "index.html:365"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
@@ -5229,26 +5277,26 @@
   },
   "chrome.text": {
     "locations": [
-      "index.html:365"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.timeline": {
     "locations": [
-      "index.html:229",
-      "index.html:231"
+      "index.html:230",
+      "index.html:232"
     ],
     "context": "<section class=\"timeline-panel shell-bottom ui-island\" id=\"animation-timeline\" aria-label=\"Timeline\" data-i18n-aria-label=\"chrome.timeline\">"
   },
   "chrome.timeline2": {
     "locations": [
-      "index.html:232"
+      "index.html:233"
     ],
     "context": "<button type=\"button\" class=\"icon-button shell-timeline-sheet\" data-action=\"timeline-sheet\" aria-label=\"Timeline…\" aria-haspopup=\"dialog\" aria-expanded=\"false\" "
   },
   "chrome.timelineZoom": {
     "locations": [
-      "index.html:300",
+      "index.html:301",
       "src/localization-bindings.mjs:196"
     ],
     "context": "data-i18n-aria-label=\"chrome.timelineZoom\" />"
@@ -5261,19 +5309,19 @@
   },
   "chrome.transform": {
     "locations": [
-      "index.html:141"
+      "index.html:142"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"drawing-transform\" data-icon=\"transform\" aria-label=\"Transform\" hidden data-i18n-aria-label=\"chrome"
   },
   "chrome.turnARangeOfFramesIntoAMovieclip": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.turnTheSelectedFiguresIntoAMovieclip": {
     "locations": [
-      "index.html:369"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -5297,7 +5345,7 @@
   },
   "chrome.vfx": {
     "locations": [
-      "index.html:313",
+      "index.html:314",
       "src/app-menus.mjs:190"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"vfx-tab\" data-vfx-tab=\"vfx\" data-panel=\"vfx\" aria-controls=\"vfx-panel\" aria-selected=\"false\" tabindex=\"-1\" d"
@@ -5305,19 +5353,19 @@
   "chrome.view": {
     "locations": [
       "index.html:40",
-      "index.html:192"
+      "index.html:193"
     ],
     "context": "<button class=\"ui-menubar-item\" role=\"menuitem\" data-app-menu=\"view\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-i18n=\"chrome.view\">View</button>"
   },
   "chrome.webgpuAnimationScene": {
     "locations": [
-      "index.html:218"
+      "index.html:219"
     ],
     "context": "<canvas id=\"scene\" aria-label=\"WebGPU animation scene\" data-i18n-aria-label=\"chrome.webgpuAnimationScene\"></canvas>"
   },
   "chrome.wholeBranch": {
     "locations": [
-      "index.html:159"
+      "index.html:160"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"toggle-builder-branch\" aria-pressed=\"false\" aria-label=\"Whole branch\" data-tooltip=\"Whole branch\" data"
   },
@@ -5329,13 +5377,13 @@
   },
   "chrome.zoom": {
     "locations": [
-      "index.html:202"
+      "index.html:203"
     ],
     "context": "<div class=\"stage-head-cluster\" data-zoom role=\"group\" aria-label=\"Zoom\" data-i18n-aria-label=\"chrome.zoom\">"
   },
   "chrome.zoomOptions": {
     "locations": [
-      "index.html:204",
+      "index.html:205",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
@@ -5596,8 +5644,8 @@
     "locations": [
       "src/color-picker.mjs:153",
       "src/color-picker.mjs:186",
-      "src/drawing-view.mjs:71",
-      "src/drawing-view.mjs:157"
+      "src/drawing-view.mjs:55",
+      "src/drawing-view.mjs:140"
     ],
     "context": "const form=paletteMenu.form,value=form==='rename'?mine?.name:suggestPaletteName(form==='copy'?interfaceText(\"colorPicker.projectColors\"):interfaceText(\"colorPic"
   },
@@ -5611,7 +5659,7 @@
     "locations": [
       "src/color-picker.mjs:166",
       "src/color-picker.mjs:176",
-      "src/drawing-view.mjs:71"
+      "src/drawing-view.mjs:55"
     ],
     "context": "const editable=view!=='recent',nameRef=view==='mine'?name:{messageKey:view==='project'?'colorPicker.project':'colorPicker.recent'},label=interfaceText('colorPic"
   },
@@ -5737,7 +5785,7 @@
   },
   "commands.about": {
     "locations": [
-      "src/ui/command-catalog.mjs:327"
+      "src/ui/command-catalog.mjs:328"
     ],
     "context": "['about', english[\"commands.about\"], 'help', {labelKey: \"commands.about\"}],"
   },
@@ -5940,7 +5988,7 @@
   },
   "commands.checkUpdates": {
     "locations": [
-      "src/ui/command-catalog.mjs:329"
+      "src/ui/command-catalog.mjs:330"
     ],
     "context": "['check-updates', english[\"commands.checkUpdates\"], 'import', {labelKey: \"commands.checkUpdates\", requires: ['desktop:updates']}],"
   },
@@ -5953,13 +6001,13 @@
   },
   "commands.close": {
     "locations": [
-      "src/ui/command-catalog.mjs:344"
+      "src/ui/command-catalog.mjs:345"
     ],
     "context": "['close', english[\"commands.close\"], 'close', {labelKey: \"commands.close\", requires: ['desktop'], keywords: ['exit', 'close window']}],"
   },
   "commands.closeDialog": {
     "locations": [
-      "src/ui/command-catalog.mjs:345"
+      "src/ui/command-catalog.mjs:346"
     ],
     "context": "['close-dialog', english[\"commands.closeDialog\"], 'close', {...internal, labelKey: \"commands.closeDialog\"}],"
   },
@@ -6033,14 +6081,14 @@
   },
   "commands.donate": {
     "locations": [
-      "src/ui/command-catalog.mjs:334"
+      "src/ui/command-catalog.mjs:335"
     ],
     "context": "['donate', english[\"commands.donate\"], 'heart', {labelKey: \"commands.donate\", requires: ['desktop:updates'], keywords: ['donate']}],"
   },
   "commands.drawingApply": {
     "locations": [
-      "src/hotkey-labels.mjs:388",
-      "src/ui/command-catalog.mjs:308"
+      "src/hotkey-labels.mjs:391",
+      "src/ui/command-catalog.mjs:309"
     ],
     "context": "\"key\": \"commands.drawingApply\""
   },
@@ -6053,8 +6101,8 @@
   },
   "commands.drawingDeselect": {
     "locations": [
-      "src/hotkey-labels.mjs:394",
-      "src/ui/command-catalog.mjs:310"
+      "src/hotkey-labels.mjs:397",
+      "src/ui/command-catalog.mjs:311"
     ],
     "context": "\"key\": \"commands.drawingDeselect\""
   },
@@ -6074,82 +6122,89 @@
   },
   "commands.drawingFillSelection": {
     "locations": [
-      "src/hotkey-labels.mjs:400",
-      "src/ui/command-catalog.mjs:312"
+      "src/hotkey-labels.mjs:403",
+      "src/ui/command-catalog.mjs:313"
     ],
     "context": "\"key\": \"commands.drawingFillSelection\""
   },
   "commands.drawingFlipView": {
     "locations": [
-      "src/ui/command-catalog.mjs:315"
+      "src/ui/command-catalog.mjs:316"
     ],
     "context": "['drawing-flip-view', english[\"commands.drawingFlipView\"], 'flip', {labelKey: \"commands.drawingFlipView\", ...draw, toggle: true, keywords: ['mirror canvas']}],"
   },
   "commands.drawingHarder": {
     "locations": [
-      "src/hotkey-labels.mjs:325",
-      "src/ui/command-catalog.mjs:306"
+      "src/hotkey-labels.mjs:328",
+      "src/ui/command-catalog.mjs:307"
     ],
     "context": "\"key\": \"commands.drawingHarder\""
   },
   "commands.drawingInvertSelection": {
     "locations": [
-      "src/hotkey-labels.mjs:397",
-      "src/ui/command-catalog.mjs:311"
+      "src/hotkey-labels.mjs:400",
+      "src/ui/command-catalog.mjs:312"
     ],
     "context": "\"key\": \"commands.drawingInvertSelection\""
   },
   "commands.drawingLarger": {
     "locations": [
-      "src/hotkey-labels.mjs:319",
-      "src/ui/command-catalog.mjs:304"
+      "src/hotkey-labels.mjs:322",
+      "src/ui/command-catalog.mjs:305"
     ],
     "context": "\"key\": \"commands.drawingLarger\""
   },
   "commands.drawingLasso": {
     "locations": [
-      "src/hotkey-labels.mjs:310",
-      "src/ui/command-catalog.mjs:301"
+      "src/hotkey-labels.mjs:313",
+      "src/ui/command-catalog.mjs:302"
     ],
     "context": "\"key\": \"commands.drawingLasso\""
   },
+  "commands.drawingLassoFill": {
+    "locations": [
+      "src/hotkey-labels.mjs:310",
+      "src/ui/command-catalog.mjs:301"
+    ],
+    "context": "\"key\": \"commands.drawingLassoFill\""
+  },
   "commands.drawingMirror": {
     "locations": [
-      "src/ui/command-catalog.mjs:313"
+      "src/ui/command-catalog.mjs:314"
     ],
     "context": "['drawing-mirror', english[\"commands.drawingMirror\"], 'flip', {labelKey: \"commands.drawingMirror\", ...draw, toggle: true, keywords: ['symmetry']}],"
   },
   "commands.drawingSelectAll": {
     "locations": [
-      "src/hotkey-labels.mjs:391",
-      "src/ui/command-catalog.mjs:309"
+      "src/hotkey-labels.mjs:394",
+      "src/ui/command-catalog.mjs:310"
     ],
     "context": "\"key\": \"commands.drawingSelectAll\""
   },
   "commands.drawingShape": {
     "locations": [
-      "src/hotkey-labels.mjs:313",
-      "src/ui/command-catalog.mjs:302"
+      "src/hotkey-labels.mjs:316",
+      "src/ui/command-catalog.mjs:303"
     ],
     "context": "\"key\": \"commands.drawingShape\""
   },
   "commands.drawingSmaller": {
     "locations": [
-      "src/hotkey-labels.mjs:316",
-      "src/ui/command-catalog.mjs:303"
+      "src/hotkey-labels.mjs:319",
+      "src/ui/command-catalog.mjs:304"
     ],
     "context": "\"key\": \"commands.drawingSmaller\""
   },
   "commands.drawingSofter": {
     "locations": [
-      "src/hotkey-labels.mjs:322",
-      "src/ui/command-catalog.mjs:305"
+      "src/hotkey-labels.mjs:325",
+      "src/ui/command-catalog.mjs:306"
     ],
     "context": "\"key\": \"commands.drawingSofter\""
   },
   "commands.drawingSwapColors": {
     "locations": [
-      "src/ui/command-catalog.mjs:314"
+      "src/ui/command-catalog.mjs:315"
     ],
     "context": "['drawing-swap-colors', english[\"commands.drawingSwapColors\"], 'reset', {labelKey: \"commands.drawingSwapColors\", ...draw, keywords: ['colours', 'foreground', 'b"
   },
@@ -6287,7 +6342,7 @@
   },
   "commands.feedback": {
     "locations": [
-      "src/ui/command-catalog.mjs:331"
+      "src/ui/command-catalog.mjs:332"
     ],
     "context": "['feedback', english[\"commands.feedback\"], 'message', {labelKey: \"commands.feedback\", requires: ['desktop:feedback'], keywords: ['feedback', 'support', 'bug']}]"
   },
@@ -6307,14 +6362,14 @@
   },
   "commands.focusNextRegion": {
     "locations": [
-      "src/hotkey-labels.mjs:439",
+      "src/hotkey-labels.mjs:442",
       "src/ui/command-catalog.mjs:150"
     ],
     "context": "\"key\": \"commands.focusNextRegion\""
   },
   "commands.focusPreviousRegion": {
     "locations": [
-      "src/hotkey-labels.mjs:442",
+      "src/hotkey-labels.mjs:445",
       "src/ui/command-catalog.mjs:151"
     ],
     "context": "\"key\": \"commands.focusPreviousRegion\""
@@ -6361,7 +6416,7 @@
   },
   "commands.layerBack": {
     "locations": [
-      "index.html:153",
+      "index.html:154",
       "src/ui/command-catalog.mjs:203",
       "src/ui/command-catalog.mjs:207"
     ],
@@ -6369,7 +6424,7 @@
   },
   "commands.layerDown": {
     "locations": [
-      "index.html:152",
+      "index.html:153",
       "src/ui/command-catalog.mjs:202",
       "src/ui/command-catalog.mjs:206"
     ],
@@ -6377,7 +6432,7 @@
   },
   "commands.layerFront": {
     "locations": [
-      "index.html:150",
+      "index.html:151",
       "src/ui/command-catalog.mjs:200",
       "src/ui/command-catalog.mjs:204"
     ],
@@ -6385,7 +6440,7 @@
   },
   "commands.layerUp": {
     "locations": [
-      "index.html:151",
+      "index.html:152",
       "src/ui/command-catalog.mjs:201",
       "src/ui/command-catalog.mjs:205"
     ],
@@ -6399,14 +6454,14 @@
   },
   "commands.layoutFocus": {
     "locations": [
-      "src/hotkey-labels.mjs:430",
+      "src/hotkey-labels.mjs:433",
       "src/ui/command-catalog.mjs:146"
     ],
     "context": "\"key\": \"commands.layoutFocus\""
   },
   "commands.layoutMenu": {
     "locations": [
-      "src/hotkey-labels.mjs:436",
+      "src/hotkey-labels.mjs:439",
       "src/ui/command-catalog.mjs:149"
     ],
     "context": "\"key\": \"commands.layoutMenu\""
@@ -6419,14 +6474,14 @@
   },
   "commands.libraryOpen": {
     "locations": [
-      "src/ui/command-catalog.mjs:320"
+      "src/ui/command-catalog.mjs:321"
     ],
     "context": "['library-open', english[\"commands.libraryOpen\"], 'import', {...internal, labelKey: \"commands.libraryOpen\"}],"
   },
   "commands.libraryRename": {
     "locations": [
-      "src/hotkey-labels.mjs:415",
-      "src/ui/command-catalog.mjs:321"
+      "src/hotkey-labels.mjs:418",
+      "src/ui/command-catalog.mjs:322"
     ],
     "context": "\"key\": \"commands.libraryRename\""
   },
@@ -6444,25 +6499,25 @@
   },
   "commands.maximize": {
     "locations": [
-      "src/ui/command-catalog.mjs:343"
+      "src/ui/command-catalog.mjs:344"
     ],
     "context": "['maximize', english[\"commands.maximize\"], 'maximize', {labelKey: \"commands.maximize\", requires: ['desktop']}],"
   },
   "commands.menu": {
     "locations": [
-      "src/ui/command-catalog.mjs:338"
+      "src/ui/command-catalog.mjs:339"
     ],
     "context": "['menu', english[\"commands.menu\"], 'more', {...internal, labelKey: \"commands.menu\"}],"
   },
   "commands.minimize": {
     "locations": [
-      "src/ui/command-catalog.mjs:342"
+      "src/ui/command-catalog.mjs:343"
     ],
     "context": "['minimize', english[\"commands.minimize\"], 'minimize', {labelKey: \"commands.minimize\", requires: ['desktop']}],"
   },
   "commands.mirror": {
     "locations": [
-      "index.html:148",
+      "index.html:149",
       "src/hotkey-labels.mjs:232",
       "src/ui/command-catalog.mjs:194"
     ],
@@ -6494,7 +6549,7 @@
   },
   "commands.mirrorVertical": {
     "locations": [
-      "index.html:149",
+      "index.html:150",
       "src/hotkey-labels.mjs:235",
       "src/ui/command-catalog.mjs:195"
     ],
@@ -6759,7 +6814,7 @@
   "commands.privacy": {
     "locations": [
       "src/application-menu.mjs:93",
-      "src/ui/command-catalog.mjs:333"
+      "src/ui/command-catalog.mjs:334"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
@@ -6772,7 +6827,7 @@
   },
   "commands.releaseNotes": {
     "locations": [
-      "src/ui/command-catalog.mjs:328"
+      "src/ui/command-catalog.mjs:329"
     ],
     "context": "['release-notes', english[\"commands.releaseNotes\"], 'file', {labelKey: \"commands.releaseNotes\", requires: ['desktop:updates'], keywords: ['release notes', 'chan"
   },
@@ -6804,7 +6859,7 @@
   },
   "commands.restartUpdate": {
     "locations": [
-      "src/ui/command-catalog.mjs:330"
+      "src/ui/command-catalog.mjs:331"
     ],
     "context": "['restart-update', english[\"commands.restartUpdate\"], 'import', {labelKey: \"commands.restartUpdate\", requires: ['update-ready']}],"
   },
@@ -7093,7 +7148,7 @@
   },
   "commands.tutorialLeave": {
     "locations": [
-      "src/ui/command-catalog.mjs:326"
+      "src/ui/command-catalog.mjs:327"
     ],
     "context": "['tutorial-leave', english[\"commands.tutorialLeave\"], 'close', {labelKey: \"commands.tutorialLeave\", ...internal}],"
   },
@@ -7101,7 +7156,7 @@
     "locations": [
       "src/application-menu.mjs:93",
       "src/tutorials/tutorials.mjs:183",
-      "src/ui/command-catalog.mjs:325"
+      "src/ui/command-catalog.mjs:326"
     ],
     "context": "help: [messageTuple(['help', 'help', interfaceText(\"applicationMenu.keyboardShortcuts\"), '?'], {2: {key: \"applicationMenu.keyboardShortcuts\", params: {}}}), mes"
   },
@@ -7113,7 +7168,7 @@
   },
   "commands.website": {
     "locations": [
-      "src/ui/command-catalog.mjs:335"
+      "src/ui/command-catalog.mjs:336"
     ],
     "context": "['website', english[\"commands.website\"], 'link', {labelKey: \"commands.website\", requires: ['desktop:stats']}],"
   },
@@ -7222,7 +7277,7 @@
   "common.delete": {
     "locations": [
       "desktop/main.cjs:204",
-      "index.html:155",
+      "index.html:156",
       "src/camera-motion-ui.mjs:78",
       "src/color-picker.mjs:157",
       "src/localization-bindings.mjs:209",
@@ -7254,7 +7309,7 @@
   "common.duplicate": {
     "locations": [
       "desktop/main.cjs:204",
-      "index.html:154",
+      "index.html:155",
       "src/application-menu.mjs:59",
       "src/canvas-context-menu.mjs:59",
       "src/localization-bindings.mjs:209",
@@ -9768,274 +9823,198 @@
   },
   "drawingController.alreadyDrawing": {
     "locations": [
-      "src/drawing-controller.mjs:949"
+      "src/drawing-controller.mjs:1020"
     ],
     "context": "if(action==='blank')return e.drawingKey(ids,e.tick,{blank:true});if(action==='copy-key'){if(!e.drawingKey(ids))this.onStatus(interfaceText('drawingController.al"
   },
   "drawingController.blank": {
     "locations": [
-      "src/drawing-controller.mjs:364"
+      "src/drawing-controller.mjs:413"
     ],
     "context": "get exposureMessage(){try{const t=this.editor.drawingTarget();return {key: 'drawingController.exposure', params: {kind: {messageKey: t.figure ? 'drawingControll"
   },
+  "drawingController.brushesConverted": {
+    "locations": [
+      "src/drawing-controller.mjs:377"
+    ],
+    "context": "const count=this.library.converted;if(count){this.library.converted=0;this.onStatus(interfaceText('drawingController.brushesConverted',{count}),'drawingControll"
+  },
   "drawingController.brushPalette": {
     "locations": [
-      "src/drawing-controller.mjs:283"
+      "src/drawing-controller.mjs:328"
     ],
     "context": "const palette=document.createElement('div');palette.className='drawing-palette';palette.setAttribute('role','dialog');localizedAttribute(palette, 'aria-label', "
   },
   "drawingController.brushSaved": {
     "locations": [
-      "src/drawing-controller.mjs:944"
+      "src/drawing-controller.mjs:278",
+      "src/drawing-controller.mjs:1010",
+      "src/drawing-controller.mjs:1082"
     ],
-    "context": "const preset={id:'custom-'+(Date.now()).toString(36)+n,name:base+' '+n,description:interfaceText('drawingController.savedBrush'),...tip};this.library.presets=[."
+    "context": "else if(action==='save'&&own()){const {name}=this.library.change(this.settings.preset,{settings:this.currentBrush});this.onUI();this.onStatus(interfaceText('dra"
   },
   "drawingController.color": {
     "locations": [
-      "src/drawing-controller.mjs:251"
+      "src/drawing-controller.mjs:296"
     ],
     "context": "return {anchor:input,title:key==='color2'?interfaceText('drawingController.secondColor'):interfaceText('drawingController.color'), titleKey: (key==='color2' ? '"
   },
   "drawingController.copyingPixels": {
     "locations": [
-      "src/drawing-controller.mjs:955"
+      "src/drawing-controller.mjs:1026"
     ],
     "context": "if(['copy-pixels','cut-pixels'].includes(action)){await this.ensureFloating();return this.pixelOperation({messageKey:'drawingController.copyingPixels'},async op"
   },
   "drawingController.createdLayer": {
     "locations": [
-      "src/drawing-controller.mjs:323"
+      "src/drawing-controller.mjs:368"
     ],
     "context": "else{layer=this.editor.createDrawingLayer();this.onStatus(interfaceText('drawingController.createdLayer', {name:layer.name}), 'drawingController.createdLayer', "
   },
   "drawingController.deleteSelection": {
     "locations": [
-      "src/drawing-controller.mjs:953"
+      "src/drawing-controller.mjs:1024"
     ],
     "context": "if(action==='delete-pixels'){const s=await this.ensureFloating();if(!s)return;return this.commitSelection(s,'Delete selected pixels',{remove:true,labelKey:'draw"
   },
   "drawingController.drawing": {
     "locations": [
-      "src/drawing-controller.mjs:364",
+      "src/drawing-controller.mjs:413",
       "src/studio-shell.mjs:140"
     ],
     "context": "get exposureMessage(){try{const t=this.editor.drawingTarget();return {key: 'drawingController.exposure', params: {kind: {messageKey: t.figure ? 'drawingControll"
   },
   "drawingController.drawingCanvasBBrushEEraserGFillU": {
     "locations": [
-      "src/drawing-controller.mjs:366"
+      "src/drawing-controller.mjs:415"
     ],
     "context": "sync(){if(!this.active)return;try{const t=this.editor.drawingTarget();this.exposure={layerId:t.id,start:t.key.tick,end:t.end};this.lastLayer=t.id;}catch{this.ex"
   },
   "drawingController.drawingToolOptions": {
     "locations": [
-      "src/drawing-controller.mjs:291"
+      "src/drawing-controller.mjs:336"
     ],
     "context": "createQuickBar(){const bar=document.createElement('div');bar.className='drawing-quickbar';bar.setAttribute('role','toolbar');localizedAttribute(bar, 'aria-label"
   },
   "drawingController.editingHold": {
     "locations": [
-      "src/drawing-controller.mjs:364"
+      "src/drawing-controller.mjs:413"
     ],
     "context": "get exposureMessage(){try{const t=this.editor.drawingTarget();return {key: 'drawingController.exposure', params: {kind: {messageKey: t.figure ? 'drawingControll"
   },
   "drawingController.exposure": {
     "locations": [
-      "src/drawing-controller.mjs:364"
+      "src/drawing-controller.mjs:413"
     ],
     "context": "get exposureMessage(){try{const t=this.editor.drawingTarget();return {key: 'drawingController.exposure', params: {kind: {messageKey: t.figure ? 'drawingControll"
   },
   "drawingController.filled": {
     "locations": [
-      "src/drawing-controller.mjs:810"
+      "src/drawing-controller.mjs:876"
     ],
     "context": "op.check();op.received(result.tiles);await this.commitPixels(target,result.tiles,'Fill drawing',op);this.onStatus(interfaceText('drawingController.filled'), 'dr"
   },
   "drawingController.fillingDrawing": {
     "locations": [
-      "src/drawing-controller.mjs:787"
+      "src/drawing-controller.mjs:853"
     ],
     "context": "fill(target,surface,point){return this.pixelOperation({messageKey:'drawingController.fillingDrawing'},async op=>{"
   },
   "drawingController.fillSelection": {
     "locations": [
-      "src/drawing-controller.mjs:937"
+      "src/drawing-controller.mjs:1003"
     ],
     "context": "const surface=await this.owner.surface(target.figure);return this.pixelTool(target,surface,'fill-mask',{mask:m.mask,color:[...rgbOf(this.settings.color),Math.ro"
   },
   "drawingController.fillShape": {
     "locations": [
-      "src/drawing-controller.mjs:570"
+      "src/drawing-controller.mjs:614"
     ],
     "context": "return this.pixelTool(g.target,g.surface,'fill-mask',{mask:clip,color:[...rgbOf(this.settings.color),Math.round(this.settings.opacity*255)]},'Fill shape','drawi"
   },
+  "drawingController.lassoFill": {
+    "locations": [
+      "src/drawing-controller.mjs:649"
+    ],
+    "context": "},{labelKey:'drawingController.lassoFill',quiet:true});"
+  },
   "drawingController.noExposure": {
     "locations": [
-      "src/drawing-controller.mjs:364"
+      "src/drawing-controller.mjs:413"
     ],
     "context": "get exposureMessage(){try{const t=this.editor.drawingTarget();return {key: 'drawingController.exposure', params: {kind: {messageKey: t.figure ? 'drawingControll"
   },
   "drawingController.operation": {
     "locations": [
-      "src/drawing-controller.mjs:179"
+      "src/drawing-controller.mjs:195"
     ],
-    "context": "this.operation=op;owner.busy=true;const statusParams={label:labelKey?{messageKey:labelKey}:label};this.onStatus(interfaceText('drawingController.operation', sta"
+    "context": "this.operation=op;owner.busy=true;const statusParams={label:labelKey?{messageKey:labelKey}:label};if(!quiet)this.onStatus(interfaceText('drawingController.opera"
   },
   "drawingController.paintingLayer": {
     "locations": [
-      "src/drawing-controller.mjs:322"
+      "src/drawing-controller.mjs:367"
     ],
     "context": "if(layer)this.onStatus(interfaceText('drawingController.paintingLayer', {name:layer.name}), 'drawingController.paintingLayer', {name:layer.name});"
   },
   "drawingController.pastingPixels": {
     "locations": [
-      "src/drawing-controller.mjs:971"
+      "src/drawing-controller.mjs:1042"
     ],
     "context": "if(action==='paste-pixels')return this.pixelOperation({messageKey:'drawingController.pastingPixels'},op=>this.getClipboard().paste('drawing-pixels',async()=>{"
   },
   "drawingController.resampled": {
     "locations": [
-      "src/drawing-controller.mjs:999"
+      "src/drawing-controller.mjs:1070"
     ],
     "context": "this.onStatus(interfaceText('drawingController.resampled'), 'drawingController.resampled');"
   },
   "drawingController.resamplingDrawing": {
     "locations": [
-      "src/drawing-controller.mjs:993"
+      "src/drawing-controller.mjs:1064"
     ],
     "context": "return this.pixelOperation({messageKey:'drawingController.resamplingDrawing'},async op=>{"
   },
   "drawingController.restoringRedo": {
     "locations": [
-      "src/drawing-controller.mjs:222"
+      "src/drawing-controller.mjs:238"
     ],
     "context": "return this.pixelOperation({messageKey:direction==='undo'?'drawingController.restoringUndo':'drawingController.restoringRedo'},async op=>{op.history=true;return"
   },
   "drawingController.restoringUndo": {
     "locations": [
-      "src/drawing-controller.mjs:222"
+      "src/drawing-controller.mjs:238"
     ],
     "context": "return this.pixelOperation({messageKey:direction==='undo'?'drawingController.restoringUndo':'drawingController.restoringRedo'},async op=>{op.history=true;return"
   },
   "drawingController.sameResolution": {
     "locations": [
-      "src/drawing-controller.mjs:991"
+      "src/drawing-controller.mjs:1062"
     ],
     "context": "if(ratio===1){this.onStatus(interfaceText('drawingController.sameResolution'), 'drawingController.sameResolution');return;}"
   },
-  "drawingController.savedBrush": {
-    "locations": [
-      "src/drawing-controller.mjs:944"
-    ],
-    "context": "const preset={id:'custom-'+(Date.now()).toString(36)+n,name:base+' '+n,description:interfaceText('drawingController.savedBrush'),...tip};this.library.presets=[."
-  },
   "drawingController.secondColor": {
     "locations": [
-      "src/drawing-controller.mjs:251"
+      "src/drawing-controller.mjs:296"
     ],
     "context": "return {anchor:input,title:key==='color2'?interfaceText('drawingController.secondColor'):interfaceText('drawingController.color'), titleKey: (key==='color2' ? '"
   },
   "drawingController.selected": {
     "locations": [
-      "src/drawing-controller.mjs:828"
+      "src/drawing-controller.mjs:894"
     ],
     "context": "s.presenter=selectionPresenter(s,owner);this.selection=s;if(outline)this.marquee=outline;else this.setMarquee(g.target,surface,g.mask??{...bounds,points:g.point"
   },
   "drawingController.selectingPixels": {
     "locations": [
-      "src/drawing-controller.mjs:817"
+      "src/drawing-controller.mjs:883"
     ],
     "context": "return this.pixelOperation({messageKey:'drawingController.selectingPixels'},async op=>{"
   },
   "drawingController.transformSelection": {
     "locations": [
-      "src/drawing-controller.mjs:854"
+      "src/drawing-controller.mjs:920"
     ],
     "context": "applySelection(){const s=this.selection;if(!s)return;if(s.committing)return s.committing;if(!moved(s)){this.cancelSelection();return;}return this.commitSelectio"
-  },
-  "drawingPresets.airbrush": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:32"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.airbrush\","
-  },
-  "drawingPresets.blender": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:52"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.blender\","
-  },
-  "drawingPresets.brushpen": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:8"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.brushpen\","
-  },
-  "drawingPresets.calligraphy": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:20"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.calligraphy\","
-  },
-  "drawingPresets.chalk": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:40"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.chalk\","
-  },
-  "drawingPresets.charcoal": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:36"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.charcoal\","
-  },
-  "drawingPresets.drybrush": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:44"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.drybrush\","
-  },
-  "drawingPresets.ink": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:4"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.ink\","
-  },
-  "drawingPresets.liner": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:16"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.liner\","
-  },
-  "drawingPresets.marker": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:24"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.marker\","
-  },
-  "drawingPresets.oil": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:56"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.oil\","
-  },
-  "drawingPresets.pencil": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:12"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.pencil\","
-  },
-  "drawingPresets.soft": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:28"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.soft\","
-  },
-  "drawingPresets.sponge": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:48"
-    ],
-    "context": "\"nameKey\": \"drawingPresets.sponge\","
   },
   "drawingPressureCurve.firm": {
     "locations": [
@@ -10086,87 +10065,57 @@
     ],
     "context": "const PRESSURE_PRESETS=[messageTuple(['soft',interfaceText(\"drawingPressureCurve.soft\"),[.1,.5,.4,.95]], {1: {key: \"drawingPressureCurve.soft\", params: {}}}),me"
   },
-  "drawingSliders.angle": {
-    "locations": [
-      "src/drawing-sliders.mjs:18"
-    ],
-    "context": "angle:{label:interfaceText(\"drawingSliders.angle\"), labelKey: \"drawingSliders.angle\", labelParams: {},min:0,max:360,unit:'°'},"
-  },
-  "drawingSliders.angleJitter": {
-    "locations": [
-      "src/drawing-sliders.mjs:26"
-    ],
-    "context": "angleJitter:{label:interfaceText(\"drawingSliders.angleJitter\"), labelKey: \"drawingSliders.angleJitter\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
   "drawingSliders.blur": {
     "locations": [
-      "src/drawing-sliders.mjs:32"
+      "src/drawing-sliders.mjs:18"
     ],
     "context": "filterRadius:{label:interfaceText(\"drawingSliders.blur\"), labelKey: \"drawingSliders.blur\", labelParams: {},min:1,max:64,unit:'px'},"
   },
   "drawingSliders.brightness": {
     "locations": [
-      "src/drawing-sliders.mjs:36"
+      "src/drawing-sliders.mjs:22"
     ],
     "context": "brightness:{label:interfaceText(\"drawingSliders.brightness\"), labelKey: \"drawingSliders.brightness\", labelParams: {},min:-100,max:100,unit:'%'},"
   },
   "drawingSliders.closeGaps": {
     "locations": [
-      "src/drawing-sliders.mjs:30"
+      "src/drawing-sliders.mjs:16"
     ],
     "context": "gap:{label:interfaceText(\"drawingSliders.closeGaps\"), labelKey: \"drawingSliders.closeGaps\", labelParams: {},min:0,max:8,unit:'px',integer:true},"
   },
-  "drawingSliders.colorMix": {
-    "locations": [
-      "src/drawing-sliders.mjs:28"
-    ],
-    "context": "colorRate:{label:interfaceText(\"drawingSliders.colorMix\"), labelKey: \"drawingSliders.colorMix\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
   "drawingSliders.contrast": {
     "locations": [
-      "src/drawing-sliders.mjs:37"
+      "src/drawing-sliders.mjs:23"
     ],
     "context": "contrast:{label:interfaceText(\"drawingSliders.contrast\"), labelKey: \"drawingSliders.contrast\", labelParams: {},min:-100,max:300,unit:'%'},"
   },
   "drawingSliders.expand": {
     "locations": [
-      "src/drawing-sliders.mjs:31"
+      "src/drawing-sliders.mjs:17"
     ],
     "context": "expansion:{label:interfaceText(\"drawingSliders.expand\"), labelKey: \"drawingSliders.expand\", labelParams: {},min:0,max:16,unit:'px',integer:true},"
   },
-  "drawingSliders.flow": {
-    "locations": [
-      "src/drawing-sliders.mjs:13"
-    ],
-    "context": "flow:{label:interfaceText(\"drawingSliders.flow\"), labelKey: \"drawingSliders.flow\", labelParams: {},min:1,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.grainScale": {
-    "locations": [
-      "src/drawing-sliders.mjs:21"
-    ],
-    "context": "grainScale:{label:interfaceText(\"drawingSliders.grainScale\"), labelKey: \"drawingSliders.grainScale\", labelParams: {},min:.25,max:8,unit:'×',log:true},"
-  },
   "drawingSliders.hardness": {
     "locations": [
-      "src/drawing-sliders.mjs:14"
+      "src/drawing-sliders.mjs:13"
     ],
     "context": "hardness:{label:interfaceText(\"drawingSliders.hardness\"), labelKey: \"drawingSliders.hardness\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
   },
   "drawingSliders.hue": {
     "locations": [
-      "src/drawing-sliders.mjs:33"
+      "src/drawing-sliders.mjs:19"
     ],
     "context": "hue:{label:interfaceText(\"drawingSliders.hue\"), labelKey: \"drawingSliders.hue\", labelParams: {},min:-180,max:180,unit:'°'},"
   },
   "drawingSliders.interactionHint": {
     "locations": [
-      "src/drawing-sliders.mjs:52"
+      "src/drawing-sliders.mjs:36"
     ],
     "context": "return `<div class=\"draw-slider${compact?' is-compact':''}\" data-draw-slider=\"${key}\" role=\"slider\" tabindex=\"0\" aria-label=\"${name}\" ${nameKey?messageAttribute"
   },
   "drawingSliders.lightness": {
     "locations": [
-      "src/drawing-sliders.mjs:35"
+      "src/drawing-sliders.mjs:21"
     ],
     "context": "lightness:{label:interfaceText(\"drawingSliders.lightness\"), labelKey: \"drawingSliders.lightness\", labelParams: {},min:-100,max:100,unit:'%'},"
   },
@@ -10176,198 +10125,96 @@
     ],
     "context": "opacity:{label:interfaceText(\"drawingSliders.opacity\"), labelKey: \"drawingSliders.opacity\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
   },
-  "drawingSliders.opacityCurve": {
-    "locations": [
-      "src/drawing-sliders.mjs:39"
-    ],
-    "context": "opacityCurve:{label:interfaceText(\"drawingSliders.opacityCurve\"), labelKey: \"drawingSliders.opacityCurve\", labelParams: {},min:.1,max:4,unit:'',decimals:2},"
-  },
-  "drawingSliders.opacityJitter": {
-    "locations": [
-      "src/drawing-sliders.mjs:25"
-    ],
-    "context": "opacityJitter:{label:interfaceText(\"drawingSliders.opacityJitter\"), labelKey: \"drawingSliders.opacityJitter\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.roundness": {
-    "locations": [
-      "src/drawing-sliders.mjs:17"
-    ],
-    "context": "roundness:{label:interfaceText(\"drawingSliders.roundness\"), labelKey: \"drawingSliders.roundness\", labelParams: {},min:5,max:100,unit:'%',scale:100},"
-  },
   "drawingSliders.saturation": {
     "locations": [
-      "src/drawing-sliders.mjs:34"
+      "src/drawing-sliders.mjs:20"
     ],
     "context": "saturation:{label:interfaceText(\"drawingSliders.saturation\"), labelKey: \"drawingSliders.saturation\", labelParams: {},min:-100,max:100,unit:'%'},"
-  },
-  "drawingSliders.scatter": {
-    "locations": [
-      "src/drawing-sliders.mjs:19"
-    ],
-    "context": "scatter:{label:interfaceText(\"drawingSliders.scatter\"), labelKey: \"drawingSliders.scatter\", labelParams: {},min:0,max:400,unit:'%',scale:100},"
   },
   "drawingSliders.size": {
     "locations": [
       "src/drawing-sliders.mjs:11"
     ],
-    "context": "size:{label:interfaceText(\"drawingSliders.size\"), labelKey: \"drawingSliders.size\", labelParams: {},min:.5,max:2048,unit:'px',log:true},"
-  },
-  "drawingSliders.sizeCurve": {
-    "locations": [
-      "src/drawing-sliders.mjs:38"
-    ],
-    "context": "sizeCurve:{label:interfaceText(\"drawingSliders.sizeCurve\"), labelKey: \"drawingSliders.sizeCurve\", labelParams: {},min:.1,max:4,unit:'',decimals:2},"
-  },
-  "drawingSliders.sizeJitter": {
-    "locations": [
-      "src/drawing-sliders.mjs:24"
-    ],
-    "context": "sizeJitter:{label:interfaceText(\"drawingSliders.sizeJitter\"), labelKey: \"drawingSliders.sizeJitter\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.smooth": {
-    "locations": [
-      "src/drawing-sliders.mjs:15"
-    ],
-    "context": "stabilization:{label:interfaceText(\"drawingSliders.smooth\"), labelKey: \"drawingSliders.smooth\", labelParams: {},min:0,max:95,unit:'%',scale:100},"
-  },
-  "drawingSliders.smudgeLength": {
-    "locations": [
-      "src/drawing-sliders.mjs:27"
-    ],
-    "context": "smudgeLength:{label:interfaceText(\"drawingSliders.smudgeLength\"), labelKey: \"drawingSliders.smudgeLength\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.spacing": {
-    "locations": [
-      "src/drawing-sliders.mjs:16"
-    ],
-    "context": "spacingRatio:{label:interfaceText(\"drawingSliders.spacing\"), labelKey: \"drawingSliders.spacing\", labelParams: {},min:1,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.strength": {
-    "locations": [
-      "src/drawing-sliders.mjs:20"
-    ],
-    "context": "texture:{label:interfaceText(\"drawingSliders.strength\"), labelKey: \"drawingSliders.strength\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
-  },
-  "drawingSliders.taperEnd": {
-    "locations": [
-      "src/drawing-sliders.mjs:23"
-    ],
-    "context": "taperOut:{label:interfaceText(\"drawingSliders.taperEnd\"), labelKey: \"drawingSliders.taperEnd\", labelParams: {},min:0,max:400,unit:'px'},"
-  },
-  "drawingSliders.taperStart": {
-    "locations": [
-      "src/drawing-sliders.mjs:22"
-    ],
-    "context": "taperIn:{label:interfaceText(\"drawingSliders.taperStart\"), labelKey: \"drawingSliders.taperStart\", labelParams: {},min:0,max:400,unit:'px'},"
+    "context": "size:{label:interfaceText(\"drawingSliders.size\"), labelKey: \"drawingSliders.size\", labelParams: {},min:.5,max:2000,unit:'px',log:true},"
   },
   "drawingSliders.tolerance": {
     "locations": [
-      "src/drawing-sliders.mjs:29"
+      "src/drawing-sliders.mjs:15"
     ],
     "context": "tolerance:{label:interfaceText(\"drawingSliders.tolerance\"), labelKey: \"drawingSliders.tolerance\", labelParams: {},min:0,max:255,unit:''},"
   },
   "drawingView.addTo": {
     "locations": [
       "src/color-picker.mjs:187",
-      "src/drawing-view.mjs:160"
+      "src/drawing-view.mjs:143"
     ],
     "context": "const key=kept?'colorPicker.colorAlreadyInPalette':full?'colorPicker.paletteFull':'drawingView.addTo',params=kept?{color:current.toUpperCase(),name:where}:full?"
   },
   "drawingView.allColors": {
     "locations": [
-      "src/drawing-view.mjs:159"
+      "src/drawing-view.mjs:142"
     ],
     "context": "+(more?`<button type=\"button\" class=\"draw-quick-more\" data-draw-action=\"open-colors\" title=\"All ${palette.colors.length} colors\" aria-label=\"Show all ${palette."
   },
   "drawingView.altClickPicksAColourFillsStayInside": {
     "locations": [
-      "src/drawing-view.mjs:119"
+      "src/drawing-view.mjs:100"
     ],
     "context": "if(tool==='fill')html+=group(\"drawingView.fill\",swatches+quickHint+`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('sampleAll','drawingView.samp"
   },
   "drawingView.angle": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.appliesToEveryBrushDragTheHandlesAbove": {
     "locations": [
-      "src/drawing-view.mjs:116"
+      "src/drawing-view.mjs:97"
     ],
     "context": "html+=details(interfaceText(\"drawingView.penPressure\"),pressureCurveMarkup(drawing.library?.pressureCurve??LINEAR_PRESSURE)+`<div class=\"drawing-hint\">${message"
   },
   "drawingView.appliesToTheSelectionOrToTheWhole": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
   },
   "drawingView.apply": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.applyColor": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
   },
   "drawingView.applyTone": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
   },
   "drawingView.assist": {
     "locations": [
-      "src/drawing-view.mjs:117"
+      "src/drawing-view.mjs:98"
     ],
     "context": "html+=group(\"drawingView.assist\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mi"
   },
   "drawingView.average": {
     "locations": [
-      "src/drawing-view.mjs:113"
+      "src/drawing-view.mjs:90"
     ],
-    "context": "html+=details(interfaceText(\"drawingView.stroke\"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),"
-  },
-  "drawingView.behind": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
-  },
-  "drawingView.blend": {
-    "locations": [
-      "src/drawing-view.mjs:110"
-    ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",select('blend',interfaceText(\"drawingView.blend\"),BRUSH_BLEND_LABELS, {label: {key: \"drawingView.blend\", pa"
+    "context": "const stabilizer=()=>group(\"drawingView.stabilizer\",sliders('stabilization')+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),[messageTuple(['aver"
   },
   "drawingView.blur": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
-  },
-  "drawingView.bristle": {
-    "locations": [
-      "src/drawing-view.mjs:41"
-    ],
-    "context": "const BRUSH_TIP_LABELS=[messageTuple(['round',interfaceText(\"drawingView.round\")], {1: {key: \"drawingView.round\", params: {}}}),messageTuple(['chalk',interfaceT"
-  },
-  "drawingView.bristleStreaksThatFollowTheStrokeOnCanvas": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:45"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.bristleStreaksThatFollowTheStrokeOnCanvas\""
-  },
-  "drawingView.broadPastelStrokesWithABrokenEdge": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:41"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.broadPastelStrokesWithABrokenEdge\""
   },
   "drawingView.brush": {
     "locations": [
@@ -10376,126 +10223,111 @@
     ],
     "context": "messageTuple(['brush',interfaceText(\"drawingView.brush\"),'brush',interfaceText(\"drawingView.paintB\")], {1: {key: \"drawingView.brush\", params: {}}, 3: {key: \"dra"
   },
+  "drawingView.brushes": {
+    "locations": [
+      "src/drawing-view.mjs:47",
+      "src/drawing-view.mjs:93"
+    ],
+    "context": "return `<div class=\"brush-library\" role=\"group\" aria-label=\"${interfaceText('drawingView.brushes')}\" ${messageAttributes('drawingView.brushes',{},'aria-label')}"
+  },
   "drawingView.brushGestureHints": {
     "locations": [
-      "src/drawing-view.mjs:117"
+      "src/drawing-view.mjs:98"
     ],
     "context": "html+=group(\"drawingView.assist\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mi"
   },
-  "drawingView.brushPresets": {
+  "drawingView.brushSettings": {
     "locations": [
-      "src/drawing-view.mjs:67",
-      "src/drawing-view.mjs:165"
+      "src/drawing-controller.mjs:275",
+      "src/drawing-view.mjs:93"
     ],
-    "context": "export const presetGrid=(drawing)=>{const s=drawing.settings,custom=drawing.library?.presets??[];return `<div class=\"drawing-presets\" role=\"group\" aria-label=\"B"
+    "context": "this.brushEditor=openBrushEditor({anchor,title:{text:interfaceText('drawingView.brushSettings'),key:'drawingView.brushSettings'},get:()=>this.currentBrush,set:b"
   },
   "drawingView.brushStrokePreview": {
     "locations": [
-      "src/drawing-view.mjs:100"
+      "src/drawing-view.mjs:84"
     ],
     "context": "const preview=`<canvas class=\"drawing-preview\" data-inspector-owned data-section=\"brush-preview\" data-brush-preview aria-label=\"Brush stroke preview\" data-i18n-"
   },
-  "drawingView.buildsUpSoftPaintWithPenPressure": {
+  "drawingView.colorize": {
     "locations": [
-      "src/drawing-brush-labels.mjs:33"
+      "src/drawing-view.mjs:95"
     ],
-    "context": "\"descriptionKey\": \"drawingView.buildsUpSoftPaintWithPenPressure\""
+    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('alphaLock','drawingView.lockAlpha','lock')"
   },
-  "drawingView.canvas": {
+  "drawingView.colorizeHint": {
     "locations": [
-      "src/drawing-view.mjs:42"
+      "src/drawing-view.mjs:95",
+      "src/drawing-view.mjs:149"
     ],
-    "context": "const BRUSH_GRAIN_LABELS=[messageTuple(['noise',interfaceText(\"drawingView.noise\")], {1: {key: \"drawingView.noise\", params: {}}}),messageTuple(['paper',interfac"
-  },
-  "drawingView.chalk": {
-    "locations": [
-      "src/drawing-view.mjs:41"
-    ],
-    "context": "const BRUSH_TIP_LABELS=[messageTuple(['round',interfaceText(\"drawingView.round\")], {1: {key: \"drawingView.round\", params: {}}}),messageTuple(['chalk',interfaceT"
-  },
-  "drawingView.color": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
+    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('alphaLock','drawingView.lockAlpha','lock')"
   },
   "drawingView.colorSizeAndOpacityAreInTheBar": {
     "locations": [
-      "src/drawing-view.mjs:99"
+      "src/drawing-view.mjs:83"
     ],
     "context": "const quickHint=`<p class=\"drawing-hint drawing-quick-note\">${icon('sliders')}${messageHTML(\"drawingView.colorSizeAndOpacityAreInTheBar\", {})}</p>`;"
   },
   "drawingView.copySelectedPixelsCtrlC": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
-  "drawingView.crispPressureSensitiveLines": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:5"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.crispPressureSensitiveLines\""
-  },
   "drawingView.current": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
   "drawingView.custom": {
     "locations": [
-      "src/drawing-controller.mjs:943",
-      "src/drawing-view.mjs:165"
+      "src/drawing-controller.mjs:1009",
+      "src/drawing-view.mjs:147",
+      "src/drawing-view.mjs:148"
     ],
-    "context": "const base=interfaceText(brushMessages[this.settings.preset]?.nameKey??'drawingView.custom'),n=this.library.presets.length+1,tip=Object.fromEntries(brushKeys.fi"
+    "context": "const found=this.library.find(this.settings.preset),{id,name}=this.library.add({name:found?.name??interfaceText('drawingView.custom'),settings:this.currentBrush"
   },
   "drawingView.cutSelectedPixelsCtrlX": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.deleteBrush": {
     "locations": [
-      "src/drawing-view.mjs:108"
+      "src/drawing-view.mjs:93"
     ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.preset\",presetGrid(drawing)+`<div class=\"property-context-actions\">${button('save-preset',interfaceText(\"drawingView."
+    "context": "html+=group(\"drawingView.brushes\",brushGrid(drawing)+`<div class=\"property-context-actions brush-actions\">${iconButton('edit-brush','sliders',interfaceText(\"dra"
   },
   "drawingView.deleteSelectedPixelsDelete": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.deselect": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.dragOnTheCanvasToSelectPixels": {
     "locations": [
-      "src/drawing-view.mjs:126"
+      "src/drawing-view.mjs:109"
     ],
     "context": ":group(\"drawingView.selection\",`<div class=\"drawing-empty\">${messageHTML(\"drawingView.dragOnTheCanvasToSelectPixels\", {})}</div><div class=\"property-context-act"
   },
   "drawingView.drawingColor": {
     "locations": [
-      "src/drawing-view.mjs:82"
+      "src/drawing-view.mjs:66"
     ],
     "context": "const colorPair=(s,{hex=true}={})=>`<div class=\"draw-colors\"><div class=\"draw-color-pair\"><input type=\"color\" class=\"draw-color-primary\" data-draw-setting=\"colo"
   },
-  "drawingView.dynamics": {
-    "locations": [
-      "src/drawing-view.mjs:115"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.dynamics\"),`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('pressureSize','drawingView.sizePressure','s"
-  },
   "drawingView.ellipse": {
     "locations": [
-      "src/drawing-view.mjs:168",
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:151",
+      "src/drawing-view.mjs:153"
     ],
     "context": "else if(tool==='lasso')body+=choice('selectShape','lasso',interfaceText(\"drawingView.lasso\"), undefined, {label: {key: \"drawingView.lasso\", params: {}}})+choice"
   },
@@ -10512,24 +10344,24 @@
     ],
     "context": "messageTuple(['brush',interfaceText(\"drawingView.brush\"),'brush',interfaceText(\"drawingView.paintB\")], {1: {key: \"drawingView.brush\", params: {}}, 3: {key: \"dra"
   },
-  "drawingView.evenTranslucentStrokes": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:25"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.evenTranslucentStrokes\""
-  },
   "drawingView.expand": {
     "locations": [
-      "src/drawing-view.mjs:167"
+      "src/drawing-view.mjs:150"
     ],
     "context": "}else if(tool==='fill')body+=colors()+divider+slider('tolerance',interfaceText(\"drawingView.tolerance\"))+slider('gap',interfaceText(\"drawingView.gaps\"))+slider("
+  },
+  "drawingView.exportBrush": {
+    "locations": [
+      "src/drawing-view.mjs:93"
+    ],
+    "context": "html+=group(\"drawingView.brushes\",brushGrid(drawing)+`<div class=\"property-context-actions brush-actions\">${iconButton('edit-brush','sliders',interfaceText(\"dra"
   },
   "drawingView.fill": {
     "locations": [
       "src/drawing-view.mjs:17",
-      "src/drawing-view.mjs:119",
-      "src/drawing-view.mjs:125",
-      "src/drawing-view.mjs:169",
+      "src/drawing-view.mjs:100",
+      "src/drawing-view.mjs:108",
+      "src/drawing-view.mjs:153",
       "src/studio-shell.mjs:140"
     ],
     "context": "messageTuple(['fill',interfaceText(\"drawingView.fill\"),'paint-bucket',interfaceText(\"drawingView.fillG\")], {1: {key: \"drawingView.fill\", params: {}}, 3: {key: \""
@@ -10542,106 +10374,90 @@
   },
   "drawingView.fillTheShapeInsteadOfOutliningIt": {
     "locations": [
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:153"
     ],
     "context": "else if(tool==='shape')body+=choice('shapeKind','line',interfaceText(\"drawingView.line\"), undefined, {label: {key: \"drawingView.line\", params: {}}})+choice('sha"
   },
   "drawingView.filters": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
   },
-  "drawingView.fineGrainyLinesForRoughAnimation": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:13"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.fineGrainyLinesForRoughAnimation\""
-  },
-  "drawingView.fixedAngle": {
-    "locations": [
-      "src/drawing-view.mjs:112"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.tip\"),(smudge?'':select('tip',interfaceText(\"drawingView.shape\"),BRUSH_TIP_LABELS, {label: {key: \"drawingView.shape\", p"
-  },
-  "drawingView.flatCalligraphyNibThickAndThinByStroke": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:21"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.flatCalligraphyNibThickAndThinByStroke\""
-  },
   "drawingView.flipSelectedPixelsHorizontally": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.flipSelectedPixelsVertically": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.flipView": {
     "locations": [
-      "src/drawing-view.mjs:130",
-      "src/drawing-view.mjs:170"
+      "src/drawing-view.mjs:113",
+      "src/drawing-view.mjs:154"
     ],
     "context": "if(tool==='pan')html+=group(\"drawingView.view\",grid(field(interfaceText(\"drawingView.rotation\"),'viewAngle',(drawing.state.view.rotation??0)*180/Math.PI,'°','mi"
   },
-  "drawingView.flow": {
-    "locations": [
-      "src/drawing-view.mjs:166"
-    ],
-    "context": "body+=slider('size',interfaceText(\"drawingView.size\"))+slider('opacity',interfaceText(\"drawingView.opacity\"))+slider('flow',interfaceText(\"drawingView.flow\"))+s"
-  },
-  "drawingView.flowPressure": {
-    "locations": [
-      "src/drawing-view.mjs:115"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.dynamics\"),`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('pressureSize','drawingView.sizePressure','s"
-  },
   "drawingView.gaps": {
     "locations": [
-      "src/drawing-view.mjs:167"
+      "src/drawing-view.mjs:150"
     ],
     "context": "}else if(tool==='fill')body+=colors()+divider+slider('tolerance',interfaceText(\"drawingView.tolerance\"))+slider('gap',interfaceText(\"drawingView.gaps\"))+slider("
   },
-  "drawingView.grain": {
-    "locations": [
-      "src/drawing-view.mjs:114"
-    ],
-    "context": "if(!smudge)html+=details(interfaceText(\"drawingView.texture\"),select('grain',interfaceText(\"drawingView.grain\"),BRUSH_GRAIN_LABELS, {label: {key: \"drawingView.g"
-  },
   "drawingView.hand": {
     "locations": [
-      "src/drawing-view.mjs:103",
-      "src/drawing-view.mjs:155"
+      "src/drawing-view.mjs:87",
+      "src/drawing-view.mjs:138"
     ],
     "context": "const toolTuple=DRAWING_TOOLS.find(t=>t[0]===tool),toolMessage=toolTuple?tupleMessages(toolTuple)[1]:{key:\"drawingView.hand\"};"
   },
+  "drawingView.importBrush": {
+    "locations": [
+      "src/drawing-view.mjs:93"
+    ],
+    "context": "html+=group(\"drawingView.brushes\",brushGrid(drawing)+`<div class=\"property-context-actions brush-actions\">${iconButton('edit-brush','sliders',interfaceText(\"dra"
+  },
   "drawingView.invert": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
   "drawingView.invertColors": {
     "locations": [
-      "src/drawing-view.mjs:128"
+      "src/drawing-view.mjs:111"
     ],
     "context": "if(tool==='lasso'||tool==='transform')html+=details(interfaceText(\"drawingView.filters\"),`<div class=\"drawing-hint\">${messageHTML(\"drawingView.appliesToTheSelec"
   },
   "drawingView.lasso": {
     "locations": [
       "src/drawing-view.mjs:18",
-      "src/drawing-view.mjs:168"
+      "src/drawing-view.mjs:151"
     ],
-    "context": "messageTuple(['lasso',interfaceText(\"drawingView.lasso\"),'lasso',interfaceText(\"drawingView.selectPixelsL\")], {1: {key: \"drawingView.lasso\", params: {}}, 3: {ke"
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
+  },
+  "drawingView.lassoFill": {
+    "locations": [
+      "src/drawing-view.mjs:18",
+      "src/drawing-view.mjs:103"
+    ],
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
+  },
+  "drawingView.lassoFillHint": {
+    "locations": [
+      "src/drawing-view.mjs:18",
+      "src/drawing-view.mjs:103"
+    ],
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
   },
   "drawingView.line": {
     "locations": [
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:153"
     ],
     "context": "else if(tool==='shape')body+=choice('shapeKind','line',interfaceText(\"drawingView.line\"), undefined, {label: {key: \"drawingView.line\", params: {}}})+choice('sha"
   },
@@ -10649,122 +10465,94 @@
     "locations": [
       "src/drawing-view.mjs:18"
     ],
-    "context": "messageTuple(['lasso',interfaceText(\"drawingView.lasso\"),'lasso',interfaceText(\"drawingView.selectPixelsL\")], {1: {key: \"drawingView.lasso\", params: {}}, 3: {ke"
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
   },
   "drawingView.lockAlpha": {
     "locations": [
-      "src/drawing-view.mjs:110"
+      "src/drawing-view.mjs:95",
+      "src/drawing-view.mjs:103",
+      "src/drawing-view.mjs:149",
+      "src/drawing-view.mjs:152"
     ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",select('blend',interfaceText(\"drawingView.blend\"),BRUSH_BLEND_LABELS, {label: {key: \"drawingView.blend\", pa"
+    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('alphaLock','drawingView.lockAlpha','lock')"
   },
   "drawingView.mainColorAltClickTheCanvasToPick": {
     "locations": [
-      "src/drawing-view.mjs:82"
+      "src/drawing-view.mjs:66"
     ],
     "context": "const colorPair=(s,{hex=true}={})=>`<div class=\"draw-colors\"><div class=\"draw-color-pair\"><input type=\"color\" class=\"draw-color-primary\" data-draw-setting=\"colo"
   },
   "drawingView.mirrorPaintingAcrossTheHorizontalCentreHorizontalMirroring": {
     "locations": [
-      "src/drawing-view.mjs:117"
+      "src/drawing-view.mjs:98"
     ],
     "context": "html+=group(\"drawingView.assist\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mi"
   },
   "drawingView.mirrorPaintingShiftM": {
     "locations": [
-      "src/drawing-view.mjs:166"
+      "src/drawing-view.mjs:149"
     ],
-    "context": "body+=slider('size',interfaceText(\"drawingView.size\"))+slider('opacity',interfaceText(\"drawingView.opacity\"))+slider('flow',interfaceText(\"drawingView.flow\"))+s"
+    "context": "body+=slider('size')+slider('opacity')+slider('stabilization')+divider+(tool==='brush'?toggleButton('alphaLock','lock',interfaceText(\"drawingView.lockAlpha\"), {"
   },
   "drawingView.mirrorTheViewM": {
     "locations": [
-      "src/drawing-view.mjs:170"
+      "src/drawing-view.mjs:154"
     ],
     "context": "else body+=`<button type=\"button\" class=\"draw-quick-choice\" data-draw-action=\"flip-view\" aria-pressed=\"${Boolean(drawing.state.view.flip)}\" title=\"Mirror the vi"
   },
   "drawingView.mirrorTheViewToCheckProportionsM": {
     "locations": [
-      "src/drawing-view.mjs:130"
+      "src/drawing-view.mjs:113"
     ],
     "context": "if(tool==='pan')html+=group(\"drawingView.view\",grid(field(interfaceText(\"drawingView.rotation\"),'viewAngle',(drawing.state.view.rotation??0)*180/Math.PI,'°','mi"
   },
   "drawingView.mirrorVertically": {
     "locations": [
-      "src/drawing-view.mjs:117"
+      "src/drawing-view.mjs:98"
     ],
     "context": "html+=group(\"drawingView.assist\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mi"
   },
-  "drawingView.mixesTheBrushColourIntoWetPaint": {
+  "drawingView.myBrushes": {
     "locations": [
-      "src/drawing-brush-labels.mjs:57"
+      "src/drawing-view.mjs:49"
     ],
-    "context": "\"descriptionKey\": \"drawingView.mixesTheBrushColourIntoWetPaint\""
-  },
-  "drawingView.multiply": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
+    "context": "return `<div class=\"brush-group\"><button type=\"button\" class=\"brush-group-title\" data-brush-group=\"${group.id}\" aria-expanded=\"${open}\"><span ${group.id===OWN?m"
   },
   "drawingView.nearestPixelArt": {
     "locations": [
-      "src/drawing-view.mjs:131"
+      "src/drawing-view.mjs:114"
     ],
     "context": "const filter=`<label class=\"drawing-resolution\">${messageHTML(\"drawingView.pixelFiltering\", {})}<select class=\"inline-select\" data-draw-setting=\"filter\" aria-la"
   },
   "drawingView.newDrawingLayer": {
     "locations": [
-      "src/drawing-view.mjs:105"
+      "src/drawing-view.mjs:89"
     ],
     "context": "if(!eligible)html+=group('',`<div class=\"drawing-empty\" ${messageAttributes((isDrawingLayer(layer) ? \"drawingView.showAndUnlockThisDrawingLayer\" : \"drawingView."
   },
   "drawingView.newDrawingResolution": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
   "drawingView.newDrawings": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
-  "drawingView.noise": {
-    "locations": [
-      "src/drawing-view.mjs:42"
-    ],
-    "context": "const BRUSH_GRAIN_LABELS=[messageTuple(['noise',interfaceText(\"drawingView.noise\")], {1: {key: \"drawingView.noise\", params: {}}}),messageTuple(['paper',interfac"
-  },
-  "drawingView.normal": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
-  },
   "drawingView.opacity": {
     "locations": [
-      "src/drawing-view.mjs:166",
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:153"
     ],
-    "context": "body+=slider('size',interfaceText(\"drawingView.size\"))+slider('opacity',interfaceText(\"drawingView.opacity\"))+slider('flow',interfaceText(\"drawingView.flow\"))+s"
-  },
-  "drawingView.opacityPressure": {
-    "locations": [
-      "src/drawing-view.mjs:115"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.dynamics\"),`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('pressureSize','drawingView.sizePressure','s"
+    "context": "else if(tool==='shape')body+=choice('shapeKind','line',interfaceText(\"drawingView.line\"), undefined, {label: {key: \"drawingView.line\", params: {}}})+choice('sha"
   },
   "drawingView.outlinesUseTheCurrentBrushShiftConstrainsTo": {
     "locations": [
-      "src/drawing-view.mjs:120"
+      "src/drawing-view.mjs:101"
     ],
     "context": "if(tool==='shape')html+=group(\"drawingView.shape\",swatches+quickHint+`<div class=\"drawing-hint\">${messageHTML(\"drawingView.outlinesUseTheCurrentBrushShiftConstr"
-  },
-  "drawingView.overlay": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
   },
   "drawingView.paintB": {
     "locations": [
@@ -10774,161 +10562,119 @@
   },
   "drawingView.painting": {
     "locations": [
-      "src/drawing-view.mjs:110"
+      "src/drawing-view.mjs:95"
     ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",select('blend',interfaceText(\"drawingView.blend\"),BRUSH_BLEND_LABELS, {label: {key: \"drawingView.blend\", pa"
+    "context": "if(tool==='brush')html+=group(\"drawingView.painting\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('alphaLock','drawingView.lockAlpha','lock')"
   },
   "drawingView.paintOnTheCanvasToStartADrawing": {
     "locations": [
-      "src/drawing-view.mjs:105"
+      "src/drawing-view.mjs:89"
     ],
     "context": "if(!eligible)html+=group('',`<div class=\"drawing-empty\" ${messageAttributes((isDrawingLayer(layer) ? \"drawingView.showAndUnlockThisDrawingLayer\" : \"drawingView."
   },
-  "drawingView.paper": {
-    "locations": [
-      "src/drawing-view.mjs:42"
-    ],
-    "context": "const BRUSH_GRAIN_LABELS=[messageTuple(['noise',interfaceText(\"drawingView.noise\")], {1: {key: \"drawingView.noise\", params: {}}}),messageTuple(['paper',interfac"
-  },
   "drawingView.penPressure": {
     "locations": [
-      "src/drawing-view.mjs:116"
+      "src/drawing-view.mjs:97"
     ],
     "context": "html+=details(interfaceText(\"drawingView.penPressure\"),pressureCurveMarkup(drawing.library?.pressureCurve??LINEAR_PRESSURE)+`<div class=\"drawing-hint\">${message"
   },
-  "drawingView.penTilt": {
-    "locations": [
-      "src/drawing-view.mjs:112"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.tip\"),(smudge?'':select('tip',interfaceText(\"drawingView.shape\"),BRUSH_TIP_LABELS, {label: {key: \"drawingView.shape\", p"
-  },
   "drawingView.pixelFiltering": {
     "locations": [
-      "src/drawing-view.mjs:131"
+      "src/drawing-view.mjs:114"
     ],
     "context": "const filter=`<label class=\"drawing-resolution\">${messageHTML(\"drawingView.pixelFiltering\", {})}<select class=\"inline-select\" data-draw-setting=\"filter\" aria-la"
   },
-  "drawingView.porousBrokenTextureForFoliageAndClouds": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:49"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.porousBrokenTextureForFoliageAndClouds\""
-  },
-  "drawingView.preset": {
-    "locations": [
-      "src/drawing-view.mjs:108"
-    ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.preset\",presetGrid(drawing)+`<div class=\"property-context-actions\">${button('save-preset',interfaceText(\"drawingView."
-  },
   "drawingView.pulledString": {
     "locations": [
-      "src/drawing-view.mjs:113"
+      "src/drawing-view.mjs:90"
     ],
-    "context": "html+=details(interfaceText(\"drawingView.stroke\"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),"
+    "context": "const stabilizer=()=>group(\"drawingView.stabilizer\",sliders('stabilization')+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),[messageTuple(['aver"
   },
   "drawingView.rectangle": {
     "locations": [
-      "src/drawing-view.mjs:168",
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:151",
+      "src/drawing-view.mjs:153"
     ],
     "context": "else if(tool==='lasso')body+=choice('selectShape','lasso',interfaceText(\"drawingView.lasso\"), undefined, {label: {key: \"drawingView.lasso\", params: {}}})+choice"
   },
   "drawingView.resampleDrawing": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
   "drawingView.resetRotation": {
     "locations": [
-      "src/drawing-view.mjs:130",
-      "src/drawing-view.mjs:170"
+      "src/drawing-view.mjs:113",
+      "src/drawing-view.mjs:154"
     ],
     "context": "if(tool==='pan')html+=group(\"drawingView.view\",grid(field(interfaceText(\"drawingView.rotation\"),'viewAngle',(drawing.state.view.rotation??0)*180/Math.PI,'°','mi"
   },
   "drawingView.resetViewRotation": {
     "locations": [
-      "src/drawing-view.mjs:170"
+      "src/drawing-view.mjs:154"
     ],
     "context": "else body+=`<button type=\"button\" class=\"draw-quick-choice\" data-draw-action=\"flip-view\" aria-pressed=\"${Boolean(drawing.state.view.flip)}\" title=\"Mirror the vi"
   },
   "drawingView.resizePixelsToTheSelectedResolutionUpscalingCannot": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
   "drawingView.resolution": {
     "locations": [
-      "src/drawing-view.mjs:133"
+      "src/drawing-view.mjs:116"
     ],
     "context": "html+=details(interfaceText(\"drawingView.resolution\"),`${filter}<label class=\"drawing-resolution\">${messageHTML(\"drawingView.newDrawings\", {})}<select class=\"in"
   },
   "drawingView.rotation": {
     "locations": [
-      "src/drawing-view.mjs:130"
+      "src/drawing-view.mjs:113"
     ],
     "context": "if(tool==='pan')html+=group(\"drawingView.view\",grid(field(interfaceText(\"drawingView.rotation\"),'viewAngle',(drawing.state.view.rotation??0)*180/Math.PI,'°','mi"
   },
-  "drawingView.roughChalkyTipThatCatchesThePaperGrain": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:37"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.roughChalkyTipThatCatchesThePaperGrain\""
-  },
-  "drawingView.round": {
-    "locations": [
-      "src/drawing-view.mjs:41"
-    ],
-    "context": "const BRUSH_TIP_LABELS=[messageTuple(['round',interfaceText(\"drawingView.round\")], {1: {key: \"drawingView.round\", params: {}}}),messageTuple(['chalk',interfaceT"
-  },
   "drawingView.sampleAllLayers": {
     "locations": [
-      "src/drawing-view.mjs:119",
-      "src/drawing-view.mjs:122"
+      "src/drawing-view.mjs:100",
+      "src/drawing-view.mjs:105"
     ],
     "context": "if(tool==='fill')html+=group(\"drawingView.fill\",swatches+quickHint+`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('sampleAll','drawingView.samp"
   },
   "drawingView.saveBrush": {
     "locations": [
-      "src/drawing-view.mjs:108"
+      "src/drawing-view.mjs:93"
     ],
-    "context": "if(tool==='brush')html+=group(\"drawingView.preset\",presetGrid(drawing)+`<div class=\"property-context-actions\">${button('save-preset',interfaceText(\"drawingView."
+    "context": "html+=group(\"drawingView.brushes\",brushGrid(drawing)+`<div class=\"property-context-actions brush-actions\">${iconButton('edit-brush','sliders',interfaceText(\"dra"
   },
   "drawingView.scale": {
     "locations": [
-      "src/drawing-view.mjs:125"
+      "src/drawing-view.mjs:108"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
-  "drawingView.screen": {
-    "locations": [
-      "src/drawing-view.mjs:43"
-    ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
-  },
   "drawingView.secondColor": {
     "locations": [
-      "src/drawing-view.mjs:82"
+      "src/drawing-view.mjs:66"
     ],
     "context": "const colorPair=(s,{hex=true}={})=>`<div class=\"draw-colors\"><div class=\"draw-color-pair\"><input type=\"color\" class=\"draw-color-primary\" data-draw-setting=\"colo"
   },
   "drawingView.select": {
     "locations": [
-      "src/drawing-view.mjs:122"
+      "src/drawing-view.mjs:105"
     ],
     "context": "html+=group(\"drawingView.select\",(s.selectShape==='wand'?sliders('gap')+`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('sampleAll','drawingView"
   },
   "drawingView.selectAll": {
     "locations": [
-      "src/drawing-view.mjs:126"
+      "src/drawing-view.mjs:109"
     ],
     "context": ":group(\"drawingView.selection\",`<div class=\"drawing-empty\">${messageHTML(\"drawingView.dragOnTheCanvasToSelectPixels\", {})}</div><div class=\"property-context-act"
   },
   "drawingView.selection": {
     "locations": [
-      "src/drawing-view.mjs:125",
-      "src/drawing-view.mjs:126"
+      "src/drawing-view.mjs:108",
+      "src/drawing-view.mjs:109"
     ],
     "context": "?group(\"drawingView.selection\",grid(field(interfaceText(\"drawingView.scale\"),'selectionScale',(drawing.selection?.scale??1)*100,'%','min=\"1\" max=\"1000\"','drawin"
   },
@@ -10936,154 +10682,86 @@
     "locations": [
       "src/drawing-view.mjs:18"
     ],
-    "context": "messageTuple(['lasso',interfaceText(\"drawingView.lasso\"),'lasso',interfaceText(\"drawingView.selectPixelsL\")], {1: {key: \"drawingView.lasso\", params: {}}, 3: {ke"
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
   },
   "drawingView.shape": {
     "locations": [
       "src/drawing-view.mjs:18",
-      "src/drawing-view.mjs:112",
-      "src/drawing-view.mjs:120"
+      "src/drawing-view.mjs:101"
     ],
-    "context": "messageTuple(['lasso',interfaceText(\"drawingView.lasso\"),'lasso',interfaceText(\"drawingView.selectPixelsL\")], {1: {key: \"drawingView.lasso\", params: {}}, 3: {ke"
+    "context": "messageTuple(['lasso-fill',interfaceText(\"drawingView.lassoFill\"),'lasso-fill',interfaceText(\"drawingView.lassoFillHint\")], {1: {key: \"drawingView.lassoFill\", p"
   },
   "drawingView.shiftAddsToTheSelectionAltSubtractsDragInside": {
     "locations": [
-      "src/drawing-view.mjs:122"
+      "src/drawing-view.mjs:105"
     ],
     "context": "html+=group(\"drawingView.select\",(s.selectShape==='wand'?sliders('gap')+`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('sampleAll','drawingView"
   },
   "drawingView.shiftClickStraightLineCtrlDragSizeSize": {
     "locations": [
-      "src/drawing-view.mjs:117"
+      "src/drawing-view.mjs:98"
     ],
     "context": "html+=group(\"drawingView.assist\",`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('mirrorY','drawingView.mirrorVertically','flip','drawingView.mi"
   },
   "drawingView.showAllColors": {
     "locations": [
-      "src/drawing-view.mjs:159"
+      "src/drawing-view.mjs:142"
     ],
     "context": "+(more?`<button type=\"button\" class=\"draw-quick-more\" data-draw-action=\"open-colors\" title=\"All ${palette.colors.length} colors\" aria-label=\"Show all ${palette."
   },
   "drawingView.showAndUnlockThisDrawingLayer": {
     "locations": [
-      "src/drawing-view.mjs:105"
+      "src/drawing-view.mjs:89"
     ],
     "context": "if(!eligible)html+=group('',`<div class=\"drawing-empty\" ${messageAttributes((isDrawingLayer(layer) ? \"drawingView.showAndUnlockThisDrawingLayer\" : \"drawingView."
   },
   "drawingView.size": {
     "locations": [
-      "src/drawing-view.mjs:166",
-      "src/drawing-view.mjs:169"
+      "src/drawing-view.mjs:153"
     ],
-    "context": "body+=slider('size',interfaceText(\"drawingView.size\"))+slider('opacity',interfaceText(\"drawingView.opacity\"))+slider('flow',interfaceText(\"drawingView.flow\"))+s"
-  },
-  "drawingView.sizePressure": {
-    "locations": [
-      "src/drawing-view.mjs:115"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.dynamics\"),`<div class=\"property-toggle-grid drawing-toggle-grid\">${toggle('pressureSize','drawingView.sizePressure','s"
+    "context": "else if(tool==='shape')body+=choice('shapeKind','line',interfaceText(\"drawingView.line\"), undefined, {label: {key: \"drawingView.line\", params: {}}})+choice('sha"
   },
   "drawingView.smooth": {
     "locations": [
-      "src/drawing-view.mjs:131",
-      "src/drawing-view.mjs:166"
+      "src/drawing-view.mjs:114"
     ],
     "context": "const filter=`<label class=\"drawing-resolution\">${messageHTML(\"drawingView.pixelFiltering\", {})}<select class=\"inline-select\" data-draw-setting=\"filter\" aria-la"
   },
   "drawingView.smoothing": {
     "locations": [
-      "src/drawing-view.mjs:113"
+      "src/drawing-view.mjs:90"
     ],
-    "context": "html+=details(interfaceText(\"drawingView.stroke\"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),"
+    "context": "const stabilizer=()=>group(\"drawingView.stabilizer\",sliders('stabilization')+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),[messageTuple(['aver"
   },
-  "drawingView.smoothStabilizedCleanUpLines": {
+  "drawingView.stabilizer": {
     "locations": [
-      "src/drawing-brush-labels.mjs:17"
+      "src/drawing-sliders.mjs:14",
+      "src/drawing-view.mjs:90"
     ],
-    "context": "\"descriptionKey\": \"drawingView.smoothStabilizedCleanUpLines\""
+    "context": "stabilization:{label:interfaceText(\"drawingView.stabilizer\"), labelKey: \"drawingView.stabilizer\", labelParams: {},min:0,max:100,unit:'%',scale:100},"
   },
-  "drawingView.smudge": {
+  "drawingView.stabilizerHint": {
     "locations": [
-      "src/drawing-view.mjs:43"
+      "src/drawing-view.mjs:90"
     ],
-    "context": "export const BRUSH_BLEND_LABELS=[messageTuple(['normal',interfaceText(\"drawingView.normal\")], {1: {key: \"drawingView.normal\", params: {}}}),messageTuple(['behin"
-  },
-  "drawingView.smudgesAndBlendsExistingPaint": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:53"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.smudgesAndBlendsExistingPaint\""
-  },
-  "drawingView.softEdgesForShading": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:29"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.softEdgesForShading\""
-  },
-  "drawingView.sponge": {
-    "locations": [
-      "src/drawing-view.mjs:41"
-    ],
-    "context": "const BRUSH_TIP_LABELS=[messageTuple(['round',interfaceText(\"drawingView.round\")], {1: {key: \"drawingView.round\", params: {}}}),messageTuple(['chalk',interfaceT"
-  },
-  "drawingView.stroke": {
-    "locations": [
-      "src/drawing-view.mjs:113"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.stroke\"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),"
-  },
-  "drawingView.strokeDirection": {
-    "locations": [
-      "src/drawing-view.mjs:112"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.tip\"),(smudge?'':select('tip',interfaceText(\"drawingView.shape\"),BRUSH_TIP_LABELS, {label: {key: \"drawingView.shape\", p"
+    "context": "const stabilizer=()=>group(\"drawingView.stabilizer\",sliders('stabilization')+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),[messageTuple(['aver"
   },
   "drawingView.swapColors": {
     "locations": [
-      "src/drawing-view.mjs:82"
+      "src/drawing-view.mjs:66"
     ],
     "context": "const colorPair=(s,{hex=true}={})=>`<div class=\"draw-colors\"><div class=\"draw-color-pair\"><input type=\"color\" class=\"draw-color-primary\" data-draw-setting=\"colo"
   },
   "drawingView.swapColorsX": {
     "locations": [
-      "src/drawing-view.mjs:82"
+      "src/drawing-view.mjs:66"
     ],
     "context": "const colorPair=(s,{hex=true}={})=>`<div class=\"draw-colors\"><div class=\"draw-color-pair\"><input type=\"color\" class=\"draw-color-primary\" data-draw-setting=\"colo"
   },
-  "drawingView.taperedInkStrokesEvenWithAMouse": {
-    "locations": [
-      "src/drawing-brush-labels.mjs:9"
-    ],
-    "context": "\"descriptionKey\": \"drawingView.taperedInkStrokesEvenWithAMouse\""
-  },
-  "drawingView.tapersThinTheStartAndEndOfEvery": {
-    "locations": [
-      "src/drawing-view.mjs:113"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.stroke\"),sliders('taperIn',...(smudge?[]:['taperOut']))+select('stabilizerMode',interfaceText(\"drawingView.smoothing\"),"
-  },
-  "drawingView.texture": {
-    "locations": [
-      "src/drawing-view.mjs:114"
-    ],
-    "context": "if(!smudge)html+=details(interfaceText(\"drawingView.texture\"),select('grain',interfaceText(\"drawingView.grain\"),BRUSH_GRAIN_LABELS, {label: {key: \"drawingView.g"
-  },
-  "drawingView.tip": {
-    "locations": [
-      "src/drawing-view.mjs:112"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.tip\"),(smudge?'':select('tip',interfaceText(\"drawingView.shape\"),BRUSH_TIP_LABELS, {label: {key: \"drawingView.shape\", p"
-  },
-  "drawingView.tipFollows": {
-    "locations": [
-      "src/drawing-view.mjs:112"
-    ],
-    "context": "html+=details(interfaceText(\"drawingView.tip\"),(smudge?'':select('tip',interfaceText(\"drawingView.shape\"),BRUSH_TIP_LABELS, {label: {key: \"drawingView.shape\", p"
-  },
   "drawingView.tolerance": {
     "locations": [
-      "src/drawing-view.mjs:167",
-      "src/drawing-view.mjs:168"
+      "src/drawing-view.mjs:150",
+      "src/drawing-view.mjs:151"
     ],
     "context": "}else if(tool==='fill')body+=colors()+divider+slider('tolerance',interfaceText(\"drawingView.tolerance\"))+slider('gap',interfaceText(\"drawingView.gaps\"))+slider("
   },
@@ -11102,20 +10780,20 @@
   },
   "drawingView.use": {
     "locations": [
-      "src/drawing-view.mjs:77",
-      "src/drawing-view.mjs:158"
+      "src/drawing-view.mjs:61",
+      "src/drawing-view.mjs:141"
     ],
     "context": "return colors.length?`<div class=\"drawing-swatches\" role=\"group\" aria-label=\"${paletteLabel(palette)}\" ${paletteLabelAttributes(palette)}>${colors.map(c=>`<butt"
   },
   "drawingView.view": {
     "locations": [
-      "src/drawing-view.mjs:130"
+      "src/drawing-view.mjs:113"
     ],
     "context": "if(tool==='pan')html+=group(\"drawingView.view\",grid(field(interfaceText(\"drawingView.rotation\"),'viewAngle',(drawing.state.view.rotation??0)*180/Math.PI,'°','mi"
   },
   "drawingView.wand": {
     "locations": [
-      "src/drawing-view.mjs:168"
+      "src/drawing-view.mjs:151"
     ],
     "context": "else if(tool==='lasso')body+=choice('selectShape','lasso',interfaceText(\"drawingView.lasso\"), undefined, {label: {key: \"drawingView.lasso\", params: {}}})+choice"
   },
@@ -12759,9 +12437,16 @@
   },
   "errors.drawingBrush.invalidBrushSettings": {
     "locations": [
-      "src/drawing-brush.mjs:34"
+      "src/drawing-brush.mjs:13"
     ],
-    "context": "if(!NUMBERS.every(key=>Number.isFinite(b[key]))||!Array.isArray(b.color)||b.color.length!==3||!b.color.every(Number.isFinite))throw messageError(new Error(''), "
+    "context": "const invalid=()=>messageError(new Error(''), \"errors.drawingBrush.invalidBrushSettings\", {});"
+  },
+  "errors.drawingBrush.notAMyPaintBrush": {
+    "locations": [
+      "src/drawing-brush.mjs:79",
+      "src/drawing-brush.mjs:80"
+    ],
+    "context": "let file;try{if(text.length>MAX_FILE)throw invalid();file=JSON.parse(text);}catch{throw messageError(new Error(''), \"errors.drawingBrush.notAMyPaintBrush\", {});"
   },
   "errors.drawingClipboard.invalidDrawingPixelClipboard": {
     "locations": [
@@ -12785,139 +12470,138 @@
   },
   "errors.drawingCompositeTransport.theFillExceedsTheDrawingWorkingMemoryLimit": {
     "locations": [
-      "src/drawing-controller.mjs:798",
-      "src/drawing-controller.mjs:804"
+      "src/drawing-controller.mjs:864",
+      "src/drawing-controller.mjs:870"
     ],
     "context": "if(sourceBytes*2>owner.hardBudget)throw messageError(new Error(''), \"errors.drawingCompositeTransport.theFillExceedsTheDrawingWorkingMemoryLimit\", {});"
   },
   "errors.drawingController.copySelectedPixelsFirst": {
     "locations": [
-      "src/drawing-controller.mjs:972"
+      "src/drawing-controller.mjs:1043"
     ],
     "context": "const clip=e._drawingPixelClipboard;if(!clip)throw messageError(new Error(''), \"errors.drawingController.copySelectedPixelsFirst\", {});validatePixelClipboard(cl"
   },
   "errors.drawingController.drawingDocumentChanged": {
     "locations": [
-      "src/drawing-controller.mjs:216"
+      "src/drawing-controller.mjs:232"
     ],
     "context": "return wait?wait.then(()=>{if(report!==this.editor.report)throw messageError(new DOMException('', 'AbortError'), \"errors.drawingController.drawingDocumentChange"
   },
   "errors.drawingController.drawingInputExceededTheQueueLimit": {
     "locations": [
-      "src/drawing-controller.mjs:587",
-      "src/drawing-controller.mjs:727"
+      "src/drawing-controller.mjs:664",
+      "src/drawing-controller.mjs:790"
     ],
-    "context": "if(s.queue.length>=MAX_STROKE_SAMPLES)throw messageError(new Error(''), \"errors.drawingController.drawingInputExceededTheQueueLimit\", {});"
+    "context": "if(s.input.waiting>=MAX_STROKE_SAMPLES)throw messageError(new Error(''), \"errors.drawingController.drawingInputExceededTheQueueLimit\", {});"
   },
   "errors.drawingController.drawingOperationSuperseded": {
     "locations": [
-      "src/drawing-controller.mjs:176"
+      "src/drawing-controller.mjs:192"
     ],
     "context": "op.check=()=>{if(op.abort.signal.aborted||owner!==this.owner||revision!==this.editor.revision)throw messageError(new DOMException('', 'AbortError'), \"errors.dra"
   },
   "errors.drawingController.paintADrawingBeforeFilteringIt": {
     "locations": [
-      "src/drawing-controller.mjs:860"
+      "src/drawing-controller.mjs:926"
     ],
     "context": "const e=this.editor,target=e.drawingTarget();if(!target.figure)throw messageError(new Error(''), \"errors.drawingController.paintADrawingBeforeFilteringIt\", {});"
   },
   "errors.drawingController.paintADrawingBeforeResamplingIt": {
     "locations": [
-      "src/drawing-controller.mjs:989"
+      "src/drawing-controller.mjs:1060"
     ],
     "context": "const target=e.drawingTarget();if(!target.figure)throw messageError(new Error(''), \"errors.drawingController.paintADrawingBeforeResamplingIt\", {});"
   },
   "errors.drawingController.paintADrawingBeforeSelectingItsPixels": {
     "locations": [
-      "src/drawing-controller.mjs:928"
+      "src/drawing-controller.mjs:994"
     ],
     "context": "await this.settleFloating();const target=e.drawingTarget();if(!target.figure)throw messageError(new Error(''), \"errors.drawingController.paintADrawingBeforeSele"
   },
   "errors.drawingController.sampleAllLayersSupportsFillRegionsUpTo": {
     "locations": [
-      "src/drawing-controller.mjs:796"
+      "src/drawing-controller.mjs:862"
     ],
     "context": "if(bounds.width*bounds.height>FILL_SOURCE_MAX_PIXELS)throw messageError(new Error(''), \"errors.drawingController.sampleAllLayersSupportsFillRegionsUpTo\", {});"
   },
   "errors.drawingController.selectASmallerAreaTheFilterExceeds16": {
     "locations": [
-      "src/drawing-controller.mjs:553",
-      "src/drawing-controller.mjs:865"
+      "src/drawing-controller.mjs:597",
+      "src/drawing-controller.mjs:931"
     ],
     "context": "if(work&&work.pixels>DRAWING_MAX_PIXELS)throw messageError(new Error(''), \"errors.drawingController.selectASmallerAreaTheFilterExceeds16\", {});"
   },
   "errors.drawingController.selectionChanged": {
     "locations": [
-      "src/drawing-controller.mjs:836",
-      "src/drawing-controller.mjs:845"
+      "src/drawing-controller.mjs:902",
+      "src/drawing-controller.mjs:911"
     ],
     "context": "if(this.selection!==s)throw messageError(new DOMException('', 'AbortError'), \"errors.drawingController.selectionChanged\", {});"
   },
   "errors.drawingController.selectPixelsBeforeFillingTheSelection": {
     "locations": [
-      "src/drawing-controller.mjs:935"
+      "src/drawing-controller.mjs:1001"
     ],
     "context": "await this.settleFloating();const m=this.marquee;if(!m)throw messageError(new Error(''), \"errors.drawingController.selectPixelsBeforeFillingTheSelection\", {});"
   },
   "errors.drawingController.selectPixelsToFlip": {
     "locations": [
-      "src/drawing-controller.mjs:939"
+      "src/drawing-controller.mjs:1005"
     ],
     "context": "if(action==='flip-selection-x'||action==='flip-selection-y'){const s=await this.ensureFloating();if(!s)throw messageError(new Error(''), \"errors.drawingControll"
   },
   "errors.drawingController.selectPixelsWithTheLassoFirst": {
     "locations": [
-      "src/drawing-controller.mjs:956"
+      "src/drawing-controller.mjs:1027"
     ],
     "context": "const s=this.selection;if(!s)throw messageError(new Error(''), \"errors.drawingController.selectPixelsWithTheLassoFirst\", {});"
   },
   "errors.drawingController.theDrawingPoseIsUnavailable": {
     "locations": [
-      "src/drawing-controller.mjs:397"
+      "src/drawing-controller.mjs:446"
     ],
     "context": "geometryItem(target){const item=this.celItem(target);if(!item)throw messageError(new Error(''), \"errors.drawingController.theDrawingPoseIsUnavailable\", {});retu"
   },
   "errors.drawingController.theOperationExceedsTheDrawingWorkingMemoryLimit": {
     "locations": [
-      "src/drawing-controller.mjs:193",
-      "src/drawing-controller.mjs:557"
+      "src/drawing-controller.mjs:209",
+      "src/drawing-controller.mjs:601"
     ],
     "context": "if((op.copiedBytes??0)+bytes.byteLength>op.maxBytes)throw messageError(new Error(''), \"errors.drawingController.theOperationExceedsTheDrawingWorkingMemoryLimit\""
   },
   "errors.drawingController.theSelectionBelongsToAnotherDrawing": {
     "locations": [
-      "src/drawing-controller.mjs:936"
+      "src/drawing-controller.mjs:1002"
     ],
     "context": "const target=e.drawingTarget();if(!this.marqueeOn(target))throw messageError(new Error(''), \"errors.drawingController.theSelectionBelongsToAnotherDrawing\", {});"
   },
   "errors.drawingController.theSelectionChangedCopyItAgain": {
     "locations": [
-      "src/drawing-controller.mjs:961"
+      "src/drawing-controller.mjs:1032"
     ],
     "context": "op.check();if(this.selection!==s)throw messageError(new DOMException('', 'AbortError'), \"errors.drawingController.theSelectionChangedCopyItAgain\", {});"
   },
   "errors.drawingController.theStrokeExceedsTheDrawingWorkingMemoryLimit": {
     "locations": [
-      "src/drawing-controller.mjs:618",
-      "src/drawing-controller.mjs:620"
+      "src/drawing-controller.mjs:688"
     ],
-    "context": "if(![x0,y0,x1,y1].every(Number.isFinite)||Math.max(Math.abs(x0),Math.abs(y0),Math.abs(x1),Math.abs(y1))>2147483647*TILE||(Math.ceil((x1-x0)/TILE)+1)*(Math.ceil("
+    "context": "if(Math.max(Math.abs(tx),Math.abs(ty))>2147483647||s.sent.size*TILE*TILE*4>budget)throw messageError(new Error(''), \"errors.drawingController.theStrokeExceedsTh"
   },
   "errors.drawingController.unknownDrawingFilter": {
     "locations": [
-      "src/drawing-controller.mjs:859"
+      "src/drawing-controller.mjs:925"
     ],
     "context": "if(!FILTER_LABELS[kind])throw messageError(new Error(''), \"errors.drawingController.unknownDrawingFilter\", {});await this.settleFloating();"
   },
   "errors.drawingController.waitForTheDrawingToFinishLoading": {
     "locations": [
-      "src/drawing-controller.mjs:779"
+      "src/drawing-controller.mjs:845"
     ],
     "context": "async barrier(options){await this.settle({selection:true});if(this.loading)throw messageError(new Error(''), \"errors.drawingController.waitForTheDrawingToFinish"
   },
   "errors.drawingController.zoomInBeforeSelectingTheAreaExceeds16": {
     "locations": [
-      "src/drawing-controller.mjs:891"
+      "src/drawing-controller.mjs:957"
     ],
     "context": "if(!bounds)return;if(bounds.width*bounds.height>DRAWING_MAX_PIXELS)throw messageError(new Error(''), \"errors.drawingController.zoomInBeforeSelectingTheAreaExcee"
   },
@@ -13423,7 +13107,7 @@
   },
   "errors.drawingWorkerOperations.unknownDrawingWorkerOperation": {
     "locations": [
-      "src/engine/engine-drawing-worker.mjs:217"
+      "src/engine/engine-drawing-worker.mjs:223"
     ],
     "context": "throw messageError(new Error(''), 'errors.drawingWorkerOperations.unknownDrawingWorkerOperation', {});"
   },
@@ -20054,100 +19738,100 @@
   },
   "hotkeyCaptions.brushOpacity": {
     "locations": [
-      "src/hotkey-labels.mjs:328",
-      "src/hotkey-labels.mjs:334",
-      "src/hotkey-labels.mjs:340",
-      "src/hotkey-labels.mjs:346",
-      "src/hotkey-labels.mjs:352",
-      "src/hotkey-labels.mjs:358",
-      "src/hotkey-labels.mjs:364",
-      "src/hotkey-labels.mjs:370",
-      "src/hotkey-labels.mjs:376",
-      "src/hotkey-labels.mjs:382"
+      "src/hotkey-labels.mjs:331",
+      "src/hotkey-labels.mjs:337",
+      "src/hotkey-labels.mjs:343",
+      "src/hotkey-labels.mjs:349",
+      "src/hotkey-labels.mjs:355",
+      "src/hotkey-labels.mjs:361",
+      "src/hotkey-labels.mjs:367",
+      "src/hotkey-labels.mjs:373",
+      "src/hotkey-labels.mjs:379",
+      "src/hotkey-labels.mjs:385"
     ],
     "context": "\"key\": \"hotkeyCaptions.brushOpacity\","
   },
   "hotkeyCaptions.category.animation": {
     "locations": [
-      "src/hotkey-labels.mjs:456"
+      "src/hotkey-labels.mjs:459"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.animation\""
   },
   "hotkeyCaptions.category.canvas": {
     "locations": [
-      "src/hotkey-labels.mjs:468"
+      "src/hotkey-labels.mjs:471"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.canvas\""
   },
   "hotkeyCaptions.category.drawing": {
     "locations": [
-      "src/hotkey-labels.mjs:480"
+      "src/hotkey-labels.mjs:483"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.drawing\""
   },
   "hotkeyCaptions.category.figureBuilder": {
     "locations": [
-      "src/hotkey-labels.mjs:474"
+      "src/hotkey-labels.mjs:477"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.figureBuilder\""
   },
   "hotkeyCaptions.category.filmstrip": {
     "locations": [
-      "src/hotkey-labels.mjs:462"
+      "src/hotkey-labels.mjs:465"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.filmstrip\""
   },
   "hotkeyCaptions.category.hoveredHandle": {
     "locations": [
-      "src/hotkey-labels.mjs:471"
+      "src/hotkey-labels.mjs:474"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.hoveredHandle\""
   },
   "hotkeyCaptions.category.library": {
     "locations": [
-      "src/hotkey-labels.mjs:483"
+      "src/hotkey-labels.mjs:486"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.library\""
   },
   "hotkeyCaptions.category.panelsLayout": {
     "locations": [
-      "src/hotkey-labels.mjs:486"
+      "src/hotkey-labels.mjs:489"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.panelsLayout\""
   },
   "hotkeyCaptions.category.polygon": {
     "locations": [
-      "src/hotkey-labels.mjs:477"
+      "src/hotkey-labels.mjs:480"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.polygon\""
   },
   "hotkeyCaptions.category.projectEditing": {
     "locations": [
-      "src/hotkey-labels.mjs:447"
+      "src/hotkey-labels.mjs:450"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.projectEditing\""
   },
   "hotkeyCaptions.category.projects": {
     "locations": [
-      "src/hotkey-labels.mjs:450"
+      "src/hotkey-labels.mjs:453"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.projects\""
   },
   "hotkeyCaptions.category.timeline": {
     "locations": [
-      "src/hotkey-labels.mjs:459"
+      "src/hotkey-labels.mjs:462"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.timeline\""
   },
   "hotkeyCaptions.category.tools": {
     "locations": [
-      "src/hotkey-labels.mjs:453"
+      "src/hotkey-labels.mjs:456"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.tools\""
   },
   "hotkeyCaptions.category.viewCamera": {
     "locations": [
-      "src/hotkey-labels.mjs:465"
+      "src/hotkey-labels.mjs:468"
     ],
     "context": "\"key\": \"hotkeyCaptions.category.viewCamera\""
   },
@@ -20219,19 +19903,19 @@
   },
   "hotkeyCaptions.command.drawingFlipView": {
     "locations": [
-      "src/hotkey-labels.mjs:409"
+      "src/hotkey-labels.mjs:412"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.drawingFlipView\""
   },
   "hotkeyCaptions.command.drawingMirror": {
     "locations": [
-      "src/hotkey-labels.mjs:403"
+      "src/hotkey-labels.mjs:406"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.drawingMirror\""
   },
   "hotkeyCaptions.command.drawingSwapColors": {
     "locations": [
-      "src/hotkey-labels.mjs:406"
+      "src/hotkey-labels.mjs:409"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.drawingSwapColors\""
   },
@@ -20303,13 +19987,13 @@
   },
   "hotkeyCaptions.command.layoutArrange": {
     "locations": [
-      "src/hotkey-labels.mjs:433"
+      "src/hotkey-labels.mjs:436"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.layoutArrange\""
   },
   "hotkeyCaptions.command.libraryOpen": {
     "locations": [
-      "src/hotkey-labels.mjs:412"
+      "src/hotkey-labels.mjs:415"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.libraryOpen\""
   },
@@ -20363,25 +20047,25 @@
   },
   "hotkeyCaptions.command.panelToggleLibrary": {
     "locations": [
-      "src/hotkey-labels.mjs:424"
+      "src/hotkey-labels.mjs:427"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.panelToggleLibrary\""
   },
   "hotkeyCaptions.command.panelToggleProperties": {
     "locations": [
-      "src/hotkey-labels.mjs:418"
+      "src/hotkey-labels.mjs:421"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.panelToggleProperties\""
   },
   "hotkeyCaptions.command.panelToggleTimeline": {
     "locations": [
-      "src/hotkey-labels.mjs:427"
+      "src/hotkey-labels.mjs:430"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.panelToggleTimeline\""
   },
   "hotkeyCaptions.command.panelToggleVfx": {
     "locations": [
-      "src/hotkey-labels.mjs:421"
+      "src/hotkey-labels.mjs:424"
     ],
     "context": "\"key\": \"hotkeyCaptions.command.panelToggleVfx\""
   },
@@ -20537,55 +20221,55 @@
   },
   "hotkeyCaptions.scope.builder": {
     "locations": [
-      "src/hotkey-labels.mjs:500"
+      "src/hotkey-labels.mjs:503"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.builder\""
   },
   "hotkeyCaptions.scope.canvas": {
     "locations": [
-      "src/hotkey-labels.mjs:494"
+      "src/hotkey-labels.mjs:497"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.canvas\""
   },
   "hotkeyCaptions.scope.drawing": {
     "locations": [
-      "src/hotkey-labels.mjs:515"
+      "src/hotkey-labels.mjs:518"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.drawing\""
   },
   "hotkeyCaptions.scope.global": {
     "locations": [
-      "src/hotkey-labels.mjs:491"
+      "src/hotkey-labels.mjs:494"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.global\""
   },
   "hotkeyCaptions.scope.hover": {
     "locations": [
-      "src/hotkey-labels.mjs:497"
+      "src/hotkey-labels.mjs:500"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.hover\""
   },
   "hotkeyCaptions.scope.library": {
     "locations": [
-      "src/hotkey-labels.mjs:512"
+      "src/hotkey-labels.mjs:515"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.library\""
   },
   "hotkeyCaptions.scope.polygon": {
     "locations": [
-      "src/hotkey-labels.mjs:509"
+      "src/hotkey-labels.mjs:512"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.polygon\""
   },
   "hotkeyCaptions.scope.simple": {
     "locations": [
-      "src/hotkey-labels.mjs:506"
+      "src/hotkey-labels.mjs:509"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.simple\""
   },
   "hotkeyCaptions.scope.timeline": {
     "locations": [
-      "src/hotkey-labels.mjs:503"
+      "src/hotkey-labels.mjs:506"
     ],
     "context": "\"key\": \"hotkeyCaptions.scope.timeline\""
   },
@@ -23311,14 +22995,14 @@
   "menu.performance": {
     "locations": [
       "src/localization-bindings.mjs:208",
-      "src/ui/command-catalog.mjs:332"
+      "src/ui/command-catalog.mjs:333"
     ],
     "context": "performance: 'menu.performance', copy: 'common.copy', cut: 'common.cut',"
   },
   "menu.settings": {
     "locations": [
       "src/localization-bindings.mjs:207",
-      "src/ui/command-catalog.mjs:341"
+      "src/ui/command-catalog.mjs:342"
     ],
     "context": "export: 'common.export', settings: 'menu.settings', help: 'menu.shortcuts',"
   },
@@ -23328,7 +23012,7 @@
       "src/hotkey-labels.mjs:40",
       "src/localization-bindings.mjs:191",
       "src/localization-bindings.mjs:207",
-      "src/ui/command-catalog.mjs:324"
+      "src/ui/command-catalog.mjs:325"
     ],
     "context": "{ label: t('desktop.main.help'), submenu: [item(t('menu.shortcuts'), 'help'), item(t('desktop.main.checkForUpdates'), 'check-updates'), item(t('desktop.main.wha"
   },
@@ -23947,7 +23631,7 @@
   },
   "movieclipUi.movieclip": {
     "locations": [
-      "index.html:369",
+      "index.html:370",
       "src/movieclip-ui.mjs:99"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
@@ -24452,7 +24136,7 @@
   "overlays.palette.open": {
     "locations": [
       "src/app-menus.mjs:283",
-      "src/ui/command-catalog.mjs:340"
+      "src/ui/command-catalog.mjs:341"
     ],
     "context": "command: \"command-palette\", icon: \"search\", label: commands.label(\"command-palette\"), labelKey: \"overlays.palette.open\","
   },

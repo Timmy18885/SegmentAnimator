@@ -15,10 +15,11 @@
 import {LIMITS} from '../lib/metrics.mjs';
 
 /**
- * The brush every scenario starts from: the Ink preset's round hard tip with no smoothing, so the ink follows the pen
+ * The brush every scenario starts from: a round hard tip with no smoothing, so the ink follows the pen
  * exactly, in a colour no figure of a workload has. Scenarios change the size and hardness.
  */
-const BRUSH = {preset: 'ink', size: 8, hardness: 1, opacity: 1, flow: 1, stabilization: 0, texture: 0, pressureSize: true, pressureOpacity: false, color: '#c0208a', resolution: 2};
+const BRUSH = {preset: null, size: 8, hardness: 1, opacity: 1, stabilization: 0, colorize: false, color: '#c0208a', resolution: 2,
+  brush: {hardness: .97, opaque_multiply: {base_value: 1, inputs: {}}, opaque_linearize: 0, dabs_per_actual_radius: 5, radius_logarithmic: {base_value: 2, inputs: {pressure: [[0, -3], [.25, -1.39], [.5, -.69], [1, 0]]}}}};
 /** The pen's pressure along a stroke: light at the ends, firm in the middle, as a hand presses. */
 const PRESSURE = t => .25 + .6 * Math.sin(Math.PI * t);
 

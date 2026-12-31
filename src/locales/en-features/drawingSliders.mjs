@@ -1,22 +1,7 @@
 export default Object.freeze({
   "drawingSliders.size": "Size",
   "drawingSliders.opacity": "Opacity",
-  "drawingSliders.flow": "Flow",
   "drawingSliders.hardness": "Hardness",
-  "drawingSliders.smooth": "Smooth",
-  "drawingSliders.spacing": "Spacing",
-  "drawingSliders.roundness": "Roundness",
-  "drawingSliders.angle": "Angle",
-  "drawingSliders.scatter": "Scatter",
-  "drawingSliders.strength": "Strength",
-  "drawingSliders.grainScale": "Grain scale",
-  "drawingSliders.taperStart": "Taper start",
-  "drawingSliders.taperEnd": "Taper end",
-  "drawingSliders.sizeJitter": "Size jitter",
-  "drawingSliders.opacityJitter": "Opacity jitter",
-  "drawingSliders.angleJitter": "Angle jitter",
-  "drawingSliders.smudgeLength": "Smudge length",
-  "drawingSliders.colorMix": "Color mix",
   "drawingSliders.tolerance": "Tolerance",
   "drawingSliders.closeGaps": "Close gaps",
   "drawingSliders.expand": "Expand",
@@ -25,7 +10,5 @@ export default Object.freeze({
   "drawingSliders.saturation": "Saturation",
   "drawingSliders.lightness": "Lightness",
   "drawingSliders.brightness": "Brightness",
-  "drawingSliders.contrast": "Contrast",
-  "drawingSliders.sizeCurve": "Size curve",
-  "drawingSliders.opacityCurve": "Opacity curve"
+  "drawingSliders.contrast": "Contrast"
 });

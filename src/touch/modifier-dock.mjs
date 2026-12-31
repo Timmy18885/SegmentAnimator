@@ -50,7 +50,7 @@ export const MODIFIER_SETS = Object.freeze({
   rig: {select: ['bend', 'stretch', 'add'], rig: ['bend', 'stretch', 'add'], line: ['bend', 'add'], chain: ['bend', 'add'],
     circle: ['bend', 'add'], polygon: ['add']},
   draw: {'drawing-brush': ['line', 'pick', 'size'], 'drawing-eraser': ['line', 'size'], 'drawing-fill': ['pick'],
-    'drawing-lasso': ['add', 'subtract'], 'drawing-shape': ['snap'], 'drawing-transform': ['add']},
+    'drawing-lasso-fill': ['pick'], 'drawing-lasso': ['add', 'subtract'], 'drawing-shape': ['snap'], 'drawing-transform': ['add']},
 });
 
 /**
