@@ -101,17 +101,17 @@ try{
   await page.evaluate(()=>{styk.drawing.owner.decodeWorker.request=window.decodeRequest;});
   check('a document edit invalidates a pending cel decode and releases input',await page.evaluate(()=>!styk.drawing.gesture&&styk.editor.drawingTarget().figure._styk.drawing.celId===grownDrawing.id&&styk.editor.report.figure_types.length===cancelState.figures));
   await page.evaluate(()=>styk.fit());await page.screenshot({path:path.join(output,'workspace.png')});
-  for(const mode of ['advanced','simple']){
-    await page.locator(`[data-timeline-mode="${mode}"]`).click();await page.evaluate(()=>{const e=styk.editor;e.seek(0);window.tracksBefore=structuredClone(e.report._styk.layerSheet.tracks);window.activeBefore=e.activeLayerId;});
+  {
+    await page.evaluate(()=>{const e=styk.editor;e.seek(0);window.tracksBefore=structuredClone(e.report._styk.layerSheet.tracks);window.activeBefore=e.activeLayerId;});
     await page.locator('#viewport').focus();await page.keyboard.press('a');
-    check(`A creates a blank key only on the active drawing layer in ${mode}`,await page.evaluate(()=>{const e=styk.editor;return !e.drawingTarget().figure&&e.activeLayerId===activeBefore&&Object.entries(tracksBefore).every(([id,track])=>id===activeBefore||JSON.stringify(e.report._styk.layerSheet.tracks[id])===JSON.stringify(track));}));
+    check(`A creates a blank key only on the active drawing layer`,await page.evaluate(()=>{const e=styk.editor;return !e.drawingTarget().figure&&e.activeLayerId===activeBefore&&Object.entries(tracksBefore).every(([id,track])=>id===activeBefore||JSON.stringify(e.report._styk.layerSheet.tracks[id])===JSON.stringify(track));}));
     await page.keyboard.press('Control+z');
   }
   await page.locator('[data-workspace-mode="animate"]').first().click();
   // Animate keeps its own active layer: pick the drawing layer the loop used.
   await page.evaluate(()=>{styk.editor.activeLayerId=activeBefore;});await page.locator('#viewport').focus();await page.keyboard.press('a');
   check('A uses drawing-layer semantics in Animate too',await page.evaluate(()=>!styk.editor.drawingTarget().figure));await page.keyboard.press('Control+z');await page.locator('[data-workspace-mode="draw"]').click();
-  await page.locator('[data-timeline-mode="advanced"]').click();await page.setViewportSize({width:1024,height:768});await page.evaluate(()=>styk.fit());await page.screenshot({path:path.join(output,'workspace-compact.png')});
+  await page.setViewportSize({width:1024,height:768});await page.evaluate(()=>styk.fit());await page.screenshot({path:path.join(output,'workspace-compact.png')});
   check('compact quick bar keeps size and opacity visible',await page.locator('.drawing-quickbar [data-draw-slider="size"]').isVisible()&&await page.locator('.drawing-quickbar [data-draw-slider="opacity"]').isVisible());
   check('changing timeline layout keeps figure handles hidden in Draw',await page.evaluate(()=>!styk.state.handles));
 

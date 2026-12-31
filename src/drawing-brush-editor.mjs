@@ -64,9 +64,11 @@ export function openBrushEditor({anchor,get,set,title,actions,onClose}){
   const body=document.createElement('div');body.className='brush-editor';
   const expanded=new Set(),groups=new Set(['basic','opacity']);
   const render=()=>{
-    const brush=get();
+    const brush=get(),pressed=body.contains(document.activeElement)?document.activeElement.dataset.brushAction:null;
     body.innerHTML=`<div class="brush-editor-actions">${iconButton('data-brush-action="revert"','reset','brushEditor.revert')}${iconButton('data-brush-action="save"','save','brushEditor.save')}${iconButton('data-brush-action="export"','export','brushEditor.export')}</div>`+
       SETTING_GROUPS.map(([id,names])=>`<details class="brush-editor-group" data-group="${id}" ${groups.has(id)?'open':''}><summary>${caption('brushEditor.group.'+id)}</summary>${names.map(name=>settingMarkup(brush,name,expanded.has(name))).join('')}</details>`).join('');
+    // The head's buttons keep the focus they had, and with it the window's keys.
+    if(pressed)body.querySelector(`[data-brush-action="${pressed}"]`)?.focus({preventScroll:true});
   };
   const redraw=name=>{const row=body.querySelector(`[data-brush-setting="${name}"]`);if(!row)return;const next=document.createElement('template');next.innerHTML=settingMarkup(get(),name,expanded.has(name));row.replaceWith(next.content);};
   render();
@@ -119,7 +121,7 @@ export function openBrushEditor({anchor,get,set,title,actions,onClose}){
     const i=Number(point.dataset.point),k=event.shiftKey?.1:.02,dx={ArrowLeft:-k,ArrowRight:k}[event.key]??0,dy={ArrowDown:-k,ArrowUp:k}[event.key]??0;if(!dx&&!dy)return;
     event.preventDefault();event.stopPropagation();place(edit,i,edit.points[i][0]+dx*(edit.frame.x1-edit.frame.x0),edit.points[i][1]+dy*edit.frame.high);
   });
-  const popover=createPopover({anchor,placement:'left-start',title:title.text,titleKey:title.key,titleParams:title.params,body,dismiss:'manual',returnFocus:false,keyboardScope:true,className:'brush-editor-window',icon,onClose});
+  const popover=createPopover({anchor,placement:'left-start',title:title.text,titleKey:title.key,titleParams:title.params,body,dismiss:'manual',returnFocus:false,keyboardScope:true,className:'brush-editor-window',icon,onClose:()=>{popover.element.remove();onClose?.();}});
   popover.show();
   return {popover,refresh:render,close:()=>popover.hide()};
 }
