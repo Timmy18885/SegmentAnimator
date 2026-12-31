@@ -1369,8 +1369,8 @@ export function createDockHost({document: doc = globalThis.document, window: win
       const apart = add && add.offsetParent !== null ? parseFloat(win.getComputedStyle(add).marginBlockEnd) || 0 : 0;
       const height = items.reduce((sum, node) => sum + node.offsetHeight, 0) + gap * Math.max(0, items.length - 1)
         + (parseFloat(box.paddingTop) || 0) + (parseFloat(box.paddingBottom) || 0) + apart
-        // The selected figure's commands come and go, so they scroll rather than change the bar's width.
-        + [...rail.children].filter(node => node !== dock && !node.classList.contains('rail-figure') && node.offsetParent !== null).reduce((sum, node) => {
+        // The selection's commands come and go, so they scroll rather than change the bar's width.
+        + [...rail.children].filter(node => node !== dock && !node.matches('.rail-figure, .rail-props') && node.offsetParent !== null).reduce((sum, node) => {
           const style = win.getComputedStyle(node);
           return sum + node.offsetHeight + (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
         }, 0);

@@ -25,9 +25,9 @@ What's new in each version of SegmentAnimator. Versions up to 1.3.2 are StykAnim
 - New look: flat, compact and closer to classic animation programs, with a taller timeline, a bar for the tool in use and a status bar.
 - Click the curve between two poses to change their easing.
 - `,` and `.` step one frame, Ctrl+P shows and hides the joints, and Ctrl+Shift+P searches commands.
-- A selected figure's commands appear in the tool bar.
+- The commands for a figure, a part, a joint or the camera appear in the tool bar, and Properties keeps only the values.
 - Properties sections fold with a click.
-- The interface's 100% is now the size that used to be 80%.
+- The interface's 100% is now the size that used to be 80%, and it fills the same share of the screen on every computer.
 - The mouse wheel zooms the canvas. You can change it in Settings.
 - The playback range button turns the range on over the selected frames, or the whole animation.
 - On a drawing layer, making a frame in an empty cell makes only that frame, and Delete empties the cells of a drawing.

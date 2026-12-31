@@ -298,6 +298,8 @@ export function withShiftHint(element, keys = element?.dataset?.hotkeyHint) {
  *                   and checked states in `commandContext()`
  *   pins            this context's pinned ids (the layout store's `pins`)
  *
+ *   bar             in the tool bar: glyphs only, one under the other, so nothing gives up its place for width
+ *
  * The buttons carry data-action (and data-shift-action, with data-shift-hint
  * for the tooltip: withShiftHint), so the app's click delegation runs them; a
  * disabled button's tooltip says why. refresh() writes enabled and checked states without
@@ -308,7 +310,7 @@ export function withShiftHint(element, keys = element?.dataset?.hotkeyHint) {
  * the context's menu).
  */
 export function createQuickActions({host = null, context = null, label = null, entries = QUICK_ACTIONS, pins = [], registry = null, commandContext = null,
-  icon = null, t = null, contexts = QUICK_CONTEXTS, document: doc = host?.ownerDocument ?? globalThis.document} = {}) {
+  bar = false, icon = null, t = null, contexts = QUICK_CONTEXTS, document: doc = host?.ownerDocument ?? globalThis.document} = {}) {
   const controller = new AbortController(), {signal} = controller;
   const created = !host;
   const element = host ?? doc.createElement('div');
@@ -419,7 +421,7 @@ export function createQuickActions({host = null, context = null, label = null, e
   // The row never wraps, scrolls or cuts a button: when pinned words leave too little room, the last defaults
   // give up their places (they stay in the context's menu) until it fits. A wider inspector tries the full row.
   let slots = QUICK_LIMITS.slots, width = -1, frame = 0;
-  const overflowing = () => element.isConnected && element.getClientRects().length > 0 && element.scrollWidth > element.clientWidth + 0.5;
+  const overflowing = () => !bar && element.isConnected && element.getClientRects().length > 0 && element.scrollWidth > element.clientWidth + 0.5;
 
   function resolve({fit = true} = {}) {
     resolved = resolveQuickActions({entries: current.entries, context: current.context, pins: current.pins, describe, t, contexts, drawing,
@@ -445,7 +447,8 @@ export function createQuickActions({host = null, context = null, label = null, e
     resolve();
   }
 
-  const roving = installRovingFocus(element, {items: () => element.querySelectorAll('button'), orientation: 'horizontal', signal});
+  const roving = installRovingFocus(element, {items: () => element.querySelectorAll('button'), orientation: bar ? 'vertical' : 'horizontal', signal});
+  if (bar) setAttribute(element, 'aria-orientation', 'vertical');
   const view = doc.defaultView ?? globalThis;
   const resize = view.ResizeObserver ? new view.ResizeObserver(() => { frame ||= view.requestAnimationFrame(refit); }) : null;
   resize?.observe(element);

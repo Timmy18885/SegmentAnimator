@@ -2053,14 +2053,14 @@
   },
   "applicationMenu.zoomIn": {
     "locations": [
-      "index.html:209",
+      "index.html:206",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-in\" aria-label=\"Zoom in\" data-tooltip=\"Zoom in\" data-icon=\"zoom-in\" data-i18n-ari"
   },
   "applicationMenu.zoomOut": {
     "locations": [
-      "index.html:207",
+      "index.html:204",
       "src/application-menu.mjs:41"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button stage-zoom-step\" data-action=\"zoom-out\" aria-label=\"Zoom out\" data-tooltip=\"Zoom out\" data-icon=\"zoom-out\" data-i18n"
@@ -4446,13 +4446,13 @@
   },
   "chrome.addATitleOrCaption": {
     "locations": [
-      "index.html:369"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.addToYourScene": {
     "locations": [
-      "index.html:366"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
@@ -4471,7 +4471,7 @@
   },
   "chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt": {
     "locations": [
-      "index.html:220"
+      "index.html:217"
     ],
     "context": "data-i18n-aria-label=\"chrome.animationCanvasVToSelectHToPanDragAFigureOrJointToPoseIt\">"
   },
@@ -4483,7 +4483,7 @@
   },
   "chrome.aReusableAnimatedGroupThatPlaysInsideYourScene": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4495,13 +4495,13 @@
   },
   "chrome.audio": {
     "locations": [
-      "index.html:291"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.backgroundColour": {
     "locations": [
-      "index.html:170"
+      "index.html:167"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-swatch\" id=\"crumb-background\" data-paint-picker aria-label=\"Background colour\" data-tooltip=\"Background colour\" data-i18n-"
   },
@@ -4519,7 +4519,7 @@
   },
   "chrome.buildActions": {
     "locations": [
-      "index.html:156"
+      "index.html:158"
     ],
     "context": "<div class=\"rail-quick\" role=\"toolbar\" aria-label=\"Build actions\" aria-orientation=\"vertical\" hidden data-i18n-aria-label=\"chrome.buildActions\">"
   },
@@ -4537,32 +4537,32 @@
   },
   "chrome.cancelChain": {
     "locations": [
-      "index.html:172"
+      "index.html:169"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
   "chrome.cancelEscape": {
     "locations": [
-      "index.html:172"
+      "index.html:169"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
   "chrome.cancelPolygon": {
     "locations": [
-      "index.html:190"
+      "index.html:187"
     ],
     "context": "data-i18n-aria-label=\"chrome.cancelPolygon\"></button>"
   },
   "chrome.canvasZoom": {
     "locations": [
-      "index.html:208",
+      "index.html:205",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
   },
   "chrome.chain": {
     "locations": [
-      "index.html:172"
+      "index.html:169"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4587,33 +4587,27 @@
   },
   "chrome.closeAddDialog": {
     "locations": [
-      "index.html:366"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.constructionBackground": {
     "locations": [
-      "index.html:203"
+      "index.html:200"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"builder-canvas-color\" data-quiet data-workspaces=\"rig\" aria-label=\"Construction background\" data-toolt"
   },
   "chrome.create": {
     "locations": [
-      "index.html:366"
+      "index.html:363"
     ],
     "context": "<div class=\"dialog-head\"><div><span class=\"eyebrow\" data-i18n=\"chrome.create\">CREATE</span><h2 id=\"insert-title\" data-i18n=\"chrome.addToYourScene\">Add to your s"
   },
   "chrome.currentFrame": {
     "locations": [
-      "index.html:214"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
-  },
-  "chrome.deletePart": {
-    "locations": [
-      "index.html:162"
-    ],
-    "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"delete-single-segment\" aria-label=\"Delete part\" data-tooltip=\"Delete part\" data-icon=\"trash\" data-i18n"
   },
   "chrome.discardTheChangesToThisMovieclip": {
     "locations": [
@@ -4638,15 +4632,9 @@
   },
   "chrome.dropAStykAnimatePivotOrStickNodesFileHere": {
     "locations": [
-      "index.html:228"
+      "index.html:225"
     ],
     "context": "<div id=\"canvas-empty\" hidden data-i18n=\"chrome.dropAStykAnimatePivotOrStickNodesFileHere\">Drop a SegmentAnimator, Pivot or Stick Nodes file here</div>"
-  },
-  "chrome.duplicateBranch": {
-    "locations": [
-      "index.html:159"
-    ],
-    "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"duplicate-branch\" aria-label=\"Duplicate branch\" data-tooltip=\"Duplicate branch\" data-icon=\"duplicate\" "
   },
   "chrome.edit": {
     "locations": [
@@ -4680,25 +4668,25 @@
   },
   "chrome.editSelectedFrames": {
     "locations": [
-      "index.html:289"
+      "index.html:286"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
   "chrome.effects": {
     "locations": [
-      "index.html:199"
+      "index.html:196"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"vfx-preview\" data-workspaces=\"animate draw\" aria-pressed=\"true\" ari"
   },
   "chrome.effectsPreview": {
     "locations": [
-      "index.html:199"
+      "index.html:196"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"vfx-preview\" data-workspaces=\"animate draw\" aria-pressed=\"true\" ari"
   },
   "chrome.emptyMovieclip": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -4710,13 +4698,13 @@
   },
   "chrome.exampleAnimations": {
     "locations": [
-      "index.html:375"
+      "index.html:372"
     ],
     "context": "<details class=\"insert-examples\"><summary data-i18n=\"chrome.exampleAnimations\">Example animations</summary><div id=\"sample-list\"></div></details>"
   },
   "chrome.expandTimeline": {
     "locations": [
-      "index.html:294"
+      "index.html:291"
     ],
     "context": "<button id=\"expand-timeline\" class=\"icon-button\" title=\"Expand timeline\" aria-label=\"Expand timeline\" aria-pressed=\"false\" data-icon=\"maximize\" data-i18n-title="
   },
@@ -4729,13 +4717,13 @@
   },
   "chrome.figure": {
     "locations": [
-      "index.html:321"
+      "index.html:318"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.figureSelectionAndJointHandles": {
     "locations": [
-      "index.html:226"
+      "index.html:223"
     ],
     "context": "data-i18n-aria-label=\"chrome.figureSelectionAndJointHandles\"></canvas>"
   },
@@ -4759,8 +4747,8 @@
   },
   "chrome.finish": {
     "locations": [
-      "index.html:172",
-      "index.html:182"
+      "index.html:169",
+      "index.html:179"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4772,7 +4760,7 @@
   },
   "chrome.finishChainEnter": {
     "locations": [
-      "index.html:172"
+      "index.html:169"
     ],
     "context": "<div id=\"chain-controls\" class=\"polygon-controls stage-mode-controls\" role=\"group\" aria-label=\"Chain\" hidden data-i18n-aria-label=\"chrome.chain\"><span id=\"chain"
   },
@@ -4790,73 +4778,61 @@
   },
   "chrome.firstFrameHome": {
     "locations": [
-      "index.html:246"
+      "index.html:243"
     ],
     "context": "data-i18n-title=\"chrome.firstFrameHome\"></button"
   },
   "chrome.fitCanvas": {
     "locations": [
-      "index.html:210"
+      "index.html:207"
     ],
     "context": "<button type=\"button\" class=\"ui-icon-button\" data-action=\"zoom-reset\" aria-label=\"Fit canvas\" data-tooltip=\"Fit canvas\" data-icon=\"fit\" data-i18n-aria-label=\"ch"
   },
-  "chrome.flipBranchHorizontally": {
-    "locations": [
-      "index.html:160"
-    ],
-    "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"mirror-branch\" aria-label=\"Flip branch horizontally\" data-tooltip=\"Flip branch horizontally\" data-icon"
-  },
-  "chrome.flipBranchVertically": {
-    "locations": [
-      "index.html:161"
-    ],
-    "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"mirror-branch-vertical\" aria-label=\"Flip branch vertically\" data-tooltip=\"Flip branch vertically\" data"
-  },
   "chrome.fps": {
     "locations": [
-      "index.html:227"
+      "index.html:224"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.framesPerSecond": {
     "locations": [
-      "index.html:284"
+      "index.html:281"
     ],
     "context": "data-i18n-aria-label=\"chrome.framesPerSecond\" />fps</label"
   },
   "chrome.fromFrameRange": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.fromSelection": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.grid": {
     "locations": [
-      "index.html:198"
+      "index.html:195"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.gridAndGuides": {
     "locations": [
-      "index.html:198"
+      "index.html:195"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.gridAndGuidesSettings": {
     "locations": [
-      "index.html:198"
+      "index.html:195"
     ],
     "context": "<div class=\"ui-split\" role=\"group\" data-size=\"sm\" aria-label=\"Grid and guides\" data-i18n-aria-label=\"chrome.gridAndGuides\"><button type=\"button\" class=\"ui-butto"
   },
   "chrome.handles": {
     "locations": [
-      "index.html:201"
+      "index.html:198"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
@@ -4868,25 +4844,25 @@
   },
   "chrome.highlight": {
     "locations": [
-      "index.html:202"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.highlightPart": {
     "locations": [
-      "index.html:202"
+      "index.html:199"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-highlight\" data-workspaces=\"rig\" aria-pressed=\"fal"
   },
   "chrome.image": {
     "locations": [
-      "index.html:370"
+      "index.html:367"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.importFigure": {
     "locations": [
-      "index.html:371"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -4898,25 +4874,25 @@
   },
   "chrome.initializingWebGPU": {
     "locations": [
-      "index.html:338"
+      "index.html:335"
     ],
     "context": "><span id=\"renderer-label\" data-i18n=\"chrome.initializingWebGPU\">Initializing WebGPU</span"
   },
   "chrome.jointCount": {
     "locations": [
-      "index.html:174"
+      "index.html:171"
     ],
     "context": "<span id=\"polygon-count\" data-i18n=\"chrome.jointCount\">0 joints</span"
   },
   "chrome.joints": {
     "locations": [
-      "index.html:196"
+      "index.html:193"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"handles-button\" data-action=\"toggle-handles\" data-workspaces=\"anima"
   },
   "chrome.library": {
     "locations": [
-      "index.html:318"
+      "index.html:315"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"library-tab\" data-panel=\"library\" aria-controls=\"user-library\" aria-selected=\"false\" tabindex=\"-1\" data-i18n"
   },
@@ -4928,13 +4904,13 @@
   },
   "chrome.location": {
     "locations": [
-      "index.html:168"
+      "index.html:165"
     ],
     "context": "<nav class=\"ui-crumb\" aria-label=\"Location\" data-i18n-aria-label=\"chrome.location\">"
   },
   "chrome.loopPlayback": {
     "locations": [
-      "index.html:273"
+      "index.html:270"
     ],
     "context": "data-i18n-title=\"chrome.loopPlayback\"></button"
   },
@@ -4961,7 +4937,7 @@
   },
   "chrome.motionPaths": {
     "locations": [
-      "index.html:197"
+      "index.html:194"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"paths-button\" data-action=\"toggle-motion-paths\" data-workspaces=\"an"
   },
@@ -4973,25 +4949,25 @@
   },
   "chrome.nextFrame": {
     "locations": [
-      "index.html:266"
+      "index.html:263"
     ],
     "context": "data-i18n-title=\"chrome.nextFrame\"></button"
   },
   "chrome.onionSkin": {
     "locations": [
-      "index.html:290"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinO": {
     "locations": [
-      "index.html:290"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
   "chrome.onionSkinSettings": {
     "locations": [
-      "index.html:290"
+      "index.html:287"
     ],
     "context": "<div class=\"timeline-onion-controls\"><button class=\"icon-button\" id=\"onion-button\" data-action=\"toggle-onion\" data-icon=\"onion\" title=\"Onion skin · O\" aria-labe"
   },
@@ -5003,7 +4979,7 @@
   },
   "chrome.openAFigureOrMovieClip": {
     "locations": [
-      "index.html:371"
+      "index.html:368"
     ],
     "context": "<button data-action=\"import\" data-icon=\"import\"><strong data-i18n=\"chrome.importFigure\">Import figure</strong><small data-i18n=\"chrome.openAFigureOrMovieClip\">O"
   },
@@ -5027,100 +5003,100 @@
   },
   "chrome.paths": {
     "locations": [
-      "index.html:197"
+      "index.html:194"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"paths-button\" data-action=\"toggle-motion-paths\" data-workspaces=\"an"
   },
   "chrome.performance": {
     "locations": [
-      "index.html:200"
+      "index.html:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
   },
   "chrome.performanceDetails": {
     "locations": [
-      "index.html:346"
+      "index.html:343"
     ],
     "context": "data-i18n-title=\"chrome.performanceDetails\"></button>"
   },
   "chrome.performanceMode": {
     "locations": [
-      "index.html:200"
+      "index.html:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
   },
   "chrome.performanceModeHint": {
     "locations": [
-      "index.html:200"
+      "index.html:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" id=\"performance-button\" data-action=\"toggle-performance\" aria-pressed=\""
   },
   "chrome.placeAnImage": {
     "locations": [
-      "index.html:370"
+      "index.html:367"
     ],
     "context": "<button data-action=\"import-sprite\" data-icon=\"image\"><strong data-i18n=\"chrome.image\">Image</strong><small data-i18n=\"chrome.placeAnImage\">Place an image</smal"
   },
   "chrome.play": {
     "locations": [
-      "index.html:260"
+      "index.html:257"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
   "chrome.playbackFramesPerSecond": {
     "locations": [
-      "index.html:227"
+      "index.html:224"
     ],
     "context": "<output id=\"playback-fps\" aria-label=\"Playback frames per second\" hidden data-i18n-aria-label=\"chrome.playbackFramesPerSecond\" data-i18n=\"chrome.fps\">— fps</out"
   },
   "chrome.playing": {
     "locations": [
-      "index.html:337"
+      "index.html:334"
     ],
     "context": "><span id=\"preview-badge\" hidden data-i18n=\"chrome.playing\">PLAYING</span></span"
   },
   "chrome.playPauseSpace": {
     "locations": [
-      "index.html:260"
+      "index.html:257"
     ],
     "context": "data-i18n-title=\"chrome.playPauseSpace\" data-i18n-aria-label=\"chrome.play\"></button"
   },
   "chrome.polygon": {
     "locations": [
       "index.html:135",
-      "index.html:173"
+      "index.html:170"
     ],
     "context": "<button type=\"button\" class=\"tool ui-tool-button\" data-tool=\"polygon\" data-icon=\"polygon\" aria-label=\"Polygon\" data-i18n-aria-label=\"chrome.polygon\"></button>"
   },
   "chrome.previewDetailFollowsYourPlaybackQualitySettingOrAvailableMemoryOriginalArtworkAndExportQualityArePreserved": {
     "locations": [
-      "index.html:205"
+      "index.html:202"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.previousFrame": {
     "locations": [
-      "index.html:252"
+      "index.html:249"
     ],
     "context": "data-i18n-title=\"chrome.previousFrame\"></button"
   },
   "chrome.projectLibrary": {
     "locations": [
-      "index.html:374"
+      "index.html:371"
     ],
     "context": "<div class=\"insert-library\"><h3 data-i18n=\"chrome.projectLibrary\">Project library</h3><div id=\"asset-list\"></div></div>"
   },
   "chrome.properties": {
     "locations": [
       "index.html:84",
-      "index.html:316",
-      "index.html:321"
+      "index.html:313",
+      "index.html:318"
     ],
     "context": "data-i18n-aria-label=\"chrome.properties\"></button>"
   },
   "chrome.ready": {
     "locations": [
-      "index.html:333"
+      "index.html:330"
     ],
     "context": "><span id=\"status\" data-i18n=\"chrome.ready\">Ready</span>"
   },
@@ -5138,13 +5114,13 @@
   },
   "chrome.reducedPreview": {
     "locations": [
-      "index.html:205"
+      "index.html:202"
     ],
     "context": "<output id=\"preview-quality\" class=\"stage-head-note\" data-tooltip=\"Preview detail follows your playback quality setting or available memory. Original artwork an"
   },
   "chrome.returnToAnimation": {
     "locations": [
-      "index.html:214"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5168,13 +5144,13 @@
   },
   "chrome.scene": {
     "locations": [
-      "index.html:169"
+      "index.html:166"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-item\" data-action=\"scene-settings\" data-crumb=\"scene\" data-tooltip=\"Scene properties\" data-icon=\"scene\" data-i18n-tooltip="
   },
   "chrome.scene01": {
     "locations": [
-      "index.html:221"
+      "index.html:218"
     ],
     "context": "<div id=\"artboard\"><span class=\"artboard-name\" data-i18n=\"chrome.scene01\">Scene 01</span></div>"
   },
@@ -5186,7 +5162,7 @@
   },
   "chrome.sceneProperties": {
     "locations": [
-      "index.html:169"
+      "index.html:166"
     ],
     "context": "<button type=\"button\" class=\"ui-crumb-item\" data-action=\"scene-settings\" data-crumb=\"scene\" data-tooltip=\"Scene properties\" data-icon=\"scene\" data-i18n-tooltip="
   },
@@ -5198,7 +5174,7 @@
   },
   "chrome.select": {
     "locations": [
-      "index.html:214"
+      "index.html:211"
     ],
     "context": "<div class=\"context-strip\"><strong id=\"tool-context\" data-i18n=\"chrome.select\">Select</strong><span id=\"edit-scope\" data-i18n=\"chrome.currentFrame\">Current fram"
   },
@@ -5210,19 +5186,19 @@
   },
   "chrome.selectedFigure": {
     "locations": [
-      "index.html:145"
+      "index.html:147"
     ],
     "context": "<div class=\"rail-figure\" role=\"toolbar\" aria-label=\"Selected figure\" aria-orientation=\"vertical\" hidden data-i18n-aria-label=\"chrome.selectedFigure\">"
   },
   "chrome.selectionActions": {
     "locations": [
-      "index.html:321"
+      "index.html:318"
     ],
     "context": "<div class=\"inspector-header\" data-slot=\"inspector-target\"><div><span class=\"panel-tab-title\" data-i18n=\"chrome.properties\">Properties</span><span id=\"inspector"
   },
   "chrome.selectMultipleFramesToEditThemTogether": {
     "locations": [
-      "index.html:289"
+      "index.html:286"
     ],
     "context": "<button type=\"button\" id=\"range-edit\" class=\"button subtle small\" data-action=\"toggle-range-edit\" aria-label=\"Edit selected frames\" aria-pressed=\"false\" title=\""
   },
@@ -5240,44 +5216,38 @@
   },
   "chrome.showAudio": {
     "locations": [
-      "index.html:291"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
   "chrome.showOrHideAudioEditingAudioKeepsPlayingWhenHidden": {
     "locations": [
-      "index.html:291"
+      "index.html:288"
     ],
     "context": "<button id=\"timeline-audio\" class=\"icon-button timeline-audio-toggle\" title=\"Show audio\" aria-label=\"Audio\" aria-description=\"Show or hide audio editing. Audio "
   },
-  "chrome.splitPart": {
-    "locations": [
-      "index.html:158"
-    ],
-    "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"split-segment\" aria-label=\"Split part\" data-tooltip=\"Split part\" data-icon=\"builder-split\" data-i18n-a"
-  },
   "chrome.stage": {
     "locations": [
-      "index.html:165",
-      "index.html:166"
+      "index.html:162",
+      "index.html:163"
     ],
     "context": "<main class=\"center shell-stage\" aria-label=\"Stage\" data-i18n-aria-label=\"chrome.stage\">"
   },
   "chrome.startWithACharacter": {
     "locations": [
-      "index.html:368"
+      "index.html:365"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
   "chrome.staticHandles": {
     "locations": [
-      "index.html:201"
+      "index.html:198"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-toggle\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"builder-static-handles\" data-workspaces=\"rig\" aria-pressed"
   },
   "chrome.stickFigure": {
     "locations": [
-      "index.html:368"
+      "index.html:365"
     ],
     "context": "<button data-action=\"add-figure\" data-icon=\"person\"><strong data-i18n=\"chrome.stickFigure\">Stick figure</strong><small data-i18n=\"chrome.startWithACharacter\">St"
   },
@@ -5295,26 +5265,26 @@
   },
   "chrome.text": {
     "locations": [
-      "index.html:369"
+      "index.html:366"
     ],
     "context": "<button data-action=\"add-text\" data-icon=\"text\"><strong data-i18n=\"chrome.text\">Text</strong><small data-i18n=\"chrome.addATitleOrCaption\">Add a title or caption"
   },
   "chrome.timeline": {
     "locations": [
-      "index.html:233",
-      "index.html:235"
+      "index.html:230",
+      "index.html:232"
     ],
     "context": "<section class=\"timeline-panel shell-bottom ui-island\" id=\"animation-timeline\" aria-label=\"Timeline\" data-i18n-aria-label=\"chrome.timeline\">"
   },
   "chrome.timeline2": {
     "locations": [
-      "index.html:236"
+      "index.html:233"
     ],
     "context": "<button type=\"button\" class=\"icon-button shell-timeline-sheet\" data-action=\"timeline-sheet\" aria-label=\"Timeline…\" aria-haspopup=\"dialog\" aria-expanded=\"false\" "
   },
   "chrome.timelineZoom": {
     "locations": [
-      "index.html:304",
+      "index.html:301",
       "src/localization-bindings.mjs:196"
     ],
     "context": "data-i18n-aria-label=\"chrome.timelineZoom\" />"
@@ -5333,13 +5303,13 @@
   },
   "chrome.turnARangeOfFramesIntoAMovieclip": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
   "chrome.turnTheSelectedFiguresIntoAMovieclip": {
     "locations": [
-      "index.html:373"
+      "index.html:370"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
   },
@@ -5363,7 +5333,7 @@
   },
   "chrome.vfx": {
     "locations": [
-      "index.html:317",
+      "index.html:314",
       "src/app-menus.mjs:190"
     ],
     "context": "<button type=\"button\" role=\"tab\" class=\"ui-tab\" id=\"vfx-tab\" data-vfx-tab=\"vfx\" data-panel=\"vfx\" aria-controls=\"vfx-panel\" aria-selected=\"false\" tabindex=\"-1\" d"
@@ -5371,19 +5341,19 @@
   "chrome.view": {
     "locations": [
       "index.html:40",
-      "index.html:195"
+      "index.html:192"
     ],
     "context": "<button class=\"ui-menubar-item\" role=\"menuitem\" data-app-menu=\"view\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-i18n=\"chrome.view\">View</button>"
   },
   "chrome.webgpuAnimationScene": {
     "locations": [
-      "index.html:222"
+      "index.html:219"
     ],
     "context": "<canvas id=\"scene\" aria-label=\"WebGPU animation scene\" data-i18n-aria-label=\"chrome.webgpuAnimationScene\"></canvas>"
   },
   "chrome.wholeBranch": {
     "locations": [
-      "index.html:157"
+      "index.html:159"
     ],
     "context": "<button type=\"button\" class=\"ui-tool-button\" data-action=\"toggle-builder-branch\" aria-pressed=\"false\" aria-label=\"Whole branch\" data-tooltip=\"Whole branch\" data"
   },
@@ -5395,13 +5365,13 @@
   },
   "chrome.zoom": {
     "locations": [
-      "index.html:206"
+      "index.html:203"
     ],
     "context": "<div class=\"stage-head-cluster\" data-zoom role=\"group\" aria-label=\"Zoom\" data-i18n-aria-label=\"chrome.zoom\">"
   },
   "chrome.zoomOptions": {
     "locations": [
-      "index.html:208",
+      "index.html:205",
       "src/localization-bindings.mjs:197"
     ],
     "context": "<button type=\"button\" class=\"ui-button stage-zoom\" id=\"zoom-label\" data-variant=\"ghost\" data-size=\"sm\" data-action=\"zoom-menu\" aria-haspopup=\"menu\" aria-label=\""
@@ -6427,7 +6397,7 @@
   },
   "commands.layerBack": {
     "locations": [
-      "index.html:151",
+      "index.html:153",
       "src/ui/command-catalog.mjs:204",
       "src/ui/command-catalog.mjs:208"
     ],
@@ -6435,7 +6405,7 @@
   },
   "commands.layerDown": {
     "locations": [
-      "index.html:150",
+      "index.html:152",
       "src/ui/command-catalog.mjs:203",
       "src/ui/command-catalog.mjs:207"
     ],
@@ -6443,7 +6413,7 @@
   },
   "commands.layerFront": {
     "locations": [
-      "index.html:148",
+      "index.html:150",
       "src/ui/command-catalog.mjs:201",
       "src/ui/command-catalog.mjs:205"
     ],
@@ -6451,7 +6421,7 @@
   },
   "commands.layerUp": {
     "locations": [
-      "index.html:149",
+      "index.html:151",
       "src/ui/command-catalog.mjs:202",
       "src/ui/command-catalog.mjs:206"
     ],
@@ -6528,7 +6498,7 @@
   },
   "commands.mirror": {
     "locations": [
-      "index.html:146",
+      "index.html:148",
       "src/hotkey-labels.mjs:232",
       "src/ui/command-catalog.mjs:195"
     ],
@@ -6560,7 +6530,7 @@
   },
   "commands.mirrorVertical": {
     "locations": [
-      "index.html:147",
+      "index.html:149",
       "src/hotkey-labels.mjs:235",
       "src/ui/command-catalog.mjs:196"
     ],
@@ -7294,7 +7264,7 @@
   "common.delete": {
     "locations": [
       "desktop/main.cjs:204",
-      "index.html:153",
+      "index.html:155",
       "src/camera-motion-ui.mjs:78",
       "src/color-picker.mjs:157",
       "src/localization-bindings.mjs:209",
@@ -7326,7 +7296,7 @@
   "common.duplicate": {
     "locations": [
       "desktop/main.cjs:204",
-      "index.html:152",
+      "index.html:154",
       "src/application-menu.mjs:60",
       "src/canvas-context-menu.mjs:59",
       "src/localization-bindings.mjs:209",
@@ -14651,7 +14621,7 @@
   },
   "errors.inspectorHeader.theInspectorHeaderNeedsItsTargetSlot": {
     "locations": [
-      "src/inspector-header.mjs:52"
+      "src/inspector-header.mjs:56"
     ],
     "context": "if (!target) throw messageError(new TypeError(''), \"errors.inspectorHeader.theInspectorHeaderNeedsItsTargetSlot\", {});"
   },
@@ -21042,13 +21012,13 @@
   },
   "inspectorHeader.doubleClickToRename": {
     "locations": [
-      "src/inspector-header.mjs:143"
+      "src/inspector-header.mjs:147"
     ],
     "context": "setAttr(text, 'data-tooltip', renamable ? info.rename.tip ?? interfaceText(\"inspectorHeader.doubleClickToRename\") : null);"
   },
   "inspectorHeader.name": {
     "locations": [
-      "src/inspector-header.mjs:110"
+      "src/inspector-header.mjs:114"
     ],
     "context": "input.setAttribute('aria-label', how.description ?? interfaceText(\"inspectorHeader.name\"));"
   },
@@ -23829,7 +23799,7 @@
   },
   "movieclipUi.movieclip": {
     "locations": [
-      "index.html:373",
+      "index.html:370",
       "src/movieclip-ui.mjs:99"
     ],
     "context": "<section class=\"insert-movieclip\" aria-labelledby=\"insert-movieclip-title\"><h3 id=\"insert-movieclip-title\"><span data-i18n=\"movieclipUi.movieclip\">Movieclip</sp"
@@ -24791,7 +24761,7 @@
   },
   "quick.shift": {
     "locations": [
-      "src/ui/quick-actions.mjs:372"
+      "src/ui/quick-actions.mjs:374"
     ],
     "context": "setAttribute(control, 'data-shift-hint', item.shift ? quickText(t, 'quick.shift', null, {action: item.shiftHint}) : null);"
   },
@@ -24818,8 +24788,8 @@
   },
   "quick.unavailable": {
     "locations": [
-      "src/ui/quick-actions.mjs:378",
-      "src/ui/quick-actions.mjs:381"
+      "src/ui/quick-actions.mjs:380",
+      "src/ui/quick-actions.mjs:383"
     ],
     "context": "const tip = disabled && item.reason ? quickText(t, 'quick.unavailable', null, {label: item.label, reason: item.reason})"
   },
@@ -24976,56 +24946,56 @@
   },
   "rail.add": {
     "locations": [
-      "src/shell/rail.mjs:42"
+      "src/shell/rail.mjs:44"
     ],
     "context": "animate: {add: \"rail.add\", select: \"rail.selectAndPose\"},"
   },
   "rail.addToTheScene": {
     "locations": [
-      "src/shell/rail.mjs:50"
+      "src/shell/rail.mjs:52"
     ],
     "context": "const TICK_NAMES = Object.freeze({add: \"rail.addToTheScene\", lasso: \"rail.chooseSelectionShape\", shape: \"rail.chooseShape\"});"
   },
   "rail.chooseSelectionShape": {
     "locations": [
-      "src/shell/rail.mjs:50"
+      "src/shell/rail.mjs:52"
     ],
     "context": "const TICK_NAMES = Object.freeze({add: \"rail.addToTheScene\", lasso: \"rail.chooseSelectionShape\", shape: \"rail.chooseShape\"});"
   },
   "rail.chooseShape": {
     "locations": [
-      "src/shell/rail.mjs:50"
+      "src/shell/rail.mjs:52"
     ],
     "context": "const TICK_NAMES = Object.freeze({add: \"rail.addToTheScene\", lasso: \"rail.chooseSelectionShape\", shape: \"rail.chooseShape\"});"
   },
   "rail.editJoints": {
     "locations": [
-      "src/shell/rail.mjs:44"
+      "src/shell/rail.mjs:46"
     ],
     "context": "rig: {rig: \"rail.editJoints\", select: \"rail.selectFigure\"},"
   },
   "rail.more": {
     "locations": [
-      "src/shell/rail.mjs:77",
-      "src/shell/rail.mjs:79"
+      "src/shell/rail.mjs:79",
+      "src/shell/rail.mjs:81"
     ],
     "context": "localizedAttribute(tick,'aria-label',TICK_NAMES[button.dataset.railMenu]??'rail.more');"
   },
   "rail.newDrawingLayer": {
     "locations": [
-      "src/shell/rail.mjs:43"
+      "src/shell/rail.mjs:45"
     ],
     "context": "draw: {add: \"rail.newDrawingLayer\"},"
   },
   "rail.selectAndPose": {
     "locations": [
-      "src/shell/rail.mjs:42"
+      "src/shell/rail.mjs:44"
     ],
     "context": "animate: {add: \"rail.add\", select: \"rail.selectAndPose\"},"
   },
   "rail.selectFigure": {
     "locations": [
-      "src/shell/rail.mjs:44"
+      "src/shell/rail.mjs:46"
     ],
     "context": "rig: {rig: \"rail.editJoints\", select: \"rail.selectFigure\"},"
   },
@@ -25865,613 +25835,600 @@
   },
   "settings.altDragFigureRoot": {
     "locations": [
-      "src/settings.mjs:622"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.appearance": {
     "locations": [
-      "src/settings.mjs:609"
+      "src/settings.mjs:595"
     ],
     "context": "return this.group(this.t(\"settings.appearance\"), themes + language + coverage + this.scaleControl())"
   },
   "settings.autosaveInterval": {
     "locations": [
-      "src/settings.mjs:649"
+      "src/settings.mjs:635"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
   "settings.autosaveNote": {
     "locations": [
-      "src/settings.mjs:649"
+      "src/settings.mjs:635"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
   "settings.autosaveOff": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:626"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
-  "settings.autoScale": {
-    "locations": [
-      "src/settings.mjs:565"
-    ],
-    "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
-  },
-  "settings.autoScaleNote": {
-    "locations": [
-      "src/settings.mjs:552",
-      "src/settings.mjs:563"
-    ],
-    "context": "if (note) { note.hidden = !auto; note.textContent = this.t('settings.autoScaleNote').replace('{scale}', `${autoUIScale()}%`); }"
-  },
   "settings.autoSize": {
     "locations": [
-      "src/settings.mjs:626"
+      "src/settings.mjs:612"
     ],
     "context": "+ this.checkbox(say(\"settings.autoSize\"), 'autoSizeHandles')"
   },
   "settings.boxBounds": {
     "locations": [
-      "src/settings.mjs:619"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.boxOrigins": {
     "locations": [
-      "src/settings.mjs:619"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.boxSelection": {
     "locations": [
-      "src/settings.mjs:619"
+      "src/settings.mjs:605"
     ],
     "context": "+ this.select(say(\"settings.boxSelection\"), 'marqueeSelection', [messageTuple(['bounds', say(\"settings.boxBounds\")], {1: {key: \"settings.boxBounds\", params: {}}"
   },
   "settings.browserScale": {
     "locations": [
-      "src/settings.mjs:564"
+      "src/settings.mjs:550"
     ],
-    "context": ": `<small class=\"styk-settings-hint\" ${messageAttributes('settings.browserScale', {})}>${escape(this.t('settings.browserScale'))}</small>`;"
+    "context": "const note = available ? 'settings.relativeScaleNote' : 'settings.browserScale';"
   },
   "settings.builder": {
     "locations": [
-      "src/settings.mjs:632"
+      "src/settings.mjs:618"
     ],
     "context": "+ this.group(say(\"settings.builder\"),"
   },
   "settings.chooseWhetherPastedFiguresKeepTheirCopiedDepth": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:606"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.close": {
     "locations": [
-      "src/settings.mjs:296",
-      "src/settings.mjs:433"
+      "src/settings.mjs:297",
+      "src/settings.mjs:428"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.construction": {
     "locations": [
-      "src/settings.mjs:635"
+      "src/settings.mjs:621"
     ],
     "context": "+ this.checkbox(say(\"settings.construction\"), 'useBuilderCanvasColor')"
   },
   "settings.constructionColor": {
     "locations": [
-      "src/settings.mjs:636"
+      "src/settings.mjs:622"
     ],
     "context": "+ `<label class=\"styk-settings-row\">${this.text(say(\"settings.constructionColorShort\"))}<span class=\"styk-settings-color\"><input type=\"color\" data-setting=\"buil"
   },
   "settings.constructionColorShort": {
     "locations": [
-      "src/settings.mjs:636"
+      "src/settings.mjs:622"
     ],
     "context": "+ `<label class=\"styk-settings-row\">${this.text(say(\"settings.constructionColorShort\"))}<span class=\"styk-settings-color\"><input type=\"color\" data-setting=\"buil"
   },
-  "settings.customScale": {
-    "locations": [
-      "src/settings.mjs:565"
-    ],
-    "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
-  },
   "settings.donate": {
     "locations": [
-      "src/settings.mjs:317",
       "src/settings.mjs:318",
-      "src/settings.mjs:440",
-      "src/settings.mjs:441"
+      "src/settings.mjs:319",
+      "src/settings.mjs:435",
+      "src/settings.mjs:436"
     ],
     "context": "localizedMarkup(button, `<span class=\"styk-settings-donate-badge\">${icon('heart')}</span><span class=\"styk-settings-donate-text\"><strong ${messageAttributes('se"
   },
   "settings.donateNote": {
     "locations": [
-      "src/settings.mjs:317",
-      "src/settings.mjs:442"
+      "src/settings.mjs:318",
+      "src/settings.mjs:437"
     ],
     "context": "localizedMarkup(button, `<span class=\"styk-settings-donate-badge\">${icon('heart')}</span><span class=\"styk-settings-donate-text\"><strong ${messageAttributes('se"
   },
   "settings.duplication": {
     "locations": [
-      "src/settings.mjs:621"
+      "src/settings.mjs:607"
     ],
     "context": "+ this.group(interfaceText(\"settings.duplication\"),"
   },
   "settings.editorLabel": {
     "locations": [
-      "src/settings.mjs:295",
-      "src/settings.mjs:431"
+      "src/settings.mjs:296",
+      "src/settings.mjs:426"
     ],
     "context": "localizedAttribute(this.dialog, \"aria-label\", \"settings.editorLabel\", {});"
   },
   "settings.feedback.myReports": {
     "locations": [
-      "src/settings.mjs:666"
+      "src/settings.mjs:652"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.private": {
     "locations": [
-      "src/settings.mjs:666"
+      "src/settings.mjs:652"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.privateNote": {
     "locations": [
-      "src/settings.mjs:666"
+      "src/settings.mjs:652"
     ],
     "context": "+ `<div class=\"styk-settings-card settings-feedback-private\"><span class=\"settings-feedback-lock\">${icon('lock')}</span>${this.text(say(\"settings.feedback.priva"
   },
   "settings.feedback.start": {
     "locations": [
-      "src/settings.mjs:665"
+      "src/settings.mjs:651"
     ],
     "context": "].map(([category, symbol, tint]) => `<button type=\"button\" class=\"settings-feedback-tile\" data-settings-feedback=\"${category}\" data-tint=\"${tint}\"><span class=\""
   },
   "settings.fingerDraw": {
     "locations": [
-      "src/settings.mjs:608"
+      "src/settings.mjs:594"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawAlways": {
     "locations": [
-      "src/settings.mjs:608"
+      "src/settings.mjs:594"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawAuto": {
     "locations": [
-      "src/settings.mjs:608"
+      "src/settings.mjs:594"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawNever": {
     "locations": [
-      "src/settings.mjs:608"
+      "src/settings.mjs:594"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fingerDrawNote": {
     "locations": [
-      "src/settings.mjs:608"
+      "src/settings.mjs:594"
     ],
     "context": "+ this.select(say(\"settings.fingerDraw\"), 'fingerDraw', [messageTuple(['auto', say(\"settings.fingerDrawAuto\")], {1: {key: \"settings.fingerDrawAuto\", params: {}}"
   },
   "settings.fitView": {
     "locations": [
-      "src/settings.mjs:648"
+      "src/settings.mjs:634"
     ],
     "context": "+ this.checkbox(say(\"settings.fitView\"), 'fitViewOnPlayback', say(\"settings.fitViewNote\")))"
   },
   "settings.fitViewNote": {
     "locations": [
-      "src/settings.mjs:648"
+      "src/settings.mjs:634"
     ],
     "context": "+ this.checkbox(say(\"settings.fitView\"), 'fitViewOnPlayback', say(\"settings.fitViewNote\")))"
   },
   "settings.gestures": {
     "locations": [
-      "src/settings.mjs:652"
+      "src/settings.mjs:638"
     ],
     "context": "return this.hotkeySettings.html() + this.group(say(\"settings.gestures\"), `<dl class=\"styk-settings-gestures\">${["
   },
   "settings.handlePreview": {
     "locations": [
-      "src/settings.mjs:615"
+      "src/settings.mjs:601"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.handleRadius": {
     "locations": [
-      "src/settings.mjs:615"
+      "src/settings.mjs:601"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.highlightSegment": {
     "locations": [
-      "src/settings.mjs:634"
+      "src/settings.mjs:620"
     ],
     "context": "+ this.checkbox(say(\"settings.highlightSegment\"), 'builderHighlightSegment')"
   },
   "settings.independentCopy": {
     "locations": [
-      "src/settings.mjs:622"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.inFront": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:606"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.jointHandles": {
     "locations": [
-      "src/settings.mjs:623"
+      "src/settings.mjs:609"
     ],
     "context": "+ this.group(say(\"settings.jointHandles\"),"
   },
   "settings.keyframes": {
     "locations": [
-      "src/settings.mjs:642"
+      "src/settings.mjs:628"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.replaceOnDrop\"), 'replaceKeyframesOnDrop', say(\"settings.replaceOnDropNote\")))"
   },
   "settings.language": {
     "locations": [
-      "src/settings.mjs:601"
+      "src/settings.mjs:587"
     ],
     "context": "const language = this.select(this.t('settings.language'), 'locale', SUPPORTED_LOCALES.map(locale => [locale.id, locale.nativeName]));"
   },
   "settings.linkedInstance": {
     "locations": [
-      "src/settings.mjs:622"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.linkedInstancesShareFigureEditsMadeInBuild": {
     "locations": [
-      "src/settings.mjs:622"
+      "src/settings.mjs:608"
     ],
     "context": "this.select(say('settings.altDragFigureRoot'), 'altDragDuplicate', [messageTuple(['instance', interfaceText(\"settings.linkedInstance\")], {1: {key: \"settings.lin"
   },
   "settings.loop": {
     "locations": [
-      "src/settings.mjs:647"
+      "src/settings.mjs:633"
     ],
     "context": "+ this.checkbox(say(\"settings.loop\"), 'loopPlayback')"
   },
   "settings.message0pxSolidTransparent": {
     "locations": [
-      "src/settings.mjs:615",
-      "src/settings.mjs:732"
+      "src/settings.mjs:601",
+      "src/settings.mjs:716"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.message1pxSolid000": {
     "locations": [
-      "src/settings.mjs:615",
-      "src/settings.mjs:732"
+      "src/settings.mjs:601",
+      "src/settings.mjs:716"
     ],
     "context": "const handleSize = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-handle-head\">${this.text(say(\"settings.handleRadius\"))}<span c"
   },
   "settings.minute": {
     "locations": [
-      "src/settings.mjs:640"
+      "src/settings.mjs:626"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
   "settings.motionPaths": {
     "locations": [
-      "src/settings.mjs:631"
+      "src/settings.mjs:617"
     ],
     "context": "+ this.checkbox(say(\"settings.motionPaths\"), 'motionPaths'))"
   },
   "settings.navigation": {
     "locations": [
-      "src/settings.mjs:616"
+      "src/settings.mjs:602"
     ],
     "context": "return this.group(say(\"settings.navigation\"),"
   },
   "settings.noResults": {
     "locations": [
-      "src/settings.mjs:592"
+      "src/settings.mjs:578"
     ],
     "context": "if (!found) return `${heading}<div class=\"styk-settings-empty\">${icon('search')}<p ${messageAttributes('settings.noResults', {query: query.trim()})}>${escape(th"
   },
   "settings.outline": {
     "locations": [
-      "src/settings.mjs:627"
+      "src/settings.mjs:613"
     ],
     "context": "+ this.checkbox(say(\"settings.outline\"), 'outlineHandles')"
   },
   "settings.overlays": {
     "locations": [
-      "src/settings.mjs:629"
+      "src/settings.mjs:615"
     ],
     "context": "+ this.group(say(\"settings.overlays\"),"
   },
   "settings.panelLayouts": {
     "locations": [
-      "src/settings.mjs:604"
+      "src/settings.mjs:590"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.panelLayoutsNote": {
     "locations": [
-      "src/settings.mjs:604"
+      "src/settings.mjs:590"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.partialLanguage": {
     "locations": [
-      "src/settings.mjs:602"
+      "src/settings.mjs:588"
     ],
     "context": "const coverage = this.localization.hasFallback ? `<p class=\"styk-settings-note\">${icon('alert')}<span data-locale-coverage ${messageAttributes('settings.partial"
   },
   "settings.pastedFigureDepth": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:606"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.pasting": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:606"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.performanceMode": {
     "locations": [
-      "src/settings.mjs:646"
+      "src/settings.mjs:632"
     ],
     "context": "+ this.checkbox(say(\"settings.performanceMode\"), 'performanceMode', say(\"settings.performanceModeNote\"))"
   },
   "settings.performanceModeNote": {
     "locations": [
-      "src/settings.mjs:646"
+      "src/settings.mjs:632"
     ],
     "context": "+ this.checkbox(say(\"settings.performanceMode\"), 'performanceMode', say(\"settings.performanceModeNote\"))"
   },
   "settings.playback": {
     "locations": [
-      "src/settings.mjs:643"
+      "src/settings.mjs:629"
     ],
     "context": "+ this.group(say(\"settings.playback\"),"
   },
   "settings.playbackFrames": {
     "locations": [
-      "src/settings.mjs:645"
+      "src/settings.mjs:631"
     ],
     "context": "+ this.select(say(\"settings.playbackFrames\"), 'playbackFrames', PLAYBACK_FRAMES.map(id => messageTuple([id, say(`settings.playbackFrames.${id}`)], {1: {key: `se"
   },
   "settings.playbackFramesNote": {
     "locations": [
-      "src/settings.mjs:645"
+      "src/settings.mjs:631"
     ],
     "context": "+ this.select(say(\"settings.playbackFrames\"), 'playbackFrames', PLAYBACK_FRAMES.map(id => messageTuple([id, say(`settings.playbackFrames.${id}`)], {1: {key: `se"
   },
   "settings.playbackQuality": {
     "locations": [
-      "src/settings.mjs:644"
+      "src/settings.mjs:630"
     ],
     "context": "this.select(say(\"settings.playbackQuality\"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: o"
   },
   "settings.playbackQualityNote": {
     "locations": [
-      "src/settings.mjs:644"
+      "src/settings.mjs:630"
     ],
     "context": "this.select(say(\"settings.playbackQuality\"), 'playbackQuality', playbackQualityOptions.map(option => messageTuple([option.id, say(option.labelKey)], {1: {key: o"
   },
   "settings.recovery": {
     "locations": [
-      "src/settings.mjs:649"
+      "src/settings.mjs:635"
     ],
     "context": "+ this.group(say(\"settings.recovery\"), this.select(say(\"settings.autosaveInterval\"), 'autosaveSeconds', autosave, say(\"settings.autosaveNote\")));"
   },
+  "settings.relativeScaleNote": {
+    "locations": [
+      "src/settings.mjs:550"
+    ],
+    "context": "const note = available ? 'settings.relativeScaleNote' : 'settings.browserScale';"
+  },
   "settings.replaceOnDrop": {
     "locations": [
-      "src/settings.mjs:642"
+      "src/settings.mjs:628"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.replaceOnDrop\"), 'replaceKeyframesOnDrop', say(\"settings.replaceOnDropNote\")))"
   },
   "settings.replaceOnDropNote": {
     "locations": [
-      "src/settings.mjs:642"
+      "src/settings.mjs:628"
     ],
     "context": "return this.group(say(\"settings.keyframes\"), this.checkbox(say(\"settings.replaceOnDrop\"), 'replaceKeyframesOnDrop', say(\"settings.replaceOnDropNote\")))"
   },
   "settings.resetPanels": {
     "locations": [
-      "src/settings.mjs:604"
+      "src/settings.mjs:590"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.resetScale": {
     "locations": [
-      "src/settings.mjs:565"
+      "src/settings.mjs:551"
     ],
     "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
   },
   "settings.sameZIndexDefault": {
     "locations": [
-      "src/settings.mjs:620"
+      "src/settings.mjs:606"
     ],
     "context": "+ this.group(interfaceText(\"settings.pasting\"), this.select(interfaceText(\"settings.pastedFigureDepth\"), 'pasteDepth', [messageTuple(['same', interfaceText(\"set"
   },
   "settings.search": {
     "locations": [
-      "src/settings.mjs:424"
+      "src/settings.mjs:419"
     ],
     "context": "const label = this.say('settings.search');"
   },
   "settings.searchResults": {
     "locations": [
-      "src/settings.mjs:591"
+      "src/settings.mjs:577"
     ],
     "context": "const heading = `<header class=\"styk-settings-page\"><h3 ${messageAttributes('settings.searchResults', {query: query.trim()})}>${escape(this.say('settings.search"
   },
   "settings.seconds": {
     "locations": [
-      "src/settings.mjs:640",
-      "src/settings.mjs:641"
+      "src/settings.mjs:626",
+      "src/settings.mjs:627"
     ],
     "context": "const autosave = [messageTuple([0, say(\"settings.autosaveOff\")], {1: {key: \"settings.autosaveOff\", params: {}}}), ...presets.slice(1, -1).map(seconds => message"
   },
   "settings.sections": {
     "locations": [
-      "src/settings.mjs:296",
-      "src/settings.mjs:434"
+      "src/settings.mjs:297",
+      "src/settings.mjs:429"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.settingsFeedbackNote": {
     "locations": [
-      "src/settings.mjs:665"
+      "src/settings.mjs:651"
     ],
     "context": "].map(([category, symbol, tint]) => `<button type=\"button\" class=\"settings-feedback-tile\" data-settings-feedback=\"${category}\" data-tint=\"${tint}\"><span class=\""
   },
   "settings.showHandles": {
     "locations": [
-      "src/settings.mjs:624"
+      "src/settings.mjs:610"
     ],
     "context": "this.checkbox(say(\"settings.showHandles\"), 'showHandles')"
   },
   "settings.showUnselected": {
     "locations": [
-      "src/settings.mjs:625"
+      "src/settings.mjs:611"
     ],
     "context": "+ this.checkbox(say(\"settings.showUnselected\"), 'showUnselectedHandles')"
   },
   "settings.sizePx": {
     "locations": [
-      "src/settings.mjs:415"
+      "src/settings.mjs:410"
     ],
     "context": "localizedText(this.content.querySelector(\"[data-handle-value]\"), 'settings.sizePx', {size: size});"
   },
   "settings.smoothZoom": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:604"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomAuto": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:604"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomNote": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:604"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomOff": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:604"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.smoothZoomOn": {
     "locations": [
-      "src/settings.mjs:618"
+      "src/settings.mjs:604"
     ],
     "context": "+ this.select(say(\"settings.smoothZoom\"), 'smoothZoom', [messageTuple(['auto', say(\"settings.smoothZoomAuto\")], {1: {key: \"settings.smoothZoomAuto\", params: {}}"
   },
   "settings.staticHandles": {
     "locations": [
-      "src/settings.mjs:633"
+      "src/settings.mjs:619"
     ],
     "context": "this.checkbox(say(\"settings.staticHandles\"), 'builderShowStaticHandles')"
   },
   "settings.theme": {
     "locations": [
-      "src/settings.mjs:600"
+      "src/settings.mjs:586"
     ],
     "context": "const themes = `<div class=\"styk-settings-row styk-settings-block\"><span class=\"styk-settings-label\" ${messageAttributes('settings.theme', {})}>${escape(this.t("
   },
   "settings.title": {
     "locations": [
-      "src/settings.mjs:296",
-      "src/settings.mjs:432"
+      "src/settings.mjs:297",
+      "src/settings.mjs:427"
     ],
     "context": "localizedMarkup(this.dialog, `<header class=\"styk-settings-head\"><img class=\"styk-settings-mark\" src=\"${SYMBOL_URL}\" alt=\"\"><h2 ${messageAttributes(\"settings.ti"
   },
   "settings.touch": {
     "locations": [
-      "src/settings.mjs:606"
+      "src/settings.mjs:592"
     ],
     "context": "const touch = this.group(say(\"settings.touch\"),"
   },
   "settings.touchAuto": {
     "locations": [
-      "src/settings.mjs:607"
+      "src/settings.mjs:593"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchInterface": {
     "locations": [
-      "src/settings.mjs:607"
+      "src/settings.mjs:593"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchInterfaceNote": {
     "locations": [
-      "src/settings.mjs:607"
+      "src/settings.mjs:593"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchOff": {
     "locations": [
-      "src/settings.mjs:607"
+      "src/settings.mjs:593"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.touchOn": {
     "locations": [
-      "src/settings.mjs:607"
+      "src/settings.mjs:593"
     ],
     "context": "this.select(say(\"settings.touchInterface\"), 'touchInterface', [messageTuple(['auto', say(\"settings.touchAuto\")], {1: {key: \"settings.touchAuto\", params: {}}}), "
   },
   "settings.uiScale": {
     "locations": [
-      "src/settings.mjs:565"
+      "src/settings.mjs:551"
     ],
     "context": "return `<div class=\"styk-settings-row styk-settings-scale\"><span class=\"styk-settings-text\"><label class=\"styk-settings-label\" for=\"styk-ui-scale\" ${messageAttr"
   },
   "settings.virtualCamera": {
     "locations": [
-      "src/settings.mjs:630"
+      "src/settings.mjs:616"
     ],
     "context": "this.checkbox(say(\"settings.virtualCamera\"), 'showCamera')"
   },
   "settings.workspace": {
     "locations": [
-      "src/settings.mjs:604"
+      "src/settings.mjs:590"
     ],
     "context": "? this.group(this.t('settings.workspace'), `<div class=\"styk-settings-row\">${this.text(say(\"settings.panelLayouts\"), say(\"settings.panelLayoutsNote\"))}<button t"
   },
   "settings.zoomCtrlScroll": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:603"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },
   "settings.zoomGesture": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:603"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },
   "settings.zoomScroll": {
     "locations": [
-      "src/settings.mjs:617"
+      "src/settings.mjs:603"
     ],
     "context": "this.select(say(\"settings.zoomGesture\"), 'canvasZoomGesture', [messageTuple(['ctrl-scroll', say(\"settings.zoomCtrlScroll\")], {1: {key: \"settings.zoomCtrlScroll\""
   },

@@ -9,7 +9,7 @@ import { PIVOT_HANDLE_COLORS } from "./canvas-interactions.mjs";
 
 import { DEFAULT_HOTKEYS, normalizeHotkeys } from './hotkeys.mjs';
 import { HotkeySettings } from './hotkey-settings.mjs';
-import { applyUIScale, autoUIScale, effectiveUIScale, normalizeUIScale, normalizeUIScaleMode, rebasedUIScale, UI_SCALE } from './ui-scale.mjs';
+import { applyUIScale, currentUIScaleBase, normalizeUIScale, rebasedUIScale, UI_SCALE } from './ui-scale.mjs';
 import { applyEditorTheme, normalizeTheme } from './theme.mjs';
 import {normalizePlaybackQuality, playbackQualityOptions} from './preview-quality.mjs';
 import {normalizePlaybackFrames, PLAYBACK_FRAMES} from './playback-advance.mjs';
@@ -20,15 +20,15 @@ import { ROW, ROW_RANGE } from './timeline-rows.mjs';
 import { normalizeFingerDraw, normalizeTouchSetting } from './touch/touch-mode.mjs';
 
 export const EDITOR_SETTINGS_KEY = "stykanimate.editor.settings.v1";
-/** Which defaults saved settings were written under: 2 = the wheel zooms, the onion skins after are green and a 100% interface is what 80% was. */
-export const SETTINGS_REVISION = 2;
+/** Which defaults saved settings were written under: 2 = the wheel zooms, the onion skins after are green and a 100% interface is what 80% was;
+ * 3 = the interface's percentage is relative to the screen, so there is no automatic scale any more. */
+export const SETTINGS_REVISION = 3;
 export const DEFAULT_EDITOR_SETTINGS = Object.freeze({
   revision: SETTINGS_REVISION,
   locale: "en",
   theme: "system",
+  // Relative to the screen (ui-scale.mjs uiScaleBase): 100% fills the same share of every display.
   uiScale: 100,
-  // Automatic follows the screen (ui-scale.mjs autoUIScale); moving the slider makes it Custom.
-  uiScaleMode: "auto",
   // The touch interface (docs/TOUCH.md): Automatic follows the primary pointer; On and Off force it.
   touchInterface: "auto",
   // Draw with a finger: until a pen is used (auto), always, or never (a finger pans).
@@ -117,14 +117,15 @@ export function normalizeEditorSettings(value = {}) {
   const result = { ...DEFAULT_EDITOR_SETTINGS };
   // Settings saved before the revision hold the old default gesture and percentages of the old, larger 100%.
   if (value && typeof value === 'object' && Object.keys(value).length && !(value.revision >= 2)) {
-    value = {...value, canvasZoomGesture: 'scroll', uiScaleMode: normalizeUIScaleMode(value.uiScaleMode, value.uiScale)};
+    value = {...value, canvasZoomGesture: 'scroll'};
     if (value.onionAfterColor?.toLowerCase?.() === '#549de7') delete value.onionAfterColor;
-    if (Number.isFinite(value.uiScale)) value.uiScale = rebasedUIScale(value.uiScale);
+    if (Number.isFinite(value.uiScale) && value.uiScale !== 100) value.uiScale = rebasedUIScale(value.uiScale);
   }
+  // The automatic scale was a percentage of its own for each screen; now 100% is already the screen's.
+  if (value?.uiScaleMode === 'auto' && !(value.revision >= 3)) value = {...value, uiScale: 100};
   result.locale = normalizeLocale(value?.locale);
   result.theme = normalizeTheme(value?.theme);
   result.uiScale = normalizeUIScale(value?.uiScale);
-  result.uiScaleMode = normalizeUIScaleMode(value?.uiScaleMode, value?.uiScale);
   result.touchInterface = normalizeTouchSetting(value?.touchInterface);
   // Earlier builds stored an on/off "fingerDrawing"; on meant a finger always draws.
   result.fingerDraw = normalizeFingerDraw(value?.fingerDraw ?? (value?.fingerDrawing === true ? 'always' : undefined));
@@ -268,8 +269,8 @@ export class EditorSettings {
     // Motion-path visibility is session-only; keep saved display options.
     this.value.motionPaths = false;
     applyEditorTheme(this.value.theme);
-    this.appliedScale = applyUIScale(effectiveUIScale(this.value));
-    // Automatic follows the screen: a window moved to another display takes that display's scale.
+    this.applyScale(this.value);
+    // A window moved to another display takes that display's size.
     window.addEventListener('resize', () => this.followScreen());
     this.localization = localization || new Localization({locale: this.value.locale});
     this.localization.setLocale(this.value.locale);
@@ -367,13 +368,7 @@ export class EditorSettings {
       const feedback = event.target.closest('[data-settings-feedback]');
       if (feedback) { this.close(); this.onFeedback?.(feedback.dataset.settingsFeedback === 'inbox' ? {view: 'inbox'} : {category: feedback.dataset.settingsFeedback}); }
       if (event.target.closest("[data-scale-reset]")) {
-        this.commit({uiScaleMode: 'auto', uiScale: 100});
-        this.syncScaleControl();
-      }
-      const mode = event.target.closest("[data-scale-mode]");
-      if (mode) {
-        // Custom starts from the scale shown now, so choosing it changes nothing until the slider moves.
-        this.commit(mode.dataset.scaleMode === 'auto' ? {uiScaleMode: 'auto'} : {uiScaleMode: 'manual', uiScale: effectiveUIScale(this.value)});
+        this.commit({uiScale: 100});
         this.syncScaleControl();
       }
       if (event.target.closest("[data-settings-reset]"))
@@ -456,16 +451,18 @@ export class EditorSettings {
       }
     }
   }
-  /** Automatic's scale for the window's current screen, applied only when it changes. */
+  applyScale(value) {
+    this.scaleBase = currentUIScaleBase();
+    applyUIScale(value.uiScale, undefined, this.scaleBase);
+  }
+  /** The size for the window's current screen, applied only when that screen changes. */
   followScreen() {
-    if (this.value.uiScaleMode !== 'auto') return;
-    const next = effectiveUIScale(this.value);
-    if (next !== this.appliedScale) { this.appliedScale = applyUIScale(next); this.syncScaleControl(); }
+    if (currentUIScaleBase() !== this.scaleBase) this.applyScale(this.value);
   }
   setValue(value) {
     this.value = normalizeEditorSettings(value);
     applyEditorTheme(this.value.theme);
-    this.appliedScale = applyUIScale(effectiveUIScale(this.value));
+    this.applyScale(this.value);
     const changed = this.localization.setLocale(this.value.locale);
     if (!changed && this.dialog.open) this.render();
   }
@@ -473,7 +470,7 @@ export class EditorSettings {
   open(tab = this.tab, {setting} = {}) {
     if (this.getValue) this.value = normalizeEditorSettings(this.getValue());
     applyEditorTheme(this.value.theme);
-    this.appliedScale = applyUIScale(effectiveUIScale(this.value));
+    this.applyScale(this.value);
     this.localization.setLocale(this.value.locale);
     this.dialog.lang = this.localization.locale;
     this.selectTab(tab);
@@ -540,29 +537,18 @@ export class EditorSettings {
   syncScaleControl() {
     const input = this.content.querySelector('[data-setting="uiScale"]');
     if (!input) return;
-    const shown = effectiveUIScale(this.value), auto = this.value.uiScaleMode === 'auto';
+    const shown = this.value.uiScale;
     input.value = shown;
     input.setAttribute('aria-valuetext', `${shown}%`);
     fillSlider(input);
     this.content.querySelector('[data-scale-value]').value = `${shown}%`;
-    this.content.querySelector('[data-scale-reset]').disabled = auto || !window.stykDesktop?.setUIScale;
-    for (const button of this.content.querySelectorAll('[data-scale-mode]'))
-      button.setAttribute('aria-pressed', String((button.dataset.scaleMode === 'auto') === auto));
-    const note = this.content.querySelector('[data-scale-auto-note]');
-    if (note) { note.hidden = !auto; note.textContent = this.t('settings.autoScaleNote').replace('{scale}', `${autoUIScale()}%`); }
+    this.content.querySelector('[data-scale-reset]').disabled = shown === 100 || !window.stykDesktop?.setUIScale;
   }
-  /**
-   * UI scale: Automatic (the screen's size picks 100–150%) or Custom (the slider, 75–200%). The slider shows the
-   * scale in use and moving it makes the scale Custom; Reset returns to Automatic.
-   */
+  /** The interface's size: the slider, 75–250% of the size for this screen; Reset returns to 100%. */
   scaleControl() {
-    const available = typeof window.stykDesktop?.setUIScale === 'function';
-    const shown = effectiveUIScale(this.value), auto = this.value.uiScaleMode === 'auto';
-    const mode = (value, label, _messages = {}) => `<button type="button" class="ui-segmented-item" data-scale-mode="${value}" aria-pressed="${(value === 'auto') === auto}" ${available ? '' : 'disabled'} ${_messages.label ? messageAttributes(_messages.label.key, _messages.label.params) : ''}>${escape(label)}</button>`;
-    const note = available
-      ? `<small class="styk-settings-hint" data-scale-auto-note ${auto ? '' : 'hidden'}>${escape(this.t('settings.autoScaleNote').replace('{scale}', `${autoUIScale()}%`))}</small>`
-      : `<small class="styk-settings-hint" ${messageAttributes('settings.browserScale', {})}>${escape(this.t('settings.browserScale'))}</small>`;
-    return `<div class="styk-settings-row styk-settings-scale"><span class="styk-settings-text"><label class="styk-settings-label" for="styk-ui-scale" ${messageAttributes('settings.uiScale', {})}>${escape(this.t('settings.uiScale'))}</label>${note}</span><div class="ui-segmented" data-size="sm" role="group" aria-label="${escape(this.t('settings.uiScale'))}" ${messageAttributes('settings.uiScale', {}, "aria-label")}>${mode('auto', this.t('settings.autoScale'), {label: {key: 'settings.autoScale', params: {}}})}${mode('manual', this.t('settings.customScale'), {label: {key: 'settings.customScale', params: {}}})}</div><div class="styk-settings-slider"><input id="styk-ui-scale" class="ui-slider" type="range" data-setting="uiScale" min="${UI_SCALE.min}" max="${UI_SCALE.max}" step="${UI_SCALE.step}" value="${shown}" aria-valuetext="${shown}%" style="--_p:${sliderPercent(shown, UI_SCALE.min, UI_SCALE.max)}%" ${available ? '' : 'disabled'}><output for="styk-ui-scale" data-scale-value>${shown}%</output><button type="button" class="styk-settings-icon-button" data-scale-reset title="${escape(this.t('settings.resetScale'))}" aria-label="${escape(this.t('settings.resetScale'))}" ${auto || !available ? 'disabled' : ''} ${messageAttributes('settings.resetScale', {}, "title")} ${messageAttributes('settings.resetScale', {}, "aria-label")}>${icon('undo')}</button></div></div>`;
+    const available = typeof window.stykDesktop?.setUIScale === 'function', shown = this.value.uiScale;
+    const note = available ? 'settings.relativeScaleNote' : 'settings.browserScale';
+    return `<div class="styk-settings-row styk-settings-scale"><span class="styk-settings-text"><label class="styk-settings-label" for="styk-ui-scale" ${messageAttributes('settings.uiScale', {})}>${escape(this.t('settings.uiScale'))}</label><small class="styk-settings-hint" ${messageAttributes(note, {})}>${escape(this.t(note))}</small></span><div class="styk-settings-slider"><input id="styk-ui-scale" class="ui-slider" type="range" data-setting="uiScale" min="${UI_SCALE.min}" max="${UI_SCALE.max}" step="${UI_SCALE.step}" value="${shown}" aria-valuetext="${shown}%" style="--_p:${sliderPercent(shown, UI_SCALE.min, UI_SCALE.max)}%" ${available ? '' : 'disabled'}><output for="styk-ui-scale" data-scale-value>${shown}%</output><button type="button" class="styk-settings-icon-button" data-scale-reset title="${escape(this.t('settings.resetScale'))}" aria-label="${escape(this.t('settings.resetScale'))}" ${shown === 100 || !available ? 'disabled' : ''} ${messageAttributes('settings.resetScale', {}, "title")} ${messageAttributes('settings.resetScale', {}, "aria-label")}>${icon('undo')}</button></div></div>`;
   }
   render({retain = false} = {}) {
     const html = this.query.trim() ? this.resultsHTML(this.query) : this.page(this.tab) + this.tabHTML(this.tab);
@@ -689,14 +675,12 @@ export class EditorSettings {
   }
   commit(patch) {
     if (patch.builderCanvasColor !== undefined) patch = {...patch,useBuilderCanvasColor:true};
-    // Moving the slider chooses a Custom scale.
-    if (patch.uiScale !== undefined && patch.uiScaleMode === undefined) patch = {...patch, uiScaleMode: 'manual'};
     if (patch.autosaveSeconds !== undefined)
       patch.autosaveSeconds = Number(patch.autosaveSeconds);
     const previous = this.value;
     const next = normalizeEditorSettings({ ...previous, ...patch });
     this.value = next;
-    if (patch.uiScale !== undefined || patch.uiScaleMode !== undefined) this.appliedScale = applyUIScale(effectiveUIScale(next));
+    if (patch.uiScale !== undefined) this.applyScale(next);
     if (patch.theme !== undefined) applyEditorTheme(next.theme);
     if (patch.locale !== undefined) this.localization.setLocale(next.locale);
     const normalizedPatch = Object.fromEntries(
@@ -710,7 +694,7 @@ export class EditorSettings {
       );
     } catch (error) {
       this.value = previous;
-      if (patch.uiScale !== undefined || patch.uiScaleMode !== undefined) { this.appliedScale = applyUIScale(effectiveUIScale(previous)); this.syncScaleControl(); }
+      if (patch.uiScale !== undefined) { this.applyScale(previous); this.syncScaleControl(); }
       if (patch.theme !== undefined) applyEditorTheme(previous.theme);
       if (patch.locale !== undefined) this.localization.setLocale(previous.locale);
       this.showError(error);

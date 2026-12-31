@@ -15,13 +15,17 @@ pointer interface, this file is right.
   are a submenu of Edit. **Window** (`src/window-menu.mjs`) shows and hides the panels and moves the tool bar.
   **File > Open recent** is a submenu (`createRecentFiles`).
 - The tool bar docks flush on any of the stage's four sides (`TOOL_SIDES`), by its handle, its menu or Window. While
-  a figure is selected, its commands follow the tools (`.rail-figure`: flip, order, duplicate, delete).
+  a figure is selected, its commands follow the tools (`.rail-figure`: flip, order, duplicate, delete). For any other
+  selection (a joint, Build's figure or part, the camera, a motion clip) Properties' quick actions take that place
+  (`.rail-props`, `src/inspector-header.mjs`), as glyphs; Properties keeps the values. Build adds only **Whole branch**.
 - A panel group's header ends with its window buttons (`src/shell/island-tools.mjs`): float or dock back, pin and
   fold. A pinned window stays in front and can't be moved or resized (`pinFloat`). A folded one is its panels' icons.
 - The panels' column takes the whole height, with Properties and Effects over the Library, and the timeline sits under
   the stage (`dock-workspaces.mjs`). A saved arrangement from before keeps its own.
-- 100% interface scale is what StykAnimate shows at 80% (`UI_SCALE_BASE`, `src/ui-scale.mjs`), except under touch.
-  Settings saved before are migrated to the same size on screen (`SETTINGS_REVISION`, `src/settings.mjs`).
+- The interface's percentage is relative to the screen (`uiScaleBase`, `src/ui-scale.mjs`): 100% fills the same share of
+  every display, what StykAnimate shows at 80% on 1920 x 1080. A small screen stops shrinking while its texts are
+  readable (`UI_SCALE_LEGIBLE`). There is no automatic scale; touch keeps the full size. Older settings are migrated
+  (`SETTINGS_REVISION`, `src/settings.mjs`).
 - There is no Home page: the app opens on the editor. Help > Tutorials lists the lessons, and File > Open recent the files.
 - The wheel zooms the canvas; Settings > Canvas has the other gesture.
 - Windows live inside the main window. Separate system windows are not built yet.

@@ -30,11 +30,14 @@ import {t as interfaceText} from './localization.mjs';
  * buttons, slider readouts, the "more below" fade) to the Properties panel
  * once, and updates the header on every inspectorView() render.
  */
-import {renderInspectorHead, syncQuickHost, installInspectorKit} from './inspector-kit.mjs';
+import {renderInspectorHead, renderQuickSlot, syncQuickHost, installInspectorKit} from './inspector-kit.mjs';
 import {updateInspectorDOM} from './inspector-dom.mjs';
 import {inspectorSections, onInspectorRender} from './inspector-view.mjs';
 import {setAttr, setHidden, setText} from './ui/dom-write.mjs';
 import {icon as appIcon} from './icons.mjs';
+
+/** The contexts whose commands the tool bar already has as its own set (index.html .rail-figure). */
+const FIGURE_CONTEXTS = new Set(['figure', 'figures', 'text', 'image']);
 
 const glyphMarkup = (icon, name) => (name ? icon(name, 'ui-icon') : '');
 
@@ -43,11 +46,12 @@ const glyphMarkup = (icon, name) => (name ? icon(name, 'ui-icon') : '');
  * icon, t, pins}) → {update(descriptor), rename(), destroy()}.
  *   target      [data-slot=inspector-target] (holds #inspector-context and #object-actions)
  *   head        [data-slot=inspector-head] (the scope line and the quick actions)
+ *   rail        [data-slot=rail-actions], the tool bar's place for the quick actions; under touch they stay in `head`
  *   inspector   #inspector (data-selection-kind)
  *   registry    () => the command registry, or null while the app has none yet
  *   pins        (context) => the context's pinned command ids
  */
-export function createInspectorHeader({target, head, inspector, registry = () => null, commandContext = null, icon = appIcon, t = null,
+export function createInspectorHeader({target, head, rail = null, inspector, registry = () => null, commandContext = null, icon = appIcon, t = null,
   pins = () => [], document: doc = target?.ownerDocument ?? globalThis.document} = {}) {
   if (!target) throw messageError(new TypeError(''), "errors.inspectorHeader.theInspectorHeaderNeedsItsTargetSlot", {});
   const abort = new AbortController(), {signal} = abort;
@@ -152,15 +156,21 @@ export function createInspectorHeader({target, head, inspector, registry = () =>
     setAttr(inspector, 'data-selection-kind', info.selection ?? descriptor?.kind ?? null);
     if (!head) return;
     const env = {icon, t};
-    updateInspectorDOM(head, renderInspectorHead(descriptor, env));
     const commands = registry?.();
-    const options = {registry: commands, commandContext, icon, t, pins: descriptor?.quick ? pins(descriptor.quick.context) ?? [] : []};
+    // With a mouse the buttons are in the tool bar; Properties keeps the values.
+    const aside = Boolean(rail) && doc.documentElement.dataset.input !== 'touch', own = aside && !FIGURE_CONTEXTS.has(descriptor?.quick?.context);
+    updateInspectorDOM(head, renderInspectorHead(aside ? {scope: descriptor?.scope} : descriptor, env));
+    if (rail) {
+      updateInspectorDOM(rail, own ? renderQuickSlot(descriptor?.quick, env) : '');
+      setHidden(rail, !(own && commands && descriptor?.quick));
+    }
+    const options = {registry: commands, bar: aside, commandContext, icon, t, pins: descriptor?.quick ? pins(descriptor.quick.context) ?? [] : []};
     if (commands) {
       const before = quick;
-      quick = syncQuickHost(head, quick, options);
+      quick = syncQuickHost(aside ? rail : head, quick, options);
       if (quick && quick === before) quick.refresh();
     }
-    setHidden(head, !descriptor?.scope && !(commands && descriptor?.quick));
+    setHidden(head, !descriptor?.scope && (aside || !(commands && descriptor?.quick)));
   }
 
   return {
@@ -190,7 +200,8 @@ export function installInspectorChrome(root, ctx = {}) {
   // The registry and its context come from the app once it has built them (a render before that shows no quick actions).
   const registry = () => { try { return ctx.commands?.() ?? globalThis.styk?.ui?.commands ?? null; } catch { return null; } };
   const commandContext = () => { try { return (ctx.commandContext ?? globalThis.styk?.ui?.context)?.(); } catch { return undefined; } };
-  const header = target ? createInspectorHeader({target, head, inspector: root, registry, commandContext, t: ctx.t, pins: ctx.pins ?? (() => [])}) : null;
+  const rail = doc.querySelector('[data-slot=rail-actions]');
+  const header = target ? createInspectorHeader({target, head, rail, inspector: root, registry, commandContext, t: ctx.t, pins: ctx.pins ?? (() => [])}) : null;
   const stop = onInspectorRender(descriptor => { header?.update(descriptor); queueMicrotask(kit.sync); });
   return {header, kit, destroy() { stop(); header?.destroy(); kit.destroy(); }};
 }

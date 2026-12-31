@@ -290,6 +290,11 @@ test('Structural hooks that modules dereference without null checks are intact',
   // The selected figure's commands sit under them, hidden until one is selected.
   const figure = one('.rail-figure');
   assert.ok('hidden' in figure.attrs);
+  // Properties' buttons for any other selection come before it, from the registry (src/inspector-header.mjs).
+  const actions = one('.rail-props');
+  assert.ok('hidden' in actions.attrs && actions.attrs['data-slot'] === 'rail-actions');
+  assert.equal(actions.children.length, 0, 'the tool bar\'s actions host is empty in the markup');
+  assert.deepEqual(one('.rail-quick').children.map(node => node.attrs?.['data-action']).filter(Boolean), ['toggle-builder-branch']);
   assert.deepEqual(figure.children.map(node => node.attrs?.['data-action']).filter(Boolean), ['mirror', 'mirror-vertical', 'layer-front', 'layer-up', 'layer-down', 'layer-back', 'duplicate', 'delete']);
   // The canvas toolbar and the floating view pill are gone: the stage header holds their controls.
   for (const selector of ['.canvas-toolbar', '.canvas-view-controls']) assert.equal(find(selector).length, 0, `no ${selector}`);
